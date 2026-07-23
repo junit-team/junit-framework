@@ -3,7 +3,7 @@
 //
 //
 
-This document contains the change log for all JUnit releases since 5.14 GA.
+This document contains the change log for all JUnit releases since 6.0.0.
 
 include::partial$release-notes/release-notes-6.0.3.adoc[]
 
@@ -12,11 +12,3 @@ include::partial$release-notes/release-notes-6.0.2.adoc[]
 include::partial$release-notes/release-notes-6.0.1.adoc[]
 
 include::partial$release-notes/release-notes-6.0.0.adoc[]
-
-include::partial$release-notes/release-notes-5.14.3.adoc[]
-
-include::partial$release-notes/release-notes-5.14.2.adoc[]
-
-include::partial$release-notes/release-notes-5.14.1.adoc[]
-
-include::partial$release-notes/release-notes-5.14.0.adoc[]
