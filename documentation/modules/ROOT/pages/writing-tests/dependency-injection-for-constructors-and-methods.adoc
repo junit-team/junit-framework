@@ -75,6 +75,12 @@ In JUnit Jupiter you should use `TestReporter` where you used to print informati
 `stdout` or `stderr` in JUnit 4. Some IDEs print report entries to `stdout` or display
 them in the user interface for test results.
 
+NOTE: Data and files published before the corresponding test has been started – for
+example, from the constructor of a test class – are reported once it has been started. If
+the test is skipped, for example because it is `@Disabled`, they are discarded and a
+warning is logged instead. The same applies to data and files published after the test
+has finished.
+
 [tabs]
 ====
 Java::

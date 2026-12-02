@@ -157,10 +157,13 @@ class InvocationInterceptorTests extends AbstractJupiterTestEngineTests {
 
 		var expectedElements = switch (invocationType) {
 			case BEFORE_ALL, AFTER_ALL -> prefixed(allEvents, testClassName);
-			case CONSTRUCTOR -> concatStreams(
-				prefixed(allEvents, it -> it.endsWith(":bar") ? testClassName : "test(TestReporter)"),
-				prefixed(allEvents, it -> it.endsWith(":bar") ? testClassName : "testTemplate(TestReporter)[1]"),
-				prefixed(allEvents, it -> it.endsWith(":bar") ? testClassName : "testFactory(TestReporter)"));
+			// Entries for the test class are published immediately whereas entries
+			// for the test are deferred until it has been started.
+			case CONSTRUCTOR -> Stream.of("test(TestReporter)", "testTemplate(TestReporter)[1]",
+				"testFactory(TestReporter)") //
+					.flatMap(testName -> concatStreams(
+						prefixed(allEvents.stream().filter(it -> it.endsWith(":bar")).toList(), testClassName),
+						prefixed(allEvents.stream().filter(it -> !it.endsWith(":bar")).toList(), testName)));
 			case BEFORE_EACH, AFTER_EACH -> concatStreams(prefixed(allEvents, "test(TestReporter)"),
 				prefixed(allEvents, "testTemplate(TestReporter)[1]"), prefixed(allEvents, "testFactory(TestReporter)"));
 			case TEST_METHOD -> prefixed(allEvents, "test(TestReporter)");
