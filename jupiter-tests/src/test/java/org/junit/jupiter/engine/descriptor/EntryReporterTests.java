@@ -8,10 +8,9 @@
  * https://www.eclipse.org/legal/epl-v20.html
  */
 
-package org.junit.jupiter.engine.execution;
+package org.junit.jupiter.engine.descriptor;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.platform.commons.test.PreconditionAssertions.assertPreconditionViolationFor;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -46,13 +45,13 @@ class EntryReporterTests {
 
 	@Test
 	void defersEntriesUntilTestIsStarted() {
-		reporter.publish(testDescriptor, reportEntry);
-		reporter.publish(testDescriptor, fileEntry);
+		reporter.publish(reportEntry);
+		reporter.publish(fileEntry);
 
 		verifyNoInteractions(listener);
 
 		reporter.reportDeferredEntries();
-		reporter.publish(testDescriptor, lateEntry);
+		reporter.publish(lateEntry);
 		reporter.reportDeferredEntries();
 
 		var inOrder = inOrder(listener);
@@ -64,9 +63,9 @@ class EntryReporterTests {
 
 	@Test
 	void discardsDeferredAndSubsequentEntriesForSkippedTest(@TrackLogRecords LogRecordListener logRecords) {
-		reporter.publish(testDescriptor, reportEntry);
+		reporter.publish(reportEntry);
 		reporter.discardDeferredEntriesForSkippedDescriptor();
-		reporter.publish(testDescriptor, lateEntry);
+		reporter.publish(lateEntry);
 		reporter.reportDeferredEntries();
 
 		verifyNoInteractions(listener);
@@ -84,7 +83,7 @@ class EntryReporterTests {
 	@Test
 	void reportsEntriesAfterTestWasStarted(@TrackLogRecords LogRecordListener logRecords) {
 		reporter.reportDeferredEntries();
-		reporter.publish(testDescriptor, reportEntry);
+		reporter.publish(reportEntry);
 
 		reporter.discardDeferredEntriesForSkippedDescriptor();
 
@@ -97,7 +96,7 @@ class EntryReporterTests {
 	void reportsEntriesPublishedConcurrentlyAfterDeferredEntries() throws Exception {
 		var entries = new CopyOnWriteArrayList<>();
 		var concurrentReporter = new AtomicReference<EntryReporter>();
-		var publisher = new Thread(() -> concurrentReporter.get().publish(testDescriptor, lateEntry));
+		var publisher = new Thread(() -> concurrentReporter.get().publish(lateEntry));
 		concurrentReporter.set(new EntryReporter(new EngineExecutionListener() {
 			@Override
 			public void reportingEntryPublished(TestDescriptor testDescriptor, ReportEntry entry) {
@@ -116,22 +115,13 @@ class EntryReporterTests {
 				entries.add(entry);
 			}
 		}, testDescriptor));
-		concurrentReporter.get().publish(testDescriptor, reportEntry);
-		concurrentReporter.get().publish(testDescriptor, fileEntry);
+		concurrentReporter.get().publish(reportEntry);
+		concurrentReporter.get().publish(fileEntry);
 
 		concurrentReporter.get().reportDeferredEntries();
 		publisher.join();
 
 		assertThat(entries).containsExactly(reportEntry, fileEntry, lateEntry);
-	}
-
-	@Test
-	void rejectsEntriesForOtherTestDescriptors() {
-		assertPreconditionViolationFor(() -> reporter.publish(mock(TestDescriptor.class), reportEntry));
-
-		reporter.reportDeferredEntries();
-
-		verifyNoInteractions(listener);
 	}
 
 }

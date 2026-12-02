@@ -18,8 +18,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.withSettings;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
+import org.junit.jupiter.engine.extension.ExtensionContextInternal;
 import org.junit.jupiter.engine.extension.MutableExtensionRegistry;
 import org.junit.platform.engine.CancellationToken;
 import org.junit.platform.engine.EngineExecutionListener;
@@ -58,7 +58,7 @@ class JupiterEngineExecutionContextTests {
 
 	@Test
 	void extendWithAllAttributes() {
-		ExtensionContext extensionContext = mock();
+		ExtensionContextInternal extensionContext = mock();
 		MutableExtensionRegistry extensionRegistry = MutableExtensionRegistry.createRegistryWithDefaultExtensions(
 			configuration);
 		TestInstancesProvider testInstancesProvider = mock();
@@ -75,11 +75,11 @@ class JupiterEngineExecutionContextTests {
 
 	@Test
 	void canOverrideAttributeWhenContextIsExtended() {
-		ExtensionContext extensionContext = mock();
+		ExtensionContextInternal extensionContext = mock();
 		MutableExtensionRegistry extensionRegistry = MutableExtensionRegistry.createRegistryWithDefaultExtensions(
 			configuration);
 		TestInstancesProvider testInstancesProvider = mock();
-		ExtensionContext newExtensionContext = mock();
+		ExtensionContextInternal newExtensionContext = mock();
 
 		JupiterEngineExecutionContext newContext = originalContext.extend() //
 				.withExtensionContext(extensionContext) //
@@ -97,7 +97,7 @@ class JupiterEngineExecutionContextTests {
 
 	@Test
 	void closeAttemptExceptionWillBeThrownDownTheCallStack() throws Exception {
-		ExtensionContext failingExtensionContext = mock(ExtensionContext.class,
+		ExtensionContextInternal failingExtensionContext = mock(ExtensionContextInternal.class,
 			withSettings().extraInterfaces(AutoCloseable.class));
 		Exception expectedCause = new Exception("test message");
 		doThrow(expectedCause).when(((AutoCloseable) failingExtensionContext)).close();

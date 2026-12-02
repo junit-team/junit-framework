@@ -59,7 +59,6 @@ import org.junit.jupiter.engine.config.JupiterConfiguration;
 import org.junit.jupiter.engine.execution.AfterEachMethodAdapter;
 import org.junit.jupiter.engine.execution.BeforeEachMethodAdapter;
 import org.junit.jupiter.engine.execution.DefaultTestInstances;
-import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.ExtensionContextSupplier;
 import org.junit.jupiter.engine.execution.InterceptingExecutableInvoker;
 import org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.ReflectiveInterceptorCall.VoidMethodInterceptorCall;
@@ -214,11 +213,10 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 			method -> registerExtensionsFromExecutableParameters(registry, method));
 		registerExtensionsFromInstanceFields(registry, getTestClass());
 
-		EntryReporter entryReporter = new EntryReporter(context.getExecutionListener(), this);
 		ThrowableCollector throwableCollector = createThrowableCollector();
-		ClassExtensionContext extensionContext = new ClassExtensionContext(context.getExtensionContext(), entryReporter,
-			this, this.classInfo.lifecycle, context.getConfiguration(), registry, context.getLauncherStoreFacade(),
-			throwableCollector);
+		ClassExtensionContext extensionContext = new ClassExtensionContext(context.getExtensionContext(),
+			context.getExecutionListener(), this, this.classInfo.lifecycle, context.getConfiguration(), registry,
+			context.getLauncherStoreFacade(), throwableCollector);
 
 		// @formatter:off
 		return context.extend()
@@ -226,7 +224,6 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 				.withExtensionRegistry(registry)
 				.withExtensionContext(extensionContext)
 				.withThrowableCollector(throwableCollector)
-				.withEntryReporter(entryReporter)
 				.build();
 		// @formatter:on
 	}

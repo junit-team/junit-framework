@@ -17,6 +17,7 @@ import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
+import org.junit.jupiter.engine.extension.ExtensionContextInternal;
 import org.junit.jupiter.engine.extension.MutableExtensionRegistry;
 import org.junit.platform.commons.JUnitException;
 import org.junit.platform.engine.CancellationToken;
@@ -81,16 +82,12 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 		return requireNonNull(this.state.extensionRegistry);
 	}
 
-	public ExtensionContext getExtensionContext() {
+	public ExtensionContextInternal getExtensionContext() {
 		return requireNonNull(this.state.extensionContext);
 	}
 
 	public ThrowableCollector getThrowableCollector() {
 		return requireNonNull(this.state.throwableCollector);
-	}
-
-	public EntryReporter getEntryReporter() {
-		return requireNonNull(this.state.entryReporter);
 	}
 
 	/**
@@ -144,13 +141,10 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 		MutableExtensionRegistry extensionRegistry;
 
 		@Nullable
-		ExtensionContext extensionContext;
+		ExtensionContextInternal extensionContext;
 
 		@Nullable
 		ThrowableCollector throwableCollector;
-
-		@Nullable
-		EntryReporter entryReporter;
 
 		State(EngineExecutionListener executionListener, JupiterConfiguration configuration,
 				LauncherStoreFacade launcherStoreFacade, CancellationToken cancellationToken) {
@@ -193,18 +187,13 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 			return this;
 		}
 
-		public Builder withExtensionContext(ExtensionContext extensionContext) {
+		public Builder withExtensionContext(ExtensionContextInternal extensionContext) {
 			newState().extensionContext = extensionContext;
 			return this;
 		}
 
 		public Builder withThrowableCollector(ThrowableCollector throwableCollector) {
 			newState().throwableCollector = throwableCollector;
-			return this;
-		}
-
-		public Builder withEntryReporter(EntryReporter entryReporter) {
-			newState().entryReporter = entryReporter;
 			return this;
 		}
 

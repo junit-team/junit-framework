@@ -31,11 +31,10 @@ import org.junit.jupiter.api.extension.AfterClassTemplateInvocationCallback;
 import org.junit.jupiter.api.extension.BeforeClassTemplateInvocationCallback;
 import org.junit.jupiter.api.extension.ClassTemplateInvocationContext;
 import org.junit.jupiter.api.extension.Extension;
-import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.parallel.ResourceLocksProvider;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
-import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.JupiterEngineExecutionContext;
+import org.junit.jupiter.engine.extension.ExtensionContextInternal;
 import org.junit.jupiter.engine.extension.MutableExtensionRegistry;
 import org.junit.platform.engine.TestSource;
 import org.junit.platform.engine.UniqueId;
@@ -137,15 +136,15 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 				extension -> childRegistry.registerExtension(extension, requiredInvocationContext()));
 			registry = childRegistry;
 		}
-		EntryReporter entryReporter = new EntryReporter(context.getExecutionListener(), this);
-		ExtensionContext extensionContext = new ClassTemplateInvocationExtensionContext(context.getExtensionContext(),
-			entryReporter, this, context.getConfiguration(), registry, context.getLauncherStoreFacade());
+		ExtensionContextInternal extensionContext = new ClassTemplateInvocationExtensionContext(
+			context.getExtensionContext(), context.getExecutionListener(), this, context.getConfiguration(), registry,
+			context.getLauncherStoreFacade());
 		ThrowableCollector throwableCollector = createThrowableCollector();
 		throwableCollector.execute(() -> requiredInvocationContext().prepareInvocation(extensionContext));
 		return context.extend() //
 				.withExtensionRegistry(registry) //
 				.withExtensionContext(extensionContext) //
-				.withThrowableCollector(throwableCollector).withEntryReporter(entryReporter) //
+				.withThrowableCollector(throwableCollector) //
 				.build();
 	}
 

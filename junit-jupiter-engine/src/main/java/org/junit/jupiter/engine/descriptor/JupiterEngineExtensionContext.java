@@ -20,9 +20,9 @@ import java.util.Optional;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.extension.TestInstances;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
-import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.LauncherStoreFacade;
 import org.junit.jupiter.engine.extension.ExtensionRegistry;
+import org.junit.platform.engine.EngineExecutionListener;
 import org.junit.platform.engine.support.hierarchical.Node;
 
 /**
@@ -30,11 +30,11 @@ import org.junit.platform.engine.support.hierarchical.Node;
  */
 final class JupiterEngineExtensionContext extends AbstractExtensionContext<JupiterEngineDescriptor> {
 
-	JupiterEngineExtensionContext(EntryReporter entryReporter, JupiterEngineDescriptor testDescriptor,
-			JupiterConfiguration configuration, ExtensionRegistry extensionRegistry,
-			LauncherStoreFacade launcherStoreFacade) {
+	JupiterEngineExtensionContext(EngineExecutionListener engineExecutionListener,
+			JupiterEngineDescriptor testDescriptor, JupiterConfiguration configuration,
+			ExtensionRegistry extensionRegistry, LauncherStoreFacade launcherStoreFacade) {
 
-		super(null, entryReporter, testDescriptor, configuration, extensionRegistry, launcherStoreFacade);
+		super(null, engineExecutionListener, testDescriptor, configuration, extensionRegistry, launcherStoreFacade);
 	}
 
 	@Override

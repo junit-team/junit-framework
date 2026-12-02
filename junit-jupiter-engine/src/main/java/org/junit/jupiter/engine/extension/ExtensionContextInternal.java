@@ -35,4 +35,27 @@ public interface ExtensionContextInternal extends ExtensionContext {
 	 * @return the list of extensions
 	 */
 	<E extends Extension> List<E> getExtensions(Class<E> extensionType);
+
+	/**
+	 * Report all report and file entries published via this context so far
+	 * and report subsequent ones immediately.
+	 *
+	 * <p>Entries are deferred until this method is called so that they are
+	 * not reported before the corresponding container or test was started.
+	 *
+	 * @since 6.2
+	 */
+	@API(status = INTERNAL, since = "6.2")
+	void reportDeferredEntries();
+
+	/**
+	 * Discard all report and file entries published via this context so far
+	 * and discard subsequent ones immediately.
+	 *
+	 * <p>Does nothing if {@link #reportDeferredEntries()} has been called.
+	 *
+	 * @since 6.2
+	 */
+	@API(status = INTERNAL, since = "6.2")
+	void discardDeferredEntriesForSkippedDescriptor();
 }

@@ -164,20 +164,20 @@ public abstract class JupiterTestDescriptor extends AbstractTestDescriptor
 
 	@Override
 	public JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) {
-		context.getEntryReporter().reportDeferredEntries();
+		context.getExtensionContext().reportDeferredEntries();
 		return context;
 	}
 
 	@Override
 	public void nodeSkipped(JupiterEngineExecutionContext context, TestDescriptor testDescriptor, SkipResult result) {
-		context.getEntryReporter().discardDeferredEntriesForSkippedDescriptor();
+		context.getExtensionContext().discardDeferredEntriesForSkippedDescriptor();
 	}
 
 	@Override
 	public void nodeFinished(JupiterEngineExecutionContext context, TestDescriptor testDescriptor,
 			TestExecutionResult result) {
 		// Entries are still deferred if a failure prevented before() from being called.
-		context.getEntryReporter().reportDeferredEntries();
+		context.getExtensionContext().reportDeferredEntries();
 	}
 
 	@Override
