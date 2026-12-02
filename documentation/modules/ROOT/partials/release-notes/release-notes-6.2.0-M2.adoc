@@ -21,7 +21,11 @@ repository on GitHub.
 [[v6.2.0-M2-junit-platform-deprecations-and-breaking-changes]]
 ==== Deprecations and Breaking Changes
 
-* ❓
+* The contract of `EngineExecutionListener.reportingEntryPublished(...)` and
+  `fileEntryPublished(...)` has been clarified: test engines may only publish report and
+  file entries for a test or container after its `executionStarted(...)` and before its
+  `executionFinished(...)` event, and not for skipped tests or containers.
+  `TestExecutionListener` implementations may rely on this.
 
 [[v6.2.0-M2-junit-platform-new-features-and-improvements]]
 ==== New Features and Improvements
