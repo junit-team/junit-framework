@@ -12,6 +12,7 @@ package org.junit.jupiter.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
+import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS_INVOCATION;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_METHOD;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 import static org.junit.platform.launcher.LauncherConstants.DISCOVERY_ISSUE_FAILURE_PHASE_PROPERTY_NAME;
@@ -21,15 +22,22 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.Constants;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
+import org.junit.jupiter.api.extension.ClassTemplateInvocationContext;
+import org.junit.jupiter.api.extension.ClassTemplateInvocationContextProvider;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.util.ClearSystemProperty;
 import org.junit.platform.engine.ConfigurationParameters;
 import org.junit.platform.launcher.Launcher;
@@ -47,9 +55,11 @@ import org.junit.platform.testkit.engine.EngineExecutionResults;
  * @see TestInstanceLifecycleTests
  */
 @ClearSystemProperty(key = TestInstanceLifecycleConfigurationTests.KEY)
+@ClearSystemProperty(key = TestInstanceLifecycleConfigurationTests.CLASS_TEMPLATE_KEY)
 class TestInstanceLifecycleConfigurationTests extends AbstractJupiterTestEngineTests {
 
 	static final String KEY = Constants.DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
+	static final String CLASS_TEMPLATE_KEY = Constants.DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 
 	private static final List<String> methodsInvoked = new ArrayList<>();
 
@@ -114,6 +124,32 @@ class TestInstanceLifecycleConfigurationTests extends AbstractJupiterTestEngineT
 	void instancePerMethodConfiguredViaExplicitAnnotationDeclarationThatOverridesConfigParam() {
 		Class<?> testClass = ExplicitInstancePerTestMethodTestCase.class;
 		performAssertions(testClass, Map.of(KEY, PER_CLASS.name()), 2, 0, 1, "beforeAll", "test", "afterAll");
+	}
+
+	@Test
+	void classTemplateLifecycleConfigParamTakesPrecedenceOverDefaultLifecycleConfigParam() {
+		Class<?> testClass = ClassTemplateLifecycleReportingTestCase.class;
+
+		performAssertions(testClass, Map.of(KEY, PER_CLASS.name(), CLASS_TEMPLATE_KEY, PER_CLASS_INVOCATION.name()), 4,
+			0, 2, "PER_CLASS_INVOCATION", "PER_CLASS_INVOCATION");
+	}
+
+	@Test
+	void classTemplateLifecycleSystemPropertyAppliesToClassTemplatesOnly() {
+		System.setProperty(CLASS_TEMPLATE_KEY, PER_CLASS_INVOCATION.name());
+
+		performAssertions(ClassTemplateLifecycleReportingTestCase.class, 4, 0, 2, "PER_CLASS_INVOCATION",
+			"PER_CLASS_INVOCATION");
+		methodsInvoked.clear();
+
+		// Regular test classes are unaffected by classtemplate.default
+		performAssertions(AssumedInstancePerClassTestCase.class, 1, 1, 0);
+	}
+
+	@Test
+	void classTemplateExplicitAnnotationOverridesClassTemplateConfigParam() {
+		performAssertions(ExplicitPerMethodClassTemplateTestCase.class,
+			Map.of(CLASS_TEMPLATE_KEY, PER_CLASS_INVOCATION.name()), 4, 0, 2, "PER_METHOD", "PER_METHOD");
 	}
 
 	private void performAssertions(Class<?> testClass, int containers, int containersFailed, int tests,
@@ -231,6 +267,48 @@ class TestInstanceLifecycleConfigurationTests extends AbstractJupiterTestEngineT
 		@AfterAll
 		void afterAll(TestInfo testInfo) {
 			methodsInvoked.add("afterAll");
+		}
+
+	}
+
+	@ClassTemplate
+	@ExtendWith(TwoInvocationsProvider.class)
+	static class ClassTemplateLifecycleReportingTestCase {
+
+		@Test
+		void test() {
+		}
+
+	}
+
+	@ClassTemplate
+	@TestInstance(PER_METHOD)
+	@ExtendWith(TwoInvocationsProvider.class)
+	static class ExplicitPerMethodClassTemplateTestCase {
+
+		@Test
+		void test() {
+		}
+
+	}
+
+	static class TwoInvocationsProvider implements ClassTemplateInvocationContextProvider, BeforeEachCallback {
+
+		@Override
+		public boolean supportsClassTemplate(ExtensionContext context) {
+			return true;
+		}
+
+		@Override
+		public Stream<ClassTemplateInvocationContext> provideClassTemplateInvocationContexts(ExtensionContext context) {
+			return Stream.of(new ClassTemplateInvocationContext() {
+			}, new ClassTemplateInvocationContext() {
+			});
+		}
+
+		@Override
+		public void beforeEach(ExtensionContext context) {
+			methodsInvoked.add(context.getTestInstanceLifecycle().orElseThrow().name());
 		}
 
 	}

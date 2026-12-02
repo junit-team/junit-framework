@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
+import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS_INVOCATION;
 import static org.junit.jupiter.params.ArgumentCountValidationMode.NONE;
 import static org.junit.jupiter.params.ArgumentCountValidationMode.STRICT;
 import static org.junit.jupiter.params.ParameterizedInvocationConstants.ARGUMENTS_PLACEHOLDER;
@@ -631,6 +632,81 @@ public class ParameterizedClassIntegrationTests extends AbstractJupiterTestEngin
 	}
 
 	@Nested
+	class PerClassInvocationLifecycle {
+
+		@ParameterizedTest
+		@ValueSource(classes = { ConstructorInjectionWithPerClassInvocationTestCase.class,
+				FieldInjectionWithPerClassInvocationTestCase.class })
+		void createsOneInstancePerInvocationAndSupportsNonStaticInvocationLifecycleMethods(
+				Class<?> classTemplateClass) {
+
+			var results = executeTestsForClass(classTemplateClass);
+
+			results.allEvents().assertStatistics(stats -> stats.started(8).succeeded(8));
+
+			var instanceEntries = allReportEntries(results) //
+					.filter(it -> it.containsKey("instanceHashCode")) //
+					.toList();
+			assertThat(instanceEntries).hasSize(8);
+			assertThat(instanceEntries).extracting(it -> it.get("step")) //
+					.containsExactly( //
+						"before", "test1", "test2", "after", //
+						"before", "test1", "test2", "after" //
+					);
+			assertThat(instanceEntries).extracting(it -> it.get("value")) //
+					.containsExactly( //
+						"foo", "foo", "foo", "foo", //
+						"bar", "bar", "bar", "bar" //
+					);
+
+			// First 4 entries share instance #1, next 4 share instance #2, and the two instances are distinct
+			var firstInvocationInstances = instanceEntries.subList(0, 4).stream() //
+					.map(it -> it.get("instanceHashCode")) //
+					.distinct() //
+					.toList();
+			var secondInvocationInstances = instanceEntries.subList(4, 8).stream() //
+					.map(it -> it.get("instanceHashCode")) //
+					.distinct() //
+					.toList();
+			assertThat(firstInvocationInstances).hasSize(1);
+			assertThat(secondInvocationInstances).hasSize(1);
+			assertThat(firstInvocationInstances).isNotEqualTo(secondInvocationInstances);
+		}
+
+		@Test
+		void supportsRecordWithPerClassInvocationLifecycle() {
+			var results = executeTestsForClass(RecordWithPerClassInvocationTestCase.class);
+
+			results.allEvents().assertStatistics(stats -> stats.started(8).succeeded(8));
+			var instanceIds = allReportEntries(results) //
+					.map(it -> it.get("identityHashCode")) //
+					.toList();
+			assertThat(instanceIds).hasSize(4);
+			assertThat(instanceIds.get(0)).isEqualTo(instanceIds.get(1));
+			assertThat(instanceIds.get(2)).isEqualTo(instanceIds.get(3));
+			assertThat(instanceIds.get(0)).isNotEqualTo(instanceIds.get(2));
+		}
+
+		@Test
+		void supportsConstructorInjectionWhenConfiguredViaClassTemplateDefaultLifecycleProperty() {
+			var results = executeTests(request -> request //
+					.selectors(selectClass(DefaultLifecycleConstructorInjectionTestCase.class)) //
+					.configurationParameter(Constants.DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, PER_CLASS.name()) //
+					.configurationParameter(Constants.DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME,
+						PER_CLASS_INVOCATION.name()));
+
+			results.allEvents().assertStatistics(stats -> stats.started(8).succeeded(8));
+			var instanceIds = allReportEntries(results) //
+					.map(it -> it.get("identityHashCode")) //
+					.toList();
+			assertThat(instanceIds).hasSize(4);
+			assertThat(instanceIds.get(0)).isEqualTo(instanceIds.get(1));
+			assertThat(instanceIds.get(2)).isEqualTo(instanceIds.get(3));
+			assertThat(instanceIds.get(0)).isNotEqualTo(instanceIds.get(2));
+		}
+	}
+
+	@Nested
 	class LifecycleMethods {
 
 		@ParameterizedTest
@@ -650,7 +726,7 @@ public class ParameterizedClassIntegrationTests extends AbstractJupiterTestEngin
 					.isEqualTo(Severity.ERROR);
 			assertThat(issue.message()) //
 					.isEqualTo(
-						"%s method 'void %s.%s()' must be static unless the test class is annotated with @TestInstance(Lifecycle.PER_CLASS).",
+						"%s method 'void %s.%s()' must be static unless the test class is annotated with @TestInstance(Lifecycle.PER_CLASS) or @TestInstance(Lifecycle.PER_CLASS_INVOCATION).",
 						annotationName, className, lifecycleMethodName);
 			assertThat(issue.source()) //
 					.containsInstanceOf(org.junit.platform.engine.support.descriptor.MethodSource.class);
@@ -1640,6 +1716,125 @@ public class ParameterizedClassIntegrationTests extends AbstractJupiterTestEngin
 				"instanceHashCode", Integer.toHexString(hashCode()), //
 				"value", value //
 			));
+		}
+	}
+
+	@ParameterizedClass
+	@ValueSource(strings = { "foo", "bar" })
+	@TestInstance(PER_CLASS_INVOCATION)
+	static class ConstructorInjectionWithPerClassInvocationTestCase {
+
+		private final String value;
+
+		ConstructorInjectionWithPerClassInvocationTestCase(String value) {
+			this.value = value;
+		}
+
+		@BeforeParameterizedClassInvocation(injectArguments = false)
+		void beforeInvocation(TestReporter reporter) {
+			publish(reporter, "before");
+		}
+
+		@Test
+		void test1(TestReporter reporter) {
+			publish(reporter, "test1");
+		}
+
+		@Test
+		void test2(TestReporter reporter) {
+			publish(reporter, "test2");
+		}
+
+		@AfterParameterizedClassInvocation(injectArguments = false)
+		void afterInvocation(TestReporter reporter) {
+			publish(reporter, "after");
+		}
+
+		private void publish(TestReporter reporter, String step) {
+			assertNotNull(value);
+			reporter.publishEntry(Map.of( //
+				"step", step, //
+				"instanceHashCode", Integer.toHexString(System.identityHashCode(this)), //
+				"value", value //
+			));
+		}
+	}
+
+	@ParameterizedClass
+	@ValueSource(strings = { "foo", "bar" })
+	@TestInstance(PER_CLASS_INVOCATION)
+	static class FieldInjectionWithPerClassInvocationTestCase {
+
+		@Parameter
+		private String value;
+
+		@BeforeParameterizedClassInvocation(injectArguments = false)
+		void beforeInvocation(TestReporter reporter) {
+			publish(reporter, "before");
+		}
+
+		@Test
+		void test1(TestReporter reporter) {
+			publish(reporter, "test1");
+		}
+
+		@Test
+		void test2(TestReporter reporter) {
+			publish(reporter, "test2");
+		}
+
+		@AfterParameterizedClassInvocation(injectArguments = false)
+		void afterInvocation(TestReporter reporter) {
+			publish(reporter, "after");
+		}
+
+		private void publish(TestReporter reporter, String step) {
+			assertNotNull(value);
+			reporter.publishEntry(Map.of( //
+				"step", step, //
+				"instanceHashCode", Integer.toHexString(System.identityHashCode(this)), //
+				"value", value //
+			));
+		}
+	}
+
+	@ParameterizedClass
+	@ValueSource(strings = { "foo", "bar" })
+	@TestInstance(PER_CLASS_INVOCATION)
+	record RecordWithPerClassInvocationTestCase(String value) {
+
+		@Test
+		void test1(TestReporter reporter) {
+			reporter.publishEntry("identityHashCode", Integer.toHexString(System.identityHashCode(this)));
+		}
+
+		@Test
+		void test2(TestReporter reporter) {
+			reporter.publishEntry("identityHashCode", Integer.toHexString(System.identityHashCode(this)));
+		}
+	}
+
+	@ParameterizedClass
+	@ValueSource(strings = { "foo", "bar" })
+	static class DefaultLifecycleConstructorInjectionTestCase {
+
+		private final String value;
+
+		DefaultLifecycleConstructorInjectionTestCase(String value, TestInfo testInfo) {
+			this.value = value;
+			assertThat(testInfo.getTestMethod()).isEmpty();
+		}
+
+		@Test
+		void test1(TestReporter reporter) {
+			assertNotNull(value);
+			reporter.publishEntry("identityHashCode", Integer.toHexString(System.identityHashCode(this)));
+		}
+
+		@Test
+		void test2(TestReporter reporter) {
+			assertNotNull(value);
+			reporter.publishEntry("identityHashCode", Integer.toHexString(System.identityHashCode(this)));
 		}
 	}
 
