@@ -72,8 +72,9 @@ abstract class AbstractJreRangeCondition<A extends Annotation> extends BooleanEx
 		int max = (maxVersionSet ? maxVersion : maxJre.version());
 
 		// Explain explicitly declared minimums that result in the full default range.
-		Preconditions.condition(!(minVersionSet || minJreSet) || min != DEFAULT_MINIMUM_JRE.version()
-				|| max != DEFAULT_MAXIMUM_JRE.version(),
+		Preconditions.condition(
+			!(minVersionSet || minJreSet) || min != DEFAULT_MINIMUM_JRE.version()
+					|| max != DEFAULT_MAXIMUM_JRE.version(),
 			() -> "@%s's minimum value [%d] is equivalent to the default minimum and no upper bound is configured; remove the annotation or specify a narrower range".formatted(
 				annotationName, DEFAULT_MINIMUM_JRE.version()));
 
