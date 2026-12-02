@@ -26,6 +26,7 @@ import org.junit.jupiter.api.extension.TestInstances;
 import org.junit.jupiter.api.extension.TestTemplateInvocationContext;
 import org.junit.jupiter.api.extension.TestTemplateInvocationContextProvider;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
+import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.JupiterEngineExecutionContext;
 import org.junit.jupiter.engine.extension.MutableExtensionRegistry;
 import org.junit.platform.engine.TestDescriptor;
@@ -93,14 +94,16 @@ public class TestTemplateTestDescriptor extends MethodBasedTestDescriptor implem
 		// The test instance should be properly maintained by the enclosing class's ExtensionContext.
 		TestInstances testInstances = context.getExtensionContext().getTestInstances().orElse(null);
 
+		EntryReporter entryReporter = new EntryReporter(context.getExecutionListener(), this);
+
 		ExtensionContext extensionContext = new TestTemplateExtensionContext(context.getExtensionContext(),
-			context.getExecutionListener(), this, context.getConfiguration(), registry,
-			context.getLauncherStoreFacade(), testInstances);
+			entryReporter, this, context.getConfiguration(), registry, context.getLauncherStoreFacade(), testInstances);
 
 		// @formatter:off
 		return context.extend()
 				.withExtensionRegistry(registry)
 				.withExtensionContext(extensionContext)
+				.withEntryReporter(entryReporter)
 				.build();
 		// @formatter:on
 	}

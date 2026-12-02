@@ -59,6 +59,7 @@ import org.junit.jupiter.engine.config.JupiterConfiguration;
 import org.junit.jupiter.engine.execution.AfterEachMethodAdapter;
 import org.junit.jupiter.engine.execution.BeforeEachMethodAdapter;
 import org.junit.jupiter.engine.execution.DefaultTestInstances;
+import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.ExtensionContextSupplier;
 import org.junit.jupiter.engine.execution.InterceptingExecutableInvoker;
 import org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.ReflectiveInterceptorCall.VoidMethodInterceptorCall;
@@ -213,10 +214,11 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 			method -> registerExtensionsFromExecutableParameters(registry, method));
 		registerExtensionsFromInstanceFields(registry, getTestClass());
 
+		EntryReporter entryReporter = new EntryReporter(context.getExecutionListener(), this);
 		ThrowableCollector throwableCollector = createThrowableCollector();
-		ClassExtensionContext extensionContext = new ClassExtensionContext(context.getExtensionContext(),
-			context.getExecutionListener(), this, this.classInfo.lifecycle, context.getConfiguration(), registry,
-			context.getLauncherStoreFacade(), throwableCollector);
+		ClassExtensionContext extensionContext = new ClassExtensionContext(context.getExtensionContext(), entryReporter,
+			this, this.classInfo.lifecycle, context.getConfiguration(), registry, context.getLauncherStoreFacade(),
+			throwableCollector);
 
 		// @formatter:off
 		return context.extend()
@@ -224,37 +226,39 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 				.withExtensionRegistry(registry)
 				.withExtensionContext(extensionContext)
 				.withThrowableCollector(throwableCollector)
+				.withEntryReporter(entryReporter)
 				.build();
 		// @formatter:on
 	}
 
 	@Override
 	public final JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) {
-		ThrowableCollector throwableCollector = context.getThrowableCollector();
+		var newContext = super.before(context);
+		ThrowableCollector throwableCollector = newContext.getThrowableCollector();
 
-		if (isPerClassLifecycle(context)) {
+		if (isPerClassLifecycle(newContext)) {
 			// Eagerly load test instance for BeforeAllCallbacks, if necessary,
 			// and store the instance in the ExtensionContext.
-			ClassExtensionContext extensionContext = (ClassExtensionContext) context.getExtensionContext();
+			ClassExtensionContext extensionContext = (ClassExtensionContext) newContext.getExtensionContext();
 			throwableCollector.execute(() -> {
-				TestInstances testInstances = context.getTestInstancesProvider().getTestInstances(context);
+				TestInstances testInstances = newContext.getTestInstancesProvider().getTestInstances(newContext);
 				extensionContext.setTestInstances(testInstances);
 			});
 		}
 
-		if (shouldContinue(context)) {
-			context.beforeAllCallbacksExecuted(true);
-			invokeBeforeAllCallbacks(context);
+		if (shouldContinue(newContext)) {
+			newContext.beforeAllCallbacksExecuted(true);
+			invokeBeforeAllCallbacks(newContext);
 
-			if (shouldContinue(context)) {
-				context.beforeAllMethodsExecuted(true);
-				invokeBeforeAllMethods(context);
+			if (shouldContinue(newContext)) {
+				newContext.beforeAllMethodsExecuted(true);
+				invokeBeforeAllMethods(newContext);
 			}
 		}
 
 		throwableCollector.assertEmpty();
 
-		return context;
+		return newContext;
 	}
 
 	@Override

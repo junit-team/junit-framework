@@ -56,6 +56,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.engine.config.DefaultJupiterConfiguration;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
 import org.junit.jupiter.engine.execution.DefaultTestInstances;
+import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.LauncherStoreFacade;
 import org.junit.jupiter.engine.extension.ExtensionRegistry;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -270,9 +271,11 @@ public class ExtensionContextTests {
 	void reportEntriesArePublishedToExecutionListener() {
 		var classTestDescriptor = outerClassDescriptor(mock());
 		var engineExecutionListener = spy(EngineExecutionListener.class);
+		var entryReporter = new EntryReporter(engineExecutionListener, classTestDescriptor);
+		entryReporter.reportDeferredEntries();
 		ExtensionContext extensionContext = new ClassExtensionContext(mock(AbstractExtensionContext.class),
-			engineExecutionListener, classTestDescriptor, PER_METHOD, configuration, extensionRegistry,
-			launcherStoreFacade, mock());
+			entryReporter, classTestDescriptor, PER_METHOD, configuration, extensionRegistry, launcherStoreFacade,
+			mock());
 
 		var map1 = Map.of("key", "value");
 		var map2 = Map.of("other key", "other value");
@@ -422,8 +425,10 @@ public class ExtensionContextTests {
 			EngineExecutionListener engineExecutionListener, ClassTestDescriptor classTestDescriptor) {
 		when(configuration.getOutputDirectoryCreator()) //
 				.thenReturn(hierarchicalOutputDirectoryCreator(tempDir));
-		return new ClassExtensionContext(mock(AbstractExtensionContext.class), engineExecutionListener,
-			classTestDescriptor, PER_METHOD, configuration, extensionRegistry, launcherStoreFacade, mock());
+		var entryReporter = new EntryReporter(engineExecutionListener, classTestDescriptor);
+		entryReporter.reportDeferredEntries();
+		return new ClassExtensionContext(mock(AbstractExtensionContext.class), entryReporter, classTestDescriptor,
+			PER_METHOD, configuration, extensionRegistry, launcherStoreFacade, mock());
 	}
 
 	@Test

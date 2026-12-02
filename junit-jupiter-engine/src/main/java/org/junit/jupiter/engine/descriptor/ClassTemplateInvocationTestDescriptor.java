@@ -34,6 +34,7 @@ import org.junit.jupiter.api.extension.Extension;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.parallel.ResourceLocksProvider;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
+import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.JupiterEngineExecutionContext;
 import org.junit.jupiter.engine.extension.MutableExtensionRegistry;
 import org.junit.platform.engine.TestSource;
@@ -136,15 +137,15 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 				extension -> childRegistry.registerExtension(extension, requiredInvocationContext()));
 			registry = childRegistry;
 		}
+		EntryReporter entryReporter = new EntryReporter(context.getExecutionListener(), this);
 		ExtensionContext extensionContext = new ClassTemplateInvocationExtensionContext(context.getExtensionContext(),
-			context.getExecutionListener(), this, context.getConfiguration(), registry,
-			context.getLauncherStoreFacade());
+			entryReporter, this, context.getConfiguration(), registry, context.getLauncherStoreFacade());
 		ThrowableCollector throwableCollector = createThrowableCollector();
 		throwableCollector.execute(() -> requiredInvocationContext().prepareInvocation(extensionContext));
 		return context.extend() //
 				.withExtensionRegistry(registry) //
 				.withExtensionContext(extensionContext) //
-				.withThrowableCollector(throwableCollector) //
+				.withThrowableCollector(throwableCollector).withEntryReporter(entryReporter) //
 				.build();
 	}
 
@@ -155,11 +156,12 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 	}
 
 	@Override
-	public JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) throws Exception {
-		invokeBeforeCallbacks(BeforeClassTemplateInvocationCallback.class, context,
+	public JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) {
+		var newContext = super.before(context);
+		invokeBeforeCallbacks(BeforeClassTemplateInvocationCallback.class, newContext,
 			BeforeClassTemplateInvocationCallback::beforeClassTemplateInvocation);
-		context.getThrowableCollector().assertEmpty();
-		return context;
+		newContext.getThrowableCollector().assertEmpty();
+		return newContext;
 	}
 
 	@Override

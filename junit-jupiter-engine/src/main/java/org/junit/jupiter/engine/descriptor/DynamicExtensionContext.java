@@ -21,17 +21,17 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.TestInstances;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
+import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.LauncherStoreFacade;
 import org.junit.jupiter.engine.extension.ExtensionRegistry;
-import org.junit.platform.engine.EngineExecutionListener;
 import org.junit.platform.engine.support.hierarchical.Node;
 
 class DynamicExtensionContext extends AbstractExtensionContext<DynamicNodeTestDescriptor> {
 
-	DynamicExtensionContext(ExtensionContext parent, EngineExecutionListener engineExecutionListener,
+	DynamicExtensionContext(ExtensionContext parent, EntryReporter entryReporter,
 			DynamicNodeTestDescriptor testDescriptor, JupiterConfiguration configuration,
 			ExtensionRegistry extensionRegistry, LauncherStoreFacade launcherStoreFacade) {
-		super(parent, engineExecutionListener, testDescriptor, configuration, extensionRegistry, launcherStoreFacade);
+		super(parent, entryReporter, testDescriptor, configuration, extensionRegistry, launcherStoreFacade);
 	}
 
 	@Override

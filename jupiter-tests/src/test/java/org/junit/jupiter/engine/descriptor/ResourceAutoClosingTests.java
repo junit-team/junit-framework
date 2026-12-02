@@ -23,11 +23,11 @@ import org.junit.jupiter.api.fixtures.TrackLogRecords;
 import org.junit.jupiter.api.store.Namespace;
 import org.junit.jupiter.api.store.Store;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
+import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.LauncherStoreFacade;
 import org.junit.jupiter.engine.extension.ExtensionRegistry;
 import org.junit.platform.commons.logging.LogRecordListener;
 import org.junit.platform.launcher.core.NamespacedHierarchicalStoreProviders;
-import org.junit.platform.testkit.engine.ExecutionRecorder;
 
 class ResourceAutoClosingTests {
 
@@ -73,14 +73,14 @@ class ResourceAutoClosingTests {
 	@SuppressWarnings("resource")
 	void shouldLogWarningWhenResourceImplementsCloseableResourceButNotAutoCloseableAndConfigIsTrue(
 			@TrackLogRecords LogRecordListener listener) throws Exception {
-		ExecutionRecorder executionRecorder = new ExecutionRecorder();
+		EntryReporter entryReporter = mock();
 		CloseableResource resource1 = new CloseableResource();
 		CloseableResource resource2 = new CloseableResource();
 		CloseableResource resource3 = new CloseableResource() {
 		};
 		when(configuration.isClosingStoredAutoCloseablesEnabled()).thenReturn(true);
 
-		ExtensionContext extensionContext = new JupiterEngineExtensionContext(executionRecorder, testDescriptor,
+		ExtensionContext extensionContext = new JupiterEngineExtensionContext(entryReporter, testDescriptor,
 			configuration, extensionRegistry, launcherStoreFacade);
 		Store store = extensionContext.getStore(Namespace.GLOBAL);
 		store.put("resource1", resource1);
@@ -102,11 +102,11 @@ class ResourceAutoClosingTests {
 	@SuppressWarnings("resource")
 	void shouldNotLogWarningWhenResourceImplementsCloseableResourceAndAutoCloseableAndConfigIsFalse(
 			@TrackLogRecords LogRecordListener listener) throws Exception {
-		ExecutionRecorder executionRecorder = new ExecutionRecorder();
+		EntryReporter entryReporter = mock();
 		CloseableResource resource = new CloseableResource();
 		when(configuration.isClosingStoredAutoCloseablesEnabled()).thenReturn(false);
 
-		ExtensionContext extensionContext = new JupiterEngineExtensionContext(executionRecorder, testDescriptor,
+		ExtensionContext extensionContext = new JupiterEngineExtensionContext(entryReporter, testDescriptor,
 			configuration, extensionRegistry, launcherStoreFacade);
 		Store store = extensionContext.getStore(Namespace.GLOBAL);
 		store.put("resource", resource);

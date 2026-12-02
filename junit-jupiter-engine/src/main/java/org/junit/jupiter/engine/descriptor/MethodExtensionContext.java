@@ -20,9 +20,9 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.TestInstances;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
+import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.LauncherStoreFacade;
 import org.junit.jupiter.engine.extension.ExtensionRegistry;
-import org.junit.platform.engine.EngineExecutionListener;
 import org.junit.platform.engine.support.hierarchical.Node;
 import org.junit.platform.engine.support.hierarchical.ThrowableCollector;
 
@@ -35,12 +35,12 @@ final class MethodExtensionContext extends AbstractExtensionContext<TestMethodTe
 
 	private @Nullable TestInstances testInstances;
 
-	MethodExtensionContext(ExtensionContext parent, EngineExecutionListener engineExecutionListener,
+	MethodExtensionContext(ExtensionContext parent, EntryReporter entryReporter,
 			TestMethodTestDescriptor testDescriptor, JupiterConfiguration configuration,
 			ExtensionRegistry extensionRegistry, LauncherStoreFacade launcherStoreFacade,
 			ThrowableCollector throwableCollector) {
 
-		super(parent, engineExecutionListener, testDescriptor, configuration, extensionRegistry, launcherStoreFacade);
+		super(parent, entryReporter, testDescriptor, configuration, extensionRegistry, launcherStoreFacade);
 
 		this.throwableCollector = throwableCollector;
 	}

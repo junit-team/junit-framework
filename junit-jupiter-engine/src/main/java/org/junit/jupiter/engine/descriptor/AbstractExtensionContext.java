@@ -33,6 +33,7 @@ import org.junit.jupiter.api.function.ThrowingConsumer;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
 import org.junit.jupiter.engine.execution.DefaultExecutableInvoker;
+import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.LauncherStoreFacade;
 import org.junit.jupiter.engine.execution.NamespaceAwareStore;
 import org.junit.jupiter.engine.extension.ExtensionContextInternal;
@@ -42,7 +43,6 @@ import org.junit.platform.commons.logging.Logger;
 import org.junit.platform.commons.logging.LoggerFactory;
 import org.junit.platform.commons.util.Preconditions;
 import org.junit.platform.commons.util.UnrecoverableExceptions;
-import org.junit.platform.engine.EngineExecutionListener;
 import org.junit.platform.engine.TestDescriptor;
 import org.junit.platform.engine.TestTag;
 import org.junit.platform.engine.reporting.FileEntry;
@@ -60,7 +60,7 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 		AbstractExtensionContext.class, "CloseableResourceLogging");
 
 	private final @Nullable ExtensionContext parent;
-	private final EngineExecutionListener engineExecutionListener;
+	private final EntryReporter entryReporter;
 	private final T testDescriptor;
 	private final Set<String> tags;
 	private final JupiterConfiguration configuration;
@@ -69,8 +69,8 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 	private final LauncherStoreFacade launcherStoreFacade;
 	private final NamespacedHierarchicalStore<org.junit.platform.engine.support.store.Namespace> valuesStore;
 
-	AbstractExtensionContext(@Nullable ExtensionContext parent, EngineExecutionListener engineExecutionListener,
-			T testDescriptor, JupiterConfiguration configuration, ExtensionRegistry extensionRegistry,
+	AbstractExtensionContext(@Nullable ExtensionContext parent, EntryReporter entryReporter, T testDescriptor,
+			JupiterConfiguration configuration, ExtensionRegistry extensionRegistry,
 			LauncherStoreFacade launcherStoreFacade) {
 
 		Preconditions.notNull(testDescriptor, "TestDescriptor must not be null");
@@ -78,7 +78,7 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 		Preconditions.notNull(extensionRegistry, "ExtensionRegistry must not be null");
 		this.executableInvoker = new DefaultExecutableInvoker(this, extensionRegistry);
 		this.parent = parent;
-		this.engineExecutionListener = engineExecutionListener;
+		this.entryReporter = entryReporter;
 		this.testDescriptor = testDescriptor;
 		this.configuration = configuration;
 		this.extensionRegistry = extensionRegistry;
@@ -140,7 +140,7 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 
 	@Override
 	public void publishReportEntry(Map<String, String> values) {
-		this.engineExecutionListener.reportingEntryPublished(this.testDescriptor, ReportEntry.from(values));
+		this.entryReporter.publish(this.testDescriptor, ReportEntry.from(values));
 	}
 
 	@Override
@@ -187,7 +187,7 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 		}
 		Preconditions.condition(Files.exists(path), () -> "Published path must exist: " + path);
 		FileEntry fileEntry = fileEntryCreator.apply(path);
-		this.engineExecutionListener.fileEntryPublished(this.testDescriptor, fileEntry);
+		this.entryReporter.publish(this.testDescriptor, fileEntry);
 	}
 
 	private Path createOutputDirectory() {

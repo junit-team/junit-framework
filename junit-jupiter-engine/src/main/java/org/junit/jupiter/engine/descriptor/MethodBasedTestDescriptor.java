@@ -154,16 +154,12 @@ public abstract class MethodBasedTestDescriptor extends JupiterTestDescriptor
 		return getExecutionModeFromAnnotation(getTestMethod());
 	}
 
-	/**
-	 * Invoke {@link TestWatcher#testDisabled(ExtensionContext, Optional)} on each
-	 * registered {@link TestWatcher}, in registration order.
-	 *
-	 * @since 5.4
-	 */
 	@Override
 	public void nodeSkipped(JupiterEngineExecutionContext context, TestDescriptor descriptor, SkipResult result) {
 		invokeTestWatchers(context, false,
 			watcher -> watcher.testDisabled(context.getExtensionContext(), result.getReason()));
+		// Afterwards so that entries published by TestWatchers are discarded as well
+		super.nodeSkipped(context, descriptor, result);
 	}
 
 	/**

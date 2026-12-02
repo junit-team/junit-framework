@@ -17,6 +17,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
+import org.junit.jupiter.engine.execution.EntryReporter;
 import org.junit.jupiter.engine.execution.JupiterEngineExecutionContext;
 import org.junit.platform.engine.TestDescriptor;
 import org.junit.platform.engine.TestSource;
@@ -65,12 +66,13 @@ abstract class DynamicNodeTestDescriptor extends JupiterTestDescriptor {
 
 	@Override
 	public JupiterEngineExecutionContext prepare(JupiterEngineExecutionContext context) {
-		ExtensionContext extensionContext = new DynamicExtensionContext(context.getExtensionContext(),
-			context.getExecutionListener(), this, context.getConfiguration(), context.getExtensionRegistry(),
-			context.getLauncherStoreFacade());
+		EntryReporter entryReporter = new EntryReporter(context.getExecutionListener(), this);
+		ExtensionContext extensionContext = new DynamicExtensionContext(context.getExtensionContext(), entryReporter,
+			this, context.getConfiguration(), context.getExtensionRegistry(), context.getLauncherStoreFacade());
 		// @formatter:off
 		return context.extend()
 				.withExtensionContext(extensionContext)
+				.withEntryReporter(entryReporter)
 				.build();
 		// @formatter:on
 	}

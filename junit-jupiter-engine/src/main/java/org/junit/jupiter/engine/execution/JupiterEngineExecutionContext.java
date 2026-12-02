@@ -89,6 +89,10 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 		return requireNonNull(this.state.throwableCollector);
 	}
 
+	public EntryReporter getEntryReporter() {
+		return requireNonNull(this.state.entryReporter);
+	}
+
 	/**
 	 * Track that an attempt was made to execute {@code BeforeAllCallback} extensions.
 	 *
@@ -145,6 +149,9 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 		@Nullable
 		ThrowableCollector throwableCollector;
 
+		@Nullable
+		EntryReporter entryReporter;
+
 		State(EngineExecutionListener executionListener, JupiterConfiguration configuration,
 				LauncherStoreFacade launcherStoreFacade, CancellationToken cancellationToken) {
 			this.executionListener = executionListener;
@@ -193,6 +200,11 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 
 		public Builder withThrowableCollector(ThrowableCollector throwableCollector) {
 			newState().throwableCollector = throwableCollector;
+			return this;
+		}
+
+		public Builder withEntryReporter(EntryReporter entryReporter) {
+			newState().entryReporter = entryReporter;
 			return this;
 		}
 
