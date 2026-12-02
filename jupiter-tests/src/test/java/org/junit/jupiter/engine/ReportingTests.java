@@ -10,13 +10,21 @@
 
 package org.junit.jupiter.engine;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Constants.DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 import static org.junit.platform.commons.test.PreconditionAssertions.assertPreconditionViolationFor;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 import static org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder.request;
 import static org.junit.platform.launcher.core.OutputDirectoryCreators.hierarchicalOutputDirectoryCreator;
+import static org.junit.platform.testkit.engine.EventConditions.container;
+import static org.junit.platform.testkit.engine.EventConditions.engine;
+import static org.junit.platform.testkit.engine.EventConditions.event;
 import static org.junit.platform.testkit.engine.EventConditions.fileEntry;
+import static org.junit.platform.testkit.engine.EventConditions.finishedSuccessfully;
 import static org.junit.platform.testkit.engine.EventConditions.reportEntry;
+import static org.junit.platform.testkit.engine.EventConditions.skippedWithReason;
+import static org.junit.platform.testkit.engine.EventConditions.started;
+import static org.junit.platform.testkit.engine.EventConditions.test;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -25,16 +33,25 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.TestReporter;
+import org.junit.jupiter.api.extension.ConditionEvaluationResult;
+import org.junit.jupiter.api.extension.ExecutionCondition;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.fixtures.TrackLogRecords;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.platform.commons.logging.LogRecordListener;
 import org.junit.platform.engine.reporting.FileEntry;
 
 /**
@@ -80,6 +97,102 @@ class ReportingTests extends AbstractJupiterTestEngineTests {
 				.haveExactly(1, fileEntry(nameAndContent("succeedingTest", MediaType.APPLICATION_OCTET_STREAM))) //
 				.haveExactly(2, reportEntry(Map.of("value", "@AfterEach"))) //
 				.haveExactly(2, fileEntry(nameAndContent("afterEach", MediaType.TEXT_PLAIN_UTF_8)));
+	}
+
+	@Test
+	void entriesPublishedInConstructorAreReportedAfterTestStarted(@TempDir Path tempDir) {
+		var request = request() //
+				.selectors(selectClass(ConstructorReportingTestCase.class)) //
+				.outputDirectoryCreator(hierarchicalOutputDirectoryCreator(tempDir));
+
+		executeTests(request).testEvents().assertEventsMatchExactly( //
+			event(test("test"), started()), //
+			event(test("test"), reportEntry(Map.of("from", "constructor"))), //
+			event(test("test"), fileEntry(entry -> entry.getPath().endsWith("ctor.txt"))), //
+			event(test("test"), finishedSuccessfully()));
+	}
+
+	static class ConstructorReportingTestCase {
+
+		ConstructorReportingTestCase(TestReporter reporter) {
+			reporter.publishEntry("from", "constructor");
+			reporter.publishFile("ctor.txt", MediaType.TEXT_PLAIN, path -> Files.writeString(path, "x"));
+		}
+
+		@Test
+		void test() {
+		}
+
+	}
+
+	@Test
+	void entriesPublishedInConstructorAreDiscardedForDisabledTest(@TempDir Path tempDir,
+			@TrackLogRecords LogRecordListener listener) {
+		var request = request() //
+				.selectors(selectClass(DisabledConstructorReportingTestCase.class)) //
+				.outputDirectoryCreator(hierarchicalOutputDirectoryCreator(tempDir));
+
+		executeTests(request).testEvents().assertEventsMatchExactly( //
+			event(test("test"), skippedWithReason("for testing")));
+
+		assertThat(listener.stream(Level.WARNING)).map(LogRecord::getMessage) //
+				.singleElement().asString() //
+				.startsWith("Discarding report entries for skipped test") //
+				.contains("from = 'constructor'", "ctor.txt");
+	}
+
+	static class DisabledConstructorReportingTestCase {
+
+		DisabledConstructorReportingTestCase(TestReporter reporter) {
+			reporter.publishEntry("from", "constructor");
+			reporter.publishFile("ctor.txt", MediaType.TEXT_PLAIN, path -> Files.writeString(path, "x"));
+		}
+
+		@Disabled("for testing")
+		@Test
+		void test() {
+		}
+
+	}
+
+	@Test
+	void entriesPublishedByExecutionConditionAreReportedAfterContainerOrTestStarted(@TempDir Path tempDir) {
+		var request = request() //
+				.selectors(selectClass(ConditionReportingTestCase.class)) //
+				.outputDirectoryCreator(hierarchicalOutputDirectoryCreator(tempDir));
+
+		executeTests(request).allEvents().assertEventsMatchExactly( //
+			event(engine(), started()), //
+			event(container("ConditionReportingTestCase"), started()), //
+			event(container("ConditionReportingTestCase"), reportEntry(Map.of("from", "condition"))), //
+			event(container("ConditionReportingTestCase"),
+				fileEntry(entry -> entry.getPath().endsWith("condition.txt"))), //
+			event(test("test"), started()), //
+			event(test("test"), reportEntry(Map.of("from", "condition"))), //
+			event(test("test"), fileEntry(entry -> entry.getPath().endsWith("condition.txt"))), //
+			event(test("test"), finishedSuccessfully()), //
+			event(container("ConditionReportingTestCase"), finishedSuccessfully()), //
+			event(engine(), finishedSuccessfully()));
+	}
+
+	@ExtendWith(ReportingCondition.class)
+	static class ConditionReportingTestCase {
+
+		@Test
+		void test() {
+		}
+
+	}
+
+	static class ReportingCondition implements ExecutionCondition {
+
+		@Override
+		public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
+			context.publishReportEntry("from", "condition");
+			context.publishFile("condition.txt", MediaType.TEXT_PLAIN, path -> Files.writeString(path, "x"));
+			return ConditionEvaluationResult.enabled("for testing");
+		}
+
 	}
 
 	static class MyReportingTestCase {
