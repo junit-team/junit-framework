@@ -42,6 +42,13 @@
       ],
     },
     {
+      // Kotlin 2.5 drops language version 2.1 which would raise the minimum supported Kotlin version to 2.1
+      allowedVersions: '/^2\\.[0-4]\\./',
+      matchPackageNames: [
+        '/^org\\.jetbrains\\.kotlin[.:]/',
+      ],
+    },
+    {
       allowedVersions: '!/-SNAPSHOT$/',
       matchPackageNames: [
         'org.opentest4j.reporting:{/,}**',
