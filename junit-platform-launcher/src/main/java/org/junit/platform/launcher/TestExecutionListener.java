@@ -179,7 +179,10 @@ public interface TestExecutionListener {
 	 * Called when additional test reporting data has been published for
 	 * the supplied {@link TestIdentifier}.
 	 *
-	 * <p>Can be called at any time during the execution of a test plan.
+	 * <p>Called after {@link #executionStarted} and before
+	 * {@link #executionFinished} has been called for the supplied
+	 * {@code TestIdentifier}; never called for a test or container that has
+	 * been {@linkplain #executionSkipped skipped}.
 	 *
 	 * @param testIdentifier describes the test or container to which the entry pertains
 	 * @param entry the published {@code ReportEntry}
@@ -191,7 +194,10 @@ public interface TestExecutionListener {
 	 * Called when a file or directory has been published for the supplied
 	 * {@link TestIdentifier}.
 	 *
-	 * <p>Can be called at any time during the execution of a test plan.
+	 * <p>Called after {@link #executionStarted} and before
+	 * {@link #executionFinished} has been called for the supplied
+	 * {@code TestIdentifier}; never called for a test or container that has
+	 * been {@linkplain #executionSkipped skipped}.
 	 *
 	 * @param testIdentifier describes the test or container to which the entry pertains
 	 * @param file the published {@code FileEntry}
