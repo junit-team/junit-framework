@@ -222,6 +222,22 @@ public final class Constants {
 	public static final String DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME = Lifecycle.DEFAULT_LIFECYCLE_PROPERTY_NAME;
 
 	/**
+	 * Property name used to set the default test instance lifecycle mode for
+	 * {@link ClassTemplate @ClassTemplate} classes: {@value}
+	 *
+	 * <p>Supported values include names of enum constants defined in
+	 * {@link Lifecycle}, ignoring case. If not specified, it will be resolved
+	 * into the same value as
+	 * {@link #DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME}.
+	 *
+	 * @since 6.2
+	 * @see Lifecycle#DEFAULT_CLASS_TEMPLATE_LIFECYCLE_PROPERTY_NAME
+	 */
+	@API(status = EXPERIMENTAL, since = "6.2")
+	@ConfigurationParameter(type = Lifecycle.class)
+	public static final String DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME = Lifecycle.DEFAULT_CLASS_TEMPLATE_LIFECYCLE_PROPERTY_NAME;
+
+	/**
 	 * Property name used to enable parallel test execution: {@value}
 	 *
 	 * <p>By default, tests are executed sequentially in a single thread.

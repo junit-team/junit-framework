@@ -11,8 +11,10 @@
 package org.junit.jupiter.engine.descriptor;
 
 import static org.apiguardian.api.API.Status.INTERNAL;
+import static org.junit.platform.commons.support.AnnotationSupport.isAnnotated;
 
 import org.apiguardian.api.API;
+import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
 import org.junit.platform.commons.support.AnnotationSupport;
@@ -39,7 +41,9 @@ public final class TestInstanceLifecycleUtils {
 		// @formatter:off
 		return AnnotationSupport.findAnnotation(testClass, TestInstance.class)
 				.map(TestInstance::value)
-				.orElseGet(configuration::getDefaultTestInstanceLifecycle);
+				.orElseGet(() -> isAnnotated(testClass, ClassTemplate.class)
+						? configuration.getDefaultClassTemplateTestInstanceLifecycle()
+						: configuration.getDefaultTestInstanceLifecycle());
 		// @formatter:on
 	}
 
