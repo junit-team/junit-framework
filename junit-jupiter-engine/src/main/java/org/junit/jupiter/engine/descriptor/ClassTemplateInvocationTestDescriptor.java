@@ -19,6 +19,7 @@ import static org.junit.jupiter.engine.extension.MutableExtensionRegistry.create
 import static org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory.createThrowableCollector;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
@@ -27,14 +28,17 @@ import java.util.stream.Stream;
 
 import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.extension.AfterClassTemplateInvocationCallback;
 import org.junit.jupiter.api.extension.BeforeClassTemplateInvocationCallback;
 import org.junit.jupiter.api.extension.ClassTemplateInvocationContext;
 import org.junit.jupiter.api.extension.Extension;
-import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.TestInstancePreDestroyCallback;
+import org.junit.jupiter.api.extension.TestInstances;
 import org.junit.jupiter.api.parallel.ResourceLocksProvider;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
 import org.junit.jupiter.engine.execution.JupiterEngineExecutionContext;
+import org.junit.jupiter.engine.execution.TestInstancesProvider;
 import org.junit.jupiter.engine.extension.MutableExtensionRegistry;
 import org.junit.platform.engine.TestSource;
 import org.junit.platform.engine.UniqueId;
@@ -121,6 +125,14 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 	// --- Node ----------------------------------------------------------------
 
 	@Override
+	Optional<ExecutionMode> getDefaultChildExecutionMode() {
+		if (isPerClassInvocationLifecycle() && this.parent.getExplicitExecutionMode().isEmpty()) {
+			return Optional.of(ExecutionMode.SAME_THREAD);
+		}
+		return super.getDefaultChildExecutionMode();
+	}
+
+	@Override
 	public Set<ExclusiveResource> getExclusiveResources() {
 		// Resources are already collected and returned by the enclosing ClassTemplateTestDescriptor
 		return emptySet();
@@ -128,24 +140,40 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 
 	@Override
 	public JupiterEngineExecutionContext prepare(JupiterEngineExecutionContext context) {
-		MutableExtensionRegistry registry = context.getExtensionRegistry();
-		List<Extension> additionalExtensions = requiredInvocationContext().getAdditionalExtensions();
-		if (!additionalExtensions.isEmpty()) {
-			MutableExtensionRegistry childRegistry = createRegistryFrom(registry, Stream.empty());
-			additionalExtensions.forEach(
-				extension -> childRegistry.registerExtension(extension, requiredInvocationContext()));
-			registry = childRegistry;
-		}
-		ExtensionContext extensionContext = new ClassTemplateInvocationExtensionContext(context.getExtensionContext(),
-			context.getExecutionListener(), this, context.getConfiguration(), registry,
+		MutableExtensionRegistry registry = createInvocationRegistry(context.getExtensionRegistry());
+		ClassTemplateInvocationExtensionContext extensionContext = new ClassTemplateInvocationExtensionContext(
+			context.getExtensionContext(), context.getExecutionListener(), this, context.getConfiguration(), registry,
 			context.getLauncherStoreFacade());
 		ThrowableCollector throwableCollector = createThrowableCollector();
 		throwableCollector.execute(() -> requiredInvocationContext().prepareInvocation(extensionContext));
-		return context.extend() //
+		JupiterEngineExecutionContext.Builder builder = context.extend() //
 				.withExtensionRegistry(registry) //
 				.withExtensionContext(extensionContext) //
-				.withThrowableCollector(throwableCollector) //
-				.build();
+				.withThrowableCollector(throwableCollector);
+		if (isPerClassInvocationLifecycle()) {
+			builder.withTestInstancesProvider(
+				storedOrNewTestInstances(extensionContext, context.getTestInstancesProvider()));
+		}
+		return builder.build();
+	}
+
+	private MutableExtensionRegistry createInvocationRegistry(MutableExtensionRegistry parentRegistry) {
+		List<Extension> additionalExtensions = requiredInvocationContext().getAdditionalExtensions();
+		// With PER_CLASS_INVOCATION, extensions registered from instance fields
+		// must not leak into the next invocation.
+		if (additionalExtensions.isEmpty() && !isPerClassInvocationLifecycle()) {
+			return parentRegistry;
+		}
+		MutableExtensionRegistry childRegistry = createRegistryFrom(parentRegistry, Stream.empty());
+		additionalExtensions.forEach(
+			extension -> childRegistry.registerExtension(extension, requiredInvocationContext()));
+		return childRegistry;
+	}
+
+	private static TestInstancesProvider storedOrNewTestInstances(
+			ClassTemplateInvocationExtensionContext extensionContext, TestInstancesProvider parentProvider) {
+		return (registry, context) -> extensionContext.getTestInstances() //
+				.orElseGet(() -> parentProvider.getTestInstances(registry, context));
 	}
 
 	@Override
@@ -156,9 +184,21 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 
 	@Override
 	public JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) throws Exception {
-		invokeBeforeCallbacks(BeforeClassTemplateInvocationCallback.class, context,
-			BeforeClassTemplateInvocationCallback::beforeClassTemplateInvocation);
-		context.getThrowableCollector().assertEmpty();
+		ThrowableCollector throwableCollector = context.getThrowableCollector();
+
+		if (isPerClassInvocationLifecycle()) {
+			// Eagerly load test instance for BeforeClassTemplateInvocationCallbacks
+			// and store the instance in the ExtensionContext.
+			throwableCollector.execute(() -> instantiateTestClass(context));
+		}
+
+		if (throwableCollector.isEmpty()) {
+			context.beforeClassTemplateInvocationCallbacksExecuted(true);
+			invokeBeforeCallbacks(BeforeClassTemplateInvocationCallback.class, context,
+				BeforeClassTemplateInvocationCallback::beforeClassTemplateInvocation);
+		}
+
+		throwableCollector.assertEmpty();
 		return context;
 	}
 
@@ -177,8 +217,15 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 		ThrowableCollector throwableCollector = context.getThrowableCollector();
 		Throwable previousThrowable = throwableCollector.getThrowable();
 
-		invokeAfterCallbacks(AfterClassTemplateInvocationCallback.class, context,
-			AfterClassTemplateInvocationCallback::afterClassTemplateInvocation);
+		if (context.beforeClassTemplateInvocationCallbacksExecuted()) {
+			invokeAfterCallbacks(AfterClassTemplateInvocationCallback.class, context,
+				AfterClassTemplateInvocationCallback::afterClassTemplateInvocation);
+		}
+
+		if (isPerClassInvocationLifecycle() && context.getExtensionContext().getTestInstance().isPresent()) {
+			invokeAfterCallbacks(TestInstancePreDestroyCallback.class, context,
+				TestInstancePreDestroyCallback::preDestroyTestInstance);
+		}
 
 		// If the previous Throwable was not null when this method was called,
 		// that means an exception was already thrown either before or during
@@ -195,6 +242,15 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 		// forget invocationContext so it can be garbage collected
 		this.invocationContext = null;
 		super.cleanUp(context);
+	}
+
+	private static void instantiateTestClass(JupiterEngineExecutionContext context) {
+		TestInstances testInstances = context.getTestInstancesProvider().getTestInstances(context);
+		((ClassTemplateInvocationExtensionContext) context.getExtensionContext()).setTestInstances(testInstances);
+	}
+
+	private boolean isPerClassInvocationLifecycle() {
+		return this.parent.classInfo.lifecycle == Lifecycle.PER_CLASS_INVOCATION;
 	}
 
 	private ClassTemplateInvocationContext requiredInvocationContext() {

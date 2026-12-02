@@ -61,6 +61,8 @@ public interface JupiterConfiguration {
 
 	TestInstance.Lifecycle getDefaultTestInstanceLifecycle();
 
+	TestInstance.Lifecycle getDefaultClassTemplateTestInstanceLifecycle();
+
 	Predicate<ExecutionCondition> getExecutionConditionFilter();
 
 	DisplayNameGenerator getDefaultDisplayNameGenerator();

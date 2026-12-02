@@ -15,6 +15,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.TestInstances;
@@ -29,6 +30,8 @@ import org.junit.platform.engine.support.hierarchical.Node;
  */
 final class ClassTemplateInvocationExtensionContext
 		extends AbstractExtensionContext<ClassTemplateInvocationTestDescriptor> {
+
+	private @Nullable TestInstances testInstances;
 
 	ClassTemplateInvocationExtensionContext(ExtensionContext parent, EngineExecutionListener engineExecutionListener,
 			ClassTemplateInvocationTestDescriptor testDescriptor, JupiterConfiguration configuration,
@@ -58,12 +61,19 @@ final class ClassTemplateInvocationExtensionContext
 
 	@Override
 	public Optional<Object> getTestInstance() {
-		return getParent().flatMap(ExtensionContext::getTestInstance);
+		return getTestInstances().map(TestInstances::getInnermostInstance);
 	}
 
 	@Override
 	public Optional<TestInstances> getTestInstances() {
+		if (this.testInstances != null) {
+			return Optional.of(this.testInstances);
+		}
 		return getParent().flatMap(ExtensionContext::getTestInstances);
+	}
+
+	void setTestInstances(TestInstances testInstances) {
+		this.testInstances = testInstances;
 	}
 
 	@Override

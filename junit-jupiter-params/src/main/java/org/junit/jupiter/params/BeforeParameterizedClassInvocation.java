@@ -36,7 +36,9 @@ import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
  * <p>{@code @BeforeParameterizedClassInvocation} methods must have a
  * {@code void} return type, must not be private, and must be {@code static}
  * unless the test class is annotated with
- * {@link org.junit.jupiter.api.TestInstance @TestInstance(Lifecycle.PER_CLASS)}.
+ * {@link org.junit.jupiter.api.TestInstance @TestInstance(Lifecycle.PER_CLASS)}
+ * or
+ * {@link org.junit.jupiter.api.TestInstance @TestInstance(Lifecycle.PER_CLASS_INVOCATION)}.
  *
  * <h2>Method Arguments</h2>
  *

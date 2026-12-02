@@ -43,6 +43,11 @@ import org.junit.platform.engine.support.discovery.DiscoveryIssueReporter.Condit
  */
 final class LifecycleMethodUtils {
 
+	private static final String PER_CLASS_ANNOTATION = "@TestInstance(Lifecycle.PER_CLASS)";
+
+	private static final String PER_CLASS_OR_PER_CLASS_INVOCATION_ANNOTATIONS = PER_CLASS_ANNOTATION
+			+ " or @TestInstance(Lifecycle.PER_CLASS_INVOCATION)";
+
 	private LifecycleMethodUtils() {
 		/* no-op */
 	}
@@ -91,7 +96,8 @@ final class LifecycleMethodUtils {
 							LifecycleMethodUtils::classTemplateInvocationLifecycleMethodAnnotationName)) //
 						.and(requireStatic
 								? isStatic(issueReporter,
-									LifecycleMethodUtils::classTemplateInvocationLifecycleMethodAnnotationName)
+									LifecycleMethodUtils::classTemplateInvocationLifecycleMethodAnnotationName,
+									PER_CLASS_OR_PER_CLASS_INVOCATION_ANNOTATIONS)
 								: alwaysSatisfied()) //
 						.toConsumer());
 	}
@@ -111,7 +117,7 @@ final class LifecycleMethodUtils {
 			DiscoveryIssueReporter issueReporter) {
 
 		Condition<Method> additionalCondition = requireStatic
-				? isStatic(issueReporter, __ -> annotationType.getSimpleName())
+				? isStatic(issueReporter, __ -> annotationType.getSimpleName(), PER_CLASS_ANNOTATION)
 				: alwaysSatisfied();
 		return findMethodsAndCheckVoidReturnType(testClass, annotationType, traversalMode, issueReporter,
 			additionalCondition);
@@ -137,10 +143,10 @@ final class LifecycleMethodUtils {
 	}
 
 	private static Condition<Method> isStatic(DiscoveryIssueReporter issueReporter,
-			Function<Method, String> annotationNameProvider) {
+			Function<Method, String> annotationNameProvider, String allowedTestInstanceAnnotations) {
 		return issueReporter.createReportingCondition(ModifierSupport::isStatic, method -> {
-			String message = "@%s method '%s' must be static unless the test class is annotated with @TestInstance(Lifecycle.PER_CLASS).".formatted(
-				annotationNameProvider.apply(method), method.toGenericString());
+			String message = "@%s method '%s' must be static unless the test class is annotated with %s.".formatted(
+				annotationNameProvider.apply(method), method.toGenericString(), allowedTestInstanceAnnotations);
 			return createIssue(Severity.ERROR, message, method);
 		});
 	}

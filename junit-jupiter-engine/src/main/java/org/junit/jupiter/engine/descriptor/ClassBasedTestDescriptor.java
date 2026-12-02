@@ -26,6 +26,7 @@ import static org.junit.jupiter.engine.descriptor.LifecycleMethodUtils.findBefor
 import static org.junit.jupiter.engine.descriptor.LifecycleMethodUtils.findBeforeEachMethods;
 import static org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils.getTestInstanceLifecycle;
 import static org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory.createThrowableCollector;
+import static org.junit.platform.commons.support.AnnotationSupport.isAnnotated;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -39,6 +40,7 @@ import java.util.function.Supplier;
 
 import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
@@ -232,7 +234,7 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 	public final JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) {
 		ThrowableCollector throwableCollector = context.getThrowableCollector();
 
-		if (isPerClassLifecycle(context)) {
+		if (isPerClassLifecycle()) {
 			// Eagerly load test instance for BeforeAllCallbacks, if necessary,
 			// and store the instance in the ExtensionContext.
 			ClassExtensionContext extensionContext = (ClassExtensionContext) context.getExtensionContext();
@@ -272,7 +274,7 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 			invokeAfterAllCallbacks(context);
 		}
 
-		if (isPerClassLifecycle(context) && context.getExtensionContext().getTestInstance().isPresent()) {
+		if (isPerClassLifecycle() && context.getExtensionContext().getTestInstance().isPresent()) {
 			invokeTestInstancePreDestroyCallbacks(context);
 		}
 
@@ -499,9 +501,8 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 			TestInstancePreDestroyCallback::preDestroyTestInstance);
 	}
 
-	private boolean isPerClassLifecycle(JupiterEngineExecutionContext context) {
-		return context.getExtensionContext().getTestInstanceLifecycle().orElse(
-			Lifecycle.PER_METHOD) == Lifecycle.PER_CLASS;
+	private boolean isPerClassLifecycle() {
+		return this.classInfo.testInstancePerClass;
 	}
 
 	private void registerBeforeEachMethodAdapters(ExtensionRegistrar registrar) {
@@ -561,6 +562,7 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 		final Class<?> testClass;
 		final Set<TestTag> tags;
 		final Lifecycle lifecycle;
+		final boolean testInstancePerClass;
 
 		@Nullable
 		ExecutionMode defaultChildExecutionMode;
@@ -574,7 +576,11 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 				() -> ClassSource.from(testClass), //
 				discoveryIssues::add);
 			this.lifecycle = getTestInstanceLifecycle(testClass, configuration);
-			this.defaultChildExecutionMode = (this.lifecycle == Lifecycle.PER_CLASS ? ExecutionMode.SAME_THREAD : null);
+			// For class templates, only PER_CLASS shares a single instance across invocations.
+			this.testInstancePerClass = isAnnotated(testClass, ClassTemplate.class) //
+					? this.lifecycle == Lifecycle.PER_CLASS //
+					: this.lifecycle != Lifecycle.PER_METHOD;
+			this.defaultChildExecutionMode = (this.testInstancePerClass ? ExecutionMode.SAME_THREAD : null);
 			this.exclusiveResourceCollector = ExclusiveResourceCollector.from(testClass);
 		}
 	}
@@ -590,7 +596,7 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 
 		LifecycleMethods(ClassInfo classInfo) {
 			Class<?> testClass = classInfo.testClass;
-			boolean requireStatic = classInfo.lifecycle == Lifecycle.PER_METHOD;
+			boolean requireStatic = !classInfo.testInstancePerClass;
 			DiscoveryIssueReporter issueReporter = DiscoveryIssueReporter.collecting(discoveryIssues);
 			this.beforeAll = findBeforeAllMethods(testClass, requireStatic, issueReporter);
 			this.afterAll = findAfterAllMethods(testClass, requireStatic, issueReporter);
