@@ -13,8 +13,10 @@ package org.junit.jupiter.engine.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Constants.DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 import static org.junit.jupiter.api.Constants.DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
+import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS_INVOCATION;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_METHOD;
 import static org.junit.jupiter.api.io.CleanupMode.ALWAYS;
 import static org.junit.platform.commons.test.PreconditionAssertions.assertPreconditionViolationNotNullFor;
@@ -97,7 +99,55 @@ class DefaultJupiterConfigurationTests {
 			() -> assertDefaultConfigParam("  " + PER_METHOD.name() + "  ", PER_METHOD), //
 			() -> assertDefaultConfigParam(PER_CLASS.name(), PER_CLASS), //
 			() -> assertDefaultConfigParam(PER_CLASS.name().toLowerCase(), PER_CLASS), //
-			() -> assertDefaultConfigParam("  " + PER_CLASS.name() + "  ", Lifecycle.PER_CLASS) //
+			() -> assertDefaultConfigParam("  " + PER_CLASS.name() + "  ", Lifecycle.PER_CLASS), //
+			() -> assertDefaultConfigParam(PER_CLASS_INVOCATION.name(), PER_CLASS_INVOCATION), //
+			() -> assertDefaultConfigParam(PER_CLASS_INVOCATION.name().toLowerCase(), PER_CLASS_INVOCATION), //
+			() -> assertDefaultConfigParam("  " + PER_CLASS_INVOCATION.name() + "  ", PER_CLASS_INVOCATION) //
+		);
+	}
+
+	@Test
+	void getDefaultClassTemplateTestInstanceLifecycleWithNoConfigParamSet() {
+		JupiterConfiguration configuration = new DefaultJupiterConfiguration(configurationParameters(Map.of()),
+			dummyOutputDirectoryCreator(), mock(), sessionScopedStore);
+		Lifecycle lifecycle = configuration.getDefaultClassTemplateTestInstanceLifecycle();
+		assertThat(lifecycle).isEqualTo(PER_METHOD);
+	}
+
+	@Test
+	void getDefaultClassTemplateTestInstanceLifecycleFallsBackToDefaultTestInstanceLifecycle() {
+		var parameters = configurationParameters(Map.of(KEY, PER_CLASS.name()));
+		JupiterConfiguration configuration = new DefaultJupiterConfiguration(parameters, dummyOutputDirectoryCreator(),
+			mock(), sessionScopedStore);
+		Lifecycle lifecycle = configuration.getDefaultClassTemplateTestInstanceLifecycle();
+		assertThat(lifecycle).isEqualTo(PER_CLASS);
+	}
+
+	@Test
+	void getDefaultClassTemplateTestInstanceLifecycleTakesPrecedenceOverDefaultTestInstanceLifecycle() {
+		assertAll(//
+			() -> assertThatThrownBy(() -> getDefaultClassTemplateTestInstanceLifecycleConfigParam(
+				Map.of(DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, ""))) //
+						.hasMessage("Invalid test instance lifecycle mode '' set via the '%s' configuration parameter.",
+							DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME), //
+			() -> assertThatThrownBy(() -> getDefaultClassTemplateTestInstanceLifecycleConfigParam(
+				Map.of(DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, "bogus"))) //
+						.hasMessage(
+							"Invalid test instance lifecycle mode 'BOGUS' set via the '%s' configuration parameter.",
+							DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME), //
+			() -> assertThat(getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of( //
+				KEY, PER_CLASS.name(), //
+				DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, PER_CLASS_INVOCATION.name()))) //
+						.isEqualTo(PER_CLASS_INVOCATION), //
+			() -> assertThat(getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of( //
+				KEY, PER_CLASS.name(), //
+				DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME,
+				"  " + PER_CLASS_INVOCATION.name().toLowerCase() + "  "))) //
+						.isEqualTo(PER_CLASS_INVOCATION), //
+			() -> assertThat(getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of( //
+				KEY, PER_CLASS_INVOCATION.name(), //
+				DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, PER_METHOD.name()))) //
+						.isEqualTo(PER_METHOD) //
 		);
 	}
 
@@ -200,6 +250,12 @@ class DefaultJupiterConfigurationTests {
 		var configParams = configurationParameters(configValue == null ? Map.of() : Map.of(KEY, configValue));
 		return new DefaultJupiterConfiguration(configParams, dummyOutputDirectoryCreator(), mock(),
 			sessionScopedStore).getDefaultTestInstanceLifecycle();
+	}
+
+	private Lifecycle getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map<@NonNull String, String> params) {
+		var configParams = configurationParameters(params);
+		return new DefaultJupiterConfiguration(configParams, dummyOutputDirectoryCreator(), mock(),
+			sessionScopedStore).getDefaultClassTemplateTestInstanceLifecycle();
 	}
 
 	private static ConfigurationParameters configurationParameters(Map<@NonNull String, ?> parameters) {

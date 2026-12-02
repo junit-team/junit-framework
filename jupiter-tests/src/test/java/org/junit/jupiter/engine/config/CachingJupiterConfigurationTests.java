@@ -60,6 +60,16 @@ class CachingJupiterConfigurationTests {
 	}
 
 	@Test
+	void cachesDefaultClassTemplateTestInstanceLifecycle() {
+		when(delegate.getDefaultClassTemplateTestInstanceLifecycle()).thenReturn(Lifecycle.PER_CLASS_INVOCATION);
+
+		assertThat(cache.getDefaultClassTemplateTestInstanceLifecycle()).isEqualTo(Lifecycle.PER_CLASS_INVOCATION);
+		assertThat(cache.getDefaultClassTemplateTestInstanceLifecycle()).isEqualTo(Lifecycle.PER_CLASS_INVOCATION);
+
+		verify(delegate, only()).getDefaultClassTemplateTestInstanceLifecycle();
+	}
+
+	@Test
 	void cachesExecutionConditionFilter() {
 		Predicate<ExecutionCondition> predicate = executionCondition -> true;
 		when(delegate.getExecutionConditionFilter()).thenReturn(predicate);

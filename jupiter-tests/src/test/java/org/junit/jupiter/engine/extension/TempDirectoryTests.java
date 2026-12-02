@@ -157,7 +157,7 @@ class TempDirectoryTests extends AbstractJupiterTestEngineTests {
 		assertThat(testBTempDirs).containsEntry("staticField2", classTempDirs.get("staticField2"));
 
 		switch (lifecycle) {
-			case PER_CLASS -> assertThat(testATempDirs) //
+			case PER_CLASS, PER_CLASS_INVOCATION -> assertThat(testATempDirs) //
 					.containsEntry("instanceFieldSetViaConstructorInjection",
 						testBTempDirs.get("instanceFieldSetViaConstructorInjection"));
 			case PER_METHOD -> assertThat(testATempDirs) //

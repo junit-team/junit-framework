@@ -11,8 +11,10 @@
 package org.junit.jupiter.engine.descriptor;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Constants.DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 import static org.junit.jupiter.api.Constants.DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
+import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS_INVOCATION;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_METHOD;
 import static org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils.getTestInstanceLifecycle;
 import static org.junit.platform.commons.test.PreconditionAssertions.assertPreconditionViolationNotNullFor;
@@ -27,6 +29,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.util.Optional;
 
+import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
@@ -46,6 +49,7 @@ import org.junit.platform.engine.ConfigurationParameters;
 class TestInstanceLifecycleUtilsTests {
 
 	private static final String KEY = DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
+	private static final String CLASS_TEMPLATE_KEY = DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 
 	@SuppressWarnings("DataFlowIssue")
 	@Test
@@ -97,8 +101,55 @@ class TestInstanceLifecycleUtilsTests {
 		assertThat(lifecycle).isEqualTo(PER_CLASS);
 	}
 
+	@Test
+	void getTestInstanceLifecycleForClassTemplateUsesClassTemplateConfigParam() {
+		ConfigurationParameters configParams = mock();
+		when(configParams.get(KEY)).thenReturn(Optional.of(PER_CLASS.name().toLowerCase()));
+		when(configParams.get(CLASS_TEMPLATE_KEY)).thenReturn(Optional.of(PER_CLASS_INVOCATION.name().toLowerCase()));
+		var configuration = new DefaultJupiterConfiguration(configParams, dummyOutputDirectoryCreator(), mock(),
+			mock());
+
+		assertThat(getTestInstanceLifecycle(ClassTemplateTestCase.class, configuration)).isEqualTo(
+			PER_CLASS_INVOCATION);
+		assertThat(getTestInstanceLifecycle(SpecializedClassTemplateTestCase.class, configuration)).isEqualTo(
+			PER_CLASS_INVOCATION);
+		assertThat(getTestInstanceLifecycle(getClass(), configuration)).isEqualTo(PER_CLASS);
+	}
+
+	@Test
+	void getTestInstanceLifecycleForClassTemplateFallsBackToDefaultConfigParam() {
+		ConfigurationParameters configParams = mock();
+		when(configParams.get(KEY)).thenReturn(Optional.of(PER_CLASS.name().toLowerCase()));
+		var configuration = new DefaultJupiterConfiguration(configParams, dummyOutputDirectoryCreator(), mock(),
+			mock());
+
+		assertThat(getTestInstanceLifecycle(ClassTemplateTestCase.class, configuration)).isEqualTo(PER_CLASS);
+	}
+
+	@Test
+	void getTestInstanceLifecycleForClassTemplateWithLocalAnnotationOverridesClassTemplateConfigParam() {
+		ConfigurationParameters configParams = mock();
+		when(configParams.get(CLASS_TEMPLATE_KEY)).thenReturn(Optional.of(PER_CLASS_INVOCATION.name().toLowerCase()));
+		var configuration = new DefaultJupiterConfiguration(configParams, dummyOutputDirectoryCreator(), mock(),
+			mock());
+
+		assertThat(getTestInstanceLifecycle(ExplicitClassTemplateTestCase.class, configuration)).isEqualTo(PER_METHOD);
+	}
+
 	@TestInstance(Lifecycle.PER_METHOD)
 	private static class TestCase {
+	}
+
+	@ClassTemplate
+	private static class ClassTemplateTestCase {
+	}
+
+	private static class SpecializedClassTemplateTestCase extends ClassTemplateTestCase {
+	}
+
+	@ClassTemplate
+	@TestInstance(Lifecycle.PER_METHOD)
+	private static class ExplicitClassTemplateTestCase {
 	}
 
 	@Inherited
