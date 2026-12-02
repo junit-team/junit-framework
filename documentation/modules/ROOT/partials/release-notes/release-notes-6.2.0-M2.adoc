@@ -59,6 +59,10 @@ repository on GitHub.
   test source `URI` for a `@TestTemplate` invocation.
 * Update error message to explain why `@EnabledForJreRange(min = JRE.JAVA_17)` has no
   effect and why `@DisabledForJreRange(min = JRE.JAVA_17)` is always disabled.
+* New `TestInstance.Lifecycle.PER_CLASS_INVOCATION` mode for creating one test instance
+  per `@ClassTemplate` invocation, along with the
+  `junit.jupiter.testinstance.lifecycle.classtemplate.default` configuration parameter.
+
 
 [[v6.2.0-M2-junit-vintage]]
 === JUnit Vintage
