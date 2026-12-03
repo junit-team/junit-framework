@@ -12,8 +12,10 @@ package org.junit.jupiter.engine.config;
 
 import static org.apiguardian.api.API.Status.INTERNAL;
 
+import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 import org.apiguardian.api.API;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -31,10 +33,16 @@ public class EnumConfigurationParameterConverter<E extends Enum<E>> implements C
 	private static final Logger logger = LoggerFactory.getLogger(EnumConfigurationParameterConverter.class);
 
 	private final Class<E> enumType;
+	private final Set<E> allowedValues;
 	private final String enumDisplayName;
 
 	public EnumConfigurationParameterConverter(Class<E> enumType, String enumDisplayName) {
+		this(enumType, EnumSet.allOf(enumType), enumDisplayName);
+	}
+
+	public EnumConfigurationParameterConverter(Class<E> enumType, Set<E> allowedValues, String enumDisplayName) {
 		this.enumType = enumType;
+		this.allowedValues = allowedValues;
 		this.enumDisplayName = enumDisplayName;
 	}
 
@@ -63,12 +71,16 @@ public class EnumConfigurationParameterConverter<E extends Enum<E>> implements C
 	private E convert(String key, String value) {
 		String constantName = value.strip().toUpperCase(Locale.ROOT);
 		try {
-			return Enum.valueOf(enumType, constantName);
+			E result = Enum.valueOf(enumType, constantName);
+			if (allowedValues.contains(result)) {
+				return result;
+			}
 		}
-		catch (Exception ex) {
-			throw new JUnitException("Invalid %s '%s' set via the '%s' configuration parameter.".formatted(
-				enumDisplayName, constantName, key));
+		catch (Exception ignored) {
+			// fall through
 		}
+		throw new JUnitException(
+			"Invalid %s '%s' set via the '%s' configuration parameter.".formatted(enumDisplayName, constantName, key));
 	}
 
 }

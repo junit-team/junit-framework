@@ -26,7 +26,6 @@ import static org.junit.jupiter.engine.descriptor.LifecycleMethodUtils.findBefor
 import static org.junit.jupiter.engine.descriptor.LifecycleMethodUtils.findBeforeEachMethods;
 import static org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils.getTestInstanceLifecycle;
 import static org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory.createThrowableCollector;
-import static org.junit.platform.commons.support.AnnotationSupport.isAnnotated;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -40,7 +39,6 @@ import java.util.function.Supplier;
 
 import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
-import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
@@ -75,6 +73,7 @@ import org.junit.platform.commons.util.ReflectionUtils;
 import org.junit.platform.commons.util.StringUtils;
 import org.junit.platform.commons.util.UnrecoverableExceptions;
 import org.junit.platform.engine.DiscoveryIssue;
+import org.junit.platform.engine.DiscoveryIssue.Severity;
 import org.junit.platform.engine.TestDescriptor;
 import org.junit.platform.engine.TestTag;
 import org.junit.platform.engine.UniqueId;
@@ -138,10 +137,21 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 
 	@Override
 	public final void validate(DiscoveryIssueReporter reporter) {
+		validateTestInstanceLifecycle(reporter);
 		validateCoreLifecycleMethods(reporter);
 		validateClassTemplateInvocationLifecycleMethods(reporter);
 		validateTags(reporter);
 		validateDisplayNameAnnotation(reporter);
+	}
+
+	protected void validateTestInstanceLifecycle(DiscoveryIssueReporter reporter) {
+		if (this.classInfo.lifecycle == Lifecycle.PER_CLASS_INVOCATION) {
+			String message = "@TestInstance(Lifecycle.PER_CLASS_INVOCATION) must not be used on test class '%s' because it is not annotated with @ClassTemplate." //
+					.formatted(getTestClass().getName());
+			reporter.reportIssue(DiscoveryIssue.builder(Severity.ERROR, message) //
+					.source(getSource()) //
+					.build());
+		}
 	}
 
 	private void validateDisplayNameAnnotation(DiscoveryIssueReporter reporter) {
@@ -502,7 +512,7 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 	}
 
 	private boolean isPerClassLifecycle() {
-		return this.classInfo.testInstancePerClass;
+		return this.classInfo.lifecycle == Lifecycle.PER_CLASS;
 	}
 
 	private void registerBeforeEachMethodAdapters(ExtensionRegistrar registrar) {
@@ -562,7 +572,6 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 		final Class<?> testClass;
 		final Set<TestTag> tags;
 		final Lifecycle lifecycle;
-		final boolean testInstancePerClass;
 
 		@Nullable
 		ExecutionMode defaultChildExecutionMode;
@@ -576,11 +585,7 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 				() -> ClassSource.from(testClass), //
 				discoveryIssues::add);
 			this.lifecycle = getTestInstanceLifecycle(testClass, configuration);
-			// For class templates, only PER_CLASS shares a single instance across invocations.
-			this.testInstancePerClass = isAnnotated(testClass, ClassTemplate.class) //
-					? this.lifecycle == Lifecycle.PER_CLASS //
-					: this.lifecycle != Lifecycle.PER_METHOD;
-			this.defaultChildExecutionMode = (this.testInstancePerClass ? ExecutionMode.SAME_THREAD : null);
+			this.defaultChildExecutionMode = (this.lifecycle == Lifecycle.PER_CLASS ? ExecutionMode.SAME_THREAD : null);
 			this.exclusiveResourceCollector = ExclusiveResourceCollector.from(testClass);
 		}
 	}
@@ -596,7 +601,7 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 
 		LifecycleMethods(ClassInfo classInfo) {
 			Class<?> testClass = classInfo.testClass;
-			boolean requireStatic = !classInfo.testInstancePerClass;
+			boolean requireStatic = classInfo.lifecycle != Lifecycle.PER_CLASS;
 			DiscoveryIssueReporter issueReporter = DiscoveryIssueReporter.collecting(discoveryIssues);
 			this.beforeAll = findBeforeAllMethods(testClass, requireStatic, issueReporter);
 			this.afterAll = findAfterAllMethods(testClass, requireStatic, issueReporter);

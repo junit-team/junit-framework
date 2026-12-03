@@ -100,9 +100,20 @@ class DefaultJupiterConfigurationTests {
 			() -> assertDefaultConfigParam(PER_CLASS.name(), PER_CLASS), //
 			() -> assertDefaultConfigParam(PER_CLASS.name().toLowerCase(), PER_CLASS), //
 			() -> assertDefaultConfigParam("  " + PER_CLASS.name() + "  ", Lifecycle.PER_CLASS), //
-			() -> assertDefaultConfigParam(PER_CLASS_INVOCATION.name(), PER_CLASS_INVOCATION), //
-			() -> assertDefaultConfigParam(PER_CLASS_INVOCATION.name().toLowerCase(), PER_CLASS_INVOCATION), //
-			() -> assertDefaultConfigParam("  " + PER_CLASS_INVOCATION.name() + "  ", PER_CLASS_INVOCATION) //
+			() -> assertThatThrownBy(() -> getDefaultTestInstanceLifecycleConfigParam(PER_CLASS_INVOCATION.name())) //
+					.hasMessage(
+						"Invalid test instance lifecycle mode 'PER_CLASS_INVOCATION' set via the '%s' configuration parameter.",
+						DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME), //
+			() -> assertThatThrownBy(
+				() -> getDefaultTestInstanceLifecycleConfigParam(PER_CLASS_INVOCATION.name().toLowerCase())) //
+						.hasMessage(
+							"Invalid test instance lifecycle mode 'PER_CLASS_INVOCATION' set via the '%s' configuration parameter.",
+							DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME), //
+			() -> assertThatThrownBy(
+				() -> getDefaultTestInstanceLifecycleConfigParam("  " + PER_CLASS_INVOCATION.name() + "  ")) //
+						.hasMessage(
+							"Invalid test instance lifecycle mode 'PER_CLASS_INVOCATION' set via the '%s' configuration parameter.",
+							DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME) //
 		);
 	}
 
@@ -145,9 +156,19 @@ class DefaultJupiterConfigurationTests {
 				"  " + PER_CLASS_INVOCATION.name().toLowerCase() + "  "))) //
 						.isEqualTo(PER_CLASS_INVOCATION), //
 			() -> assertThat(getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of( //
+				KEY, PER_CLASS.name(), //
+				DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, PER_METHOD.name()))) //
+						.isEqualTo(PER_METHOD), //
+			() -> assertThat(getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of( //
+				KEY, PER_METHOD.name(), //
+				DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, PER_CLASS.name()))) //
+						.isEqualTo(PER_CLASS), //
+			() -> assertThatThrownBy(() -> getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of( //
 				KEY, PER_CLASS_INVOCATION.name(), //
 				DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, PER_METHOD.name()))) //
-						.isEqualTo(PER_METHOD) //
+						.hasMessage(
+							"Invalid test instance lifecycle mode 'PER_CLASS_INVOCATION' set via the '%s' configuration parameter.",
+							DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME) //
 		);
 	}
 

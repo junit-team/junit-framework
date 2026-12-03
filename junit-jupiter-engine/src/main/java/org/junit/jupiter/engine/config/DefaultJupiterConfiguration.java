@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Defaults.EXTENSIONS_AUTODETECTION_ENABLED_DE
 import static org.junit.jupiter.api.Defaults.PARALLEL_EXECUTION_ENABLED_DEFAULT;
 import static org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter.exclude;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -85,6 +86,10 @@ public class DefaultJupiterConfiguration implements JupiterConfiguration {
 		new EnumConfigurationParameterConverter<>(ExecutionMode.class, "parallel execution mode");
 
 	private static final EnumConfigurationParameterConverter<Lifecycle> lifecycleConverter = //
+		new EnumConfigurationParameterConverter<>(Lifecycle.class,
+			EnumSet.of(Lifecycle.PER_CLASS, Lifecycle.PER_METHOD), "test instance lifecycle mode");
+
+	private static final EnumConfigurationParameterConverter<Lifecycle> classTemplateLifecycleConverter = //
 		new EnumConfigurationParameterConverter<>(Lifecycle.class, "test instance lifecycle mode");
 
 	private static final ConfigurationParameterConverter<DisplayNameGenerator> displayNameGeneratorConverter = //
@@ -209,7 +214,7 @@ public class DefaultJupiterConfiguration implements JupiterConfiguration {
 
 	@Override
 	public Lifecycle getDefaultClassTemplateTestInstanceLifecycle() {
-		return lifecycleConverter.getOrDefault(configurationParameters,
+		return classTemplateLifecycleConverter.getOrDefault(configurationParameters,
 			DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, getDefaultTestInstanceLifecycle());
 	}
 

@@ -10,6 +10,7 @@
 
 package org.junit.jupiter.engine;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS_INVOCATION;
@@ -39,7 +40,11 @@ import org.junit.jupiter.api.extension.ClassTemplateInvocationContextProvider;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.util.ClearSystemProperty;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.platform.commons.JUnitException;
 import org.junit.platform.engine.ConfigurationParameters;
+import org.junit.platform.engine.DiscoveryIssue.Severity;
 import org.junit.platform.launcher.Launcher;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 
@@ -150,6 +155,29 @@ class TestInstanceLifecycleConfigurationTests extends AbstractJupiterTestEngineT
 	void classTemplateExplicitAnnotationOverridesClassTemplateConfigParam() {
 		performAssertions(ExplicitPerMethodClassTemplateTestCase.class,
 			Map.of(CLASS_TEMPLATE_KEY, PER_CLASS_INVOCATION.name()), 4, 0, 2, "PER_METHOD", "PER_METHOD");
+	}
+
+	@ParameterizedTest
+	@ValueSource(classes = { AssumedInstancePerTestMethodTestCase.class,
+			ClassTemplateLifecycleReportingTestCase.class })
+	void instancePerClassInvocationIsNotAllowedForDefaultLifecycleConfigParam(Class<?> testClass) {
+		var results = discoverTests(request() //
+				.selectors(selectClass(testClass)) //
+				.configurationParameter(KEY, PER_CLASS_INVOCATION.name()) //
+				.build());
+
+		assertThat(results.getDiscoveryIssues()) //
+				.hasSize(1) //
+				.first() //
+				.satisfies(issue -> {
+					assertThat(issue.severity()).isEqualTo(Severity.ERROR);
+					assertThat(issue.cause()).isPresent();
+					assertThat(issue.cause().orElseThrow()) //
+							.isInstanceOf(JUnitException.class) //
+							.hasMessage(
+								"Invalid test instance lifecycle mode 'PER_CLASS_INVOCATION' set via the '%s' configuration parameter.",
+								KEY);
+				});
 	}
 
 	private void performAssertions(Class<?> testClass, int containers, int containersFailed, int tests,

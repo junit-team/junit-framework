@@ -72,9 +72,7 @@ import org.junit.jupiter.api.parallel.Execution;
  * lifecycle mode on a {@link ClassTemplate @ClassTemplate} allows different
  * invocations of the class template to run concurrently while disabling
  * parallel execution within each invocation unless the test class or test
- * method is annotated with {@link Execution @Execution(CONCURRENT)}. On regular
- * test classes, {@code PER_CLASS_INVOCATION} behaves identically to
- * {@code PER_CLASS}.
+ * method is annotated with {@link Execution @Execution(CONCURRENT)}.
  *
  * @since 5.0
  * @see Nested @Nested
@@ -124,14 +122,11 @@ public @interface TestInstance {
 
 		/**
 		 * When using this mode, a new test instance will be created once per
-		 * invocation of a {@link ClassTemplate @ClassTemplate}, or once per
-		 * test class for regular test classes (behaving identically to
-		 * {@link #PER_CLASS PER_CLASS}).
+		 * invocation of a {@link ClassTemplate @ClassTemplate}.
 		 *
-		 * <p>For {@link Nested @Nested} test classes declared inside an
-		 * enclosing {@link ClassTemplate @ClassTemplate}, an instance of the
-		 * {@code @Nested} class will be created for each invocation of the
-		 * {@code @ClassTemplate}.
+		 * <p>This mode is only allowed on {@link ClassTemplate @ClassTemplate}
+		 * classes. Using it on a test class that is not annotated with
+		 * {@code @ClassTemplate} results in a discovery error.
 		 *
 		 * @since 6.2
 		 * @see #PER_CLASS
@@ -155,8 +150,11 @@ public @interface TestInstance {
 		 *
 		 * <h4>Supported Values</h4>
 		 *
-		 * <p>Supported values include names of enum constants defined in
-		 * {@link org.junit.jupiter.api.TestInstance.Lifecycle}, ignoring case.
+		 * <p>Supported values include {@link #PER_CLASS PER_CLASS} and
+		 * {@link #PER_METHOD PER_METHOD}, ignoring case.
+		 * {@link #PER_CLASS_INVOCATION PER_CLASS_INVOCATION} is not supported
+		 * for this property; use
+		 * {@link #DEFAULT_CLASS_TEMPLATE_LIFECYCLE_PROPERTY_NAME} instead.
 		 *
 		 * <p>If not specified, the default is {@value #DEFAULT_LIFECYCLE_PATTERN_DEFAULT} which corresponds to
 		 * {@code @TestInstance(Lifecycle.PER_METHOD)}.
