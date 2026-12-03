@@ -126,7 +126,7 @@ public @interface TestInstance {
 		 * When using this mode, a new test instance will be created once per
 		 * invocation of a {@link ClassTemplate @ClassTemplate}, or once per
 		 * test class for regular test classes (behaving identically to
-		 * {@link #PER_CLASS}).
+		 * {@link #PER_CLASS PER_CLASS}).
 		 *
 		 * <p>For {@link Nested @Nested} test classes declared inside an
 		 * enclosing {@link ClassTemplate @ClassTemplate}, an instance of the
