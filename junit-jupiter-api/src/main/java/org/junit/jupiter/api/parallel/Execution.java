@@ -49,11 +49,10 @@ import org.junit.jupiter.api.TestInstance;
  * {@link TestInstance.Lifecycle#PER_CLASS PER_CLASS} lifecycle, the
  * {@link TestInstance.Lifecycle#PER_CLASS_INVOCATION PER_CLASS_INVOCATION}
  * lifecycle (within each invocation of a
- * {@link org.junit.jupiter.api.ClassTemplate @ClassTemplate}, or for the class
- * itself on regular test classes), or a {@link MethodOrderer}. In those cases,
- * test methods are only executed concurrently if the
- * {@code @Execution(CONCURRENT)} annotation is present on the test class or
- * method.
+ * {@link org.junit.jupiter.api.ClassTemplate @ClassTemplate}), or a
+ * {@link MethodOrderer}. In those cases, test methods are only executed
+ * concurrently if the {@code @Execution(CONCURRENT)} annotation is present on
+ * the test class or method.
  *
  * @see Isolated
  * @see ResourceLock

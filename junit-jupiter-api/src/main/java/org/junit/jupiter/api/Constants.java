@@ -211,14 +211,23 @@ public final class Constants {
 	/**
 	 * Property name used to set the default test instance lifecycle mode: {@value}
 	 *
-	 * <p>Supported values include names of enum constants defined in
-	 * {@link Lifecycle}, ignoring case. If not specified, the default is
+	 * <p>Supported values include {@link Lifecycle#PER_CLASS PER_CLASS} and
+	 * {@link Lifecycle#PER_METHOD PER_METHOD}, ignoring case.
+	 * {@link Lifecycle#PER_CLASS_INVOCATION PER_CLASS_INVOCATION} is not supported
+	 * for this property; use
+	 * {@link #DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME}
+	 * instead. If not specified, the default is
 	 * {@value Lifecycle#DEFAULT_LIFECYCLE_PATTERN_DEFAULT} which corresponds
 	 * to {@link Lifecycle#PER_METHOD}.
 	 *
 	 * @see Lifecycle#DEFAULT_LIFECYCLE_PROPERTY_NAME
+	 * @see #DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME
 	 */
-	@ConfigurationParameter(type = Lifecycle.class, defaultValue = @Value(stringValue = Lifecycle.DEFAULT_LIFECYCLE_PATTERN_DEFAULT))
+	@ConfigurationParameter(type = Lifecycle.class, hints = @Hints({
+			// Use explicit hints. Not all values of the enum should be
+			// configured through this property.
+			@Hint(value = "per_class", description = "When using this mode, a new test instance will be created once per test class or class template."),
+			@Hint(value = "per_method", description = "When using this mode, a new test instance will be created for each test method, test factory method, or test template method.") }), defaultValue = @Value(stringValue = Lifecycle.DEFAULT_LIFECYCLE_PATTERN_DEFAULT))
 	public static final String DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME = Lifecycle.DEFAULT_LIFECYCLE_PROPERTY_NAME;
 
 	/**

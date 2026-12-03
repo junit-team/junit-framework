@@ -77,8 +77,11 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.engine.execution.DefaultTestInstances;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.EnumSource.Mode;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.platform.engine.DiscoveryIssue;
 import org.junit.platform.engine.DiscoveryIssue.Severity;
+import org.junit.platform.engine.support.descriptor.ClassSource;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 
 /**
@@ -636,7 +639,8 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 
 		var results = executeTests(r -> r //
 				.selectors(selectClass(classTemplate)) //
-				.configurationParameter(Constants.DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, lifecycle.name()));
+				.configurationParameter(Constants.DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME,
+					lifecycle.name()));
 
 		results.allEvents().assertStatistics(stats -> stats.failed(0));
 		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
@@ -652,8 +656,8 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 	}
 
 	@ParameterizedTest
-	@EnumSource(Lifecycle.class)
-	void classTemplateWithNestedClass(Lifecycle lifecycle) {
+	@EnumSource(value = Lifecycle.class, names = "PER_CLASS_INVOCATION", mode = Mode.EXCLUDE)
+	void classTemplateWithNestedClassUsingDefaultLifecycle(Lifecycle lifecycle) {
 		var classTemplate = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.class;
 		var nestedClass = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.InnerTestCase.class;
 
@@ -666,12 +670,13 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 
 		int expectedOuterInstances = switch (lifecycle) {
 			case PER_CLASS -> 1;
-			case PER_CLASS_INVOCATION -> 2;
 			case PER_METHOD -> 4;
+			case PER_CLASS_INVOCATION -> throw new AssertionError("Unexpected lifecycle: " + lifecycle);
 		};
 		int expectedNestedInstances = switch (lifecycle) {
-			case PER_CLASS, PER_CLASS_INVOCATION -> 2;
+			case PER_CLASS -> 2;
 			case PER_METHOD -> 4;
+			case PER_CLASS_INVOCATION -> throw new AssertionError("Unexpected lifecycle: " + lifecycle);
 		};
 		assertThat(instanceCount).containsExactly( //
 			entry(classTemplate, expectedOuterInstances), //
@@ -681,23 +686,68 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 		assertThat(lifecyclesMap.get(nestedClass)).filteredOn(Objects::nonNull).containsOnly(lifecycle);
 	}
 
+	@ParameterizedTest
+	@EnumSource(Lifecycle.class)
+	void classTemplateWithNestedClassUsingClassTemplateDefaultLifecycle(Lifecycle lifecycle) {
+		var classTemplate = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.class;
+		var nestedClass = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.InnerTestCase.class;
+
+		var results = executeTests(r -> r //
+				.selectors(selectClass(classTemplate)) //
+				.configurationParameter(Constants.DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME,
+					lifecycle.name()));
+
+		results.allEvents().assertStatistics(stats -> stats.failed(0));
+		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
+
+		int expectedOuterInstances = switch (lifecycle) {
+			case PER_CLASS -> 1;
+			case PER_CLASS_INVOCATION -> 2;
+			case PER_METHOD -> 4;
+		};
+		assertThat(instanceCount).containsExactly( //
+			entry(classTemplate, expectedOuterInstances), //
+			entry(nestedClass, 4));
+		assertThat(lifecyclesMap.keySet()).containsExactlyInAnyOrder(classTemplate, nestedClass);
+		assertThat(lifecyclesMap.get(classTemplate)).filteredOn(Objects::nonNull).containsOnly(lifecycle);
+		assertThat(lifecyclesMap.get(nestedClass)).filteredOn(Objects::nonNull).containsOnly(Lifecycle.PER_METHOD);
+	}
+
+	@ParameterizedTest
+	@ValueSource(classes = { RegularClassWithPerClassInvocationTestCase.class,
+			SubRegularClassWithInheritedPerClassInvocationTestCase.class,
+			InterfaceImplementingRegularClassWithPerClassInvocationTestCase.class })
+	void instancePerClassInvocationOnRegularClassReportsDiscoveryError(Class<?> testClass) {
+		var results = discoverTestsForClass(testClass);
+
+		assertThat(results.getDiscoveryIssues()) //
+				.hasSize(1) //
+				.first() //
+				.satisfies(issue -> {
+					assertThat(issue.severity()).isEqualTo(Severity.ERROR);
+					assertThat(issue.source()).contains(ClassSource.from(testClass));
+					assertThat(issue.message()).isEqualTo(
+						"@TestInstance(Lifecycle.PER_CLASS_INVOCATION) must not be used on test class '%s' because it is not annotated with @ClassTemplate.",
+						testClass.getName());
+				});
+	}
+
 	@Test
-	void instancePerClassInvocationOnRegularClassBehavesLikePerClass() {
-		Class<?> testClass = RegularClassWithPerClassInvocationTestCase.class;
-		int containers = 3;
-		int tests = 3;
-		Map.Entry<Class<?>, Integer>[] instances = instanceCounts(entry(testClass, 1));
-		int allMethods = 2;
-		int eachMethods = 3;
+	void instancePerClassInvocationOnRegularNestedClassInsideClassTemplateReportsDiscoveryError() {
+		var nestedClass = ClassTemplateWithNestedRegularPerClassInvocationTestCase.NestedRegularTestCase.class;
 
-		performAssertions(testClass, containers, tests, instances, allMethods, eachMethods);
+		var results = discoverTestsForClass(ClassTemplateWithNestedRegularPerClassInvocationTestCase.class);
 
-		assertThat(lifecyclesMap.get(testClass)).containsOnly(Lifecycle.PER_CLASS_INVOCATION);
-		var beforeAllInstances = Objects.requireNonNull(instanceMap.get(beforeAllCallbackKey(testClass)));
-		var afterAllInstances = Objects.requireNonNull(instanceMap.get(afterAllCallbackKey(testClass)));
-		var preDestroyInstances = Objects.requireNonNull(instanceMap.get(preDestroyCallbackTestInstanceKey(testClass)));
-		assertSame(beforeAllInstances.getInnermostInstance(), afterAllInstances.getInnermostInstance());
-		assertSame(beforeAllInstances.getInnermostInstance(), preDestroyInstances.getInnermostInstance());
+		assertThat(results.getDiscoveryIssues()) //
+				.hasSize(1) //
+				.first() //
+				.satisfies(issue -> {
+					assertThat(issue.severity()).isEqualTo(Severity.ERROR);
+					assertThat(issue.source()).contains(ClassSource.from(nestedClass));
+					assertThat(issue.message()).isEqualTo(
+						"@TestInstance(Lifecycle.PER_CLASS_INVOCATION) must not be used on test class '%s' because it is not annotated with @ClassTemplate.",
+						nestedClass.getName());
+				});
 	}
 
 	@Test
@@ -1345,22 +1395,40 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 	}
 
 	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
-	static class RegularClassWithPerClassInvocationTestCase extends InstancePerMethodTestCase {
+	static class RegularClassWithPerClassInvocationTestCase {
 
-		RegularClassWithPerClassInvocationTestCase() {
-			incrementInstanceCount(RegularClassWithPerClassInvocationTestCase.class);
+		@Test
+		void test() {
 		}
+	}
 
-		@BeforeAll
-		void beforeAll(TestInfo testInfo) {
-			assertNotNull(testInfo);
-			beforeAllCount++;
+	static class SubRegularClassWithInheritedPerClassInvocationTestCase
+			extends RegularClassWithPerClassInvocationTestCase {
+	}
+
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	interface PerClassInvocationTestInterface {
+	}
+
+	static class InterfaceImplementingRegularClassWithPerClassInvocationTestCase
+			implements PerClassInvocationTestInterface {
+
+		@Test
+		void test() {
 		}
+	}
 
-		@AfterAll
-		void afterAll(TestInfo testInfo) {
-			assertNotNull(testInfo);
-			afterAllCount++;
+	@ClassTemplate
+	@ExtendWith(Twice.class)
+	static class ClassTemplateWithNestedRegularPerClassInvocationTestCase {
+
+		@Nested
+		@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+		class NestedRegularTestCase {
+
+			@Test
+			void test() {
+			}
 		}
 	}
 

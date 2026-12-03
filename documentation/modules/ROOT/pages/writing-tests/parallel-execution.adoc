@@ -34,12 +34,12 @@ junit.jupiter.execution.parallel.mode.default = concurrent
 
 The default execution mode is applied to all nodes of the test tree with a few notable
 exceptions, namely test classes that use the `Lifecycle.PER_CLASS` mode, the
-`Lifecycle.PER_CLASS_INVOCATION` mode (within each invocation of a `@ClassTemplate`, or
-for regular test classes), or a `{MethodOrderer}`. In the former cases, test authors have
-to ensure that the test class is thread-safe; in the latter, concurrent execution might
-conflict with the configured execution order. Thus, in all of these cases, test methods
-in such test classes are only executed concurrently if the `@Execution(CONCURRENT)`
-annotation is present on the test class or method.
+`Lifecycle.PER_CLASS_INVOCATION` mode (within each invocation of a `@ClassTemplate`), or a
+`{MethodOrderer}`. In the former cases, test authors have to ensure that the test class is
+thread-safe; in the latter, concurrent execution might conflict with the configured
+execution order. Thus, in all of these cases, test methods in such test classes are only
+executed concurrently if the `@Execution(CONCURRENT)` annotation is present on the test
+class or method.
 
 You can use the `@Execution` annotation to explicitly configure the execution mode for a
 test class or method:

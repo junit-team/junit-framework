@@ -80,6 +80,11 @@ public class ClassTemplateTestDescriptor extends ClassBasedTestDescriptor implem
 	// --- Validatable ---------------------------------------------------------
 
 	@Override
+	protected void validateTestInstanceLifecycle(DiscoveryIssueReporter reporter) {
+		// Lifecycle.PER_CLASS_INVOCATION is allowed on @ClassTemplate classes
+	}
+
+	@Override
 	protected void validateCoreLifecycleMethods(DiscoveryIssueReporter reporter) {
 		this.delegate.validateCoreLifecycleMethods(reporter);
 	}

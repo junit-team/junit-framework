@@ -120,7 +120,7 @@ class TempDirectoryTests extends AbstractJupiterTestEngineTests {
 
 	@SuppressWarnings("NullAway")
 	@ParameterizedTest(name = "{0}")
-	@EnumSource(TestInstance.Lifecycle.class)
+	@EnumSource(value = TestInstance.Lifecycle.class, names = "PER_CLASS_INVOCATION", mode = EnumSource.Mode.EXCLUDE)
 	@DisplayName("resolves separate temp dirs for each annotation declaration")
 	void resolvesSeparateTempDirsForEachAnnotationDeclaration(TestInstance.Lifecycle lifecycle) {
 		var results = executeTests(request() //
@@ -157,12 +157,13 @@ class TempDirectoryTests extends AbstractJupiterTestEngineTests {
 		assertThat(testBTempDirs).containsEntry("staticField2", classTempDirs.get("staticField2"));
 
 		switch (lifecycle) {
-			case PER_CLASS, PER_CLASS_INVOCATION -> assertThat(testATempDirs) //
+			case PER_CLASS -> assertThat(testATempDirs) //
 					.containsEntry("instanceFieldSetViaConstructorInjection",
 						testBTempDirs.get("instanceFieldSetViaConstructorInjection"));
 			case PER_METHOD -> assertThat(testATempDirs) //
 					.doesNotContainEntry("instanceFieldSetViaConstructorInjection",
 						testBTempDirs.get("instanceFieldSetViaConstructorInjection"));
+			case PER_CLASS_INVOCATION -> fail("Unexpected lifecycle: " + lifecycle);
 		}
 		assertThat(testATempDirs).doesNotContainEntry("instanceField1", testBTempDirs.get("instanceField1"));
 		assertThat(testATempDirs).doesNotContainEntry("instanceField2", testBTempDirs.get("instanceField2"));
