@@ -94,7 +94,7 @@ class EnabledForJreRangeConditionTests extends AbstractExecutionConditionTests {
 	void min17() {
 		assertPreconditionViolationFor(this::evaluateCondition)//
 				.withMessage(
-					"@EnabledForJreRange's minimum value [17] is equivalent to the default minimum and no upper bound is configured; remove the annotation or specify a narrower range");
+					"@EnabledForJreRange's minimum value [17] must not be equal to the default minimum value; without an upper bound this annotation has no effect, remove the annotation or specify a narrower range");
 	}
 
 	/**

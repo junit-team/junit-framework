@@ -75,7 +75,7 @@ abstract class AbstractJreRangeCondition<A extends Annotation> extends BooleanEx
 		Preconditions.condition(
 			!(minVersionSet || minJreSet) || min != DEFAULT_MINIMUM_JRE.version()
 					|| max != DEFAULT_MAXIMUM_JRE.version(),
-			() -> "@%s's minimum value [%d] is equivalent to the default minimum and no upper bound is configured; remove the annotation or specify a narrower range".formatted(
+			() -> "@%s's minimum value [%d] must not be equal to the default minimum value; without an upper bound this annotation has no effect, remove the annotation or specify a narrower range".formatted(
 				annotationName, DEFAULT_MINIMUM_JRE.version()));
 
 		// Finally, we need to validate the effective minimum and maximum values.
