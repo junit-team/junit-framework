@@ -25,6 +25,18 @@ easier to implement non-static `@BeforeAll` and `@AfterAll` lifecycle methods as
 `@MethodSource` factory methods by switching to the "per-class" test instance lifecycle
 mode.
 
+For xref:writing-tests/class-templates.adoc[class templates] (such as
+xref:writing-tests/parameterized-classes-and-tests.adoc[`@ParameterizedClass`]), you can
+also use `@TestInstance(Lifecycle.PER_CLASS_INVOCATION)` to create a new test instance
+once per invocation of the class template rather than sharing a single instance across
+all invocations. This mode is only allowed on `@ClassTemplate` classes; using it on a
+non-`@ClassTemplate` test class results in a discovery error. With
+`PER_CLASS_INVOCATION`, `@BeforeAll` and `@AfterAll` methods must be `static`,
+`@BeforeParameterizedClassInvocation` and `@AfterParameterizedClassInvocation` methods
+may be non-static, constructor injection is supported for `@ParameterizedClass`, and
+separate invocations of the class template may execute concurrently while keeping test
+methods within each invocation on the same thread by default.
+
 [[default]]
 == Changing the Default Test Instance Lifecycle
 
@@ -32,11 +44,15 @@ If a test class or test interface is not annotated with `@TestInstance`, JUnit J
 will use a _default_ lifecycle mode. The standard _default_ mode is `PER_METHOD`;
 however, it is possible to change the _default_ for the execution of an entire test plan.
 To change the default test instance lifecycle mode, set the
-`junit.jupiter.testinstance.lifecycle.default` _configuration parameter_ to the name of
-an enum constant defined in `TestInstance.Lifecycle`, ignoring case. This can be supplied
-as a JVM system property, as a _configuration parameter_ in the
-`LauncherDiscoveryRequest` that is passed to the `Launcher`, or via the JUnit Platform
-configuration file (see xref:running-tests/configuration-parameters.adoc[] for details).
+`junit.jupiter.testinstance.lifecycle.default` _configuration parameter_ to `PER_CLASS` or
+`PER_METHOD`, ignoring case. To override the default lifecycle mode specifically for
+`@ClassTemplate` classes (including `PER_CLASS_INVOCATION`), you can also set the
+`junit.jupiter.testinstance.lifecycle.classtemplate.default` _configuration parameter_,
+which takes precedence over `junit.jupiter.testinstance.lifecycle.default` for class
+templates and does not affect regular test classes. Both can be supplied as a JVM system
+property, as a _configuration parameter_ in the `LauncherDiscoveryRequest` that is passed
+to the `Launcher`, or via the JUnit Platform configuration file (see
+xref:running-tests/configuration-parameters.adoc[] for details).
 
 For example, to set the default test instance lifecycle mode to `Lifecycle.PER_CLASS`,
 you can start your JVM with the following system property.

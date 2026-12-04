@@ -15,6 +15,7 @@ import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.junit.jupiter.api.Constants.CLOSING_STORED_AUTO_CLOSEABLE_ENABLED_PROPERTY_NAME;
 import static org.junit.jupiter.api.Constants.DEACTIVATE_CONDITIONS_PATTERN_PROPERTY_NAME;
 import static org.junit.jupiter.api.Constants.DEFAULT_CLASSES_EXECUTION_MODE_PROPERTY_NAME;
+import static org.junit.jupiter.api.Constants.DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 import static org.junit.jupiter.api.Constants.DEFAULT_DISPLAY_NAME_GENERATOR_PROPERTY_NAME;
 import static org.junit.jupiter.api.Constants.DEFAULT_EXECUTION_MODE_PROPERTY_NAME;
 import static org.junit.jupiter.api.Constants.DEFAULT_TEMP_DIR_CLEANUP_MODE_PROPERTY_NAME;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Defaults.EXTENSIONS_AUTODETECTION_ENABLED_DE
 import static org.junit.jupiter.api.Defaults.PARALLEL_EXECUTION_ENABLED_DEFAULT;
 import static org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter.exclude;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -84,6 +86,10 @@ public class DefaultJupiterConfiguration implements JupiterConfiguration {
 		new EnumConfigurationParameterConverter<>(ExecutionMode.class, "parallel execution mode");
 
 	private static final EnumConfigurationParameterConverter<Lifecycle> lifecycleConverter = //
+		new EnumConfigurationParameterConverter<>(Lifecycle.class,
+			EnumSet.of(Lifecycle.PER_CLASS, Lifecycle.PER_METHOD), "test instance lifecycle mode");
+
+	private static final EnumConfigurationParameterConverter<Lifecycle> classTemplateLifecycleConverter = //
 		new EnumConfigurationParameterConverter<>(Lifecycle.class, "test instance lifecycle mode");
 
 	private static final ConfigurationParameterConverter<DisplayNameGenerator> displayNameGeneratorConverter = //
@@ -204,6 +210,12 @@ public class DefaultJupiterConfiguration implements JupiterConfiguration {
 	public Lifecycle getDefaultTestInstanceLifecycle() {
 		return lifecycleConverter.getOrDefault(configurationParameters, DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME,
 			Lifecycle.DEFAULT_LIFECYCLE_PATTERN_DEFAULT);
+	}
+
+	@Override
+	public Lifecycle getDefaultClassTemplateTestInstanceLifecycle() {
+		return classTemplateLifecycleConverter.getOrDefault(configurationParameters,
+			DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, getDefaultTestInstanceLifecycle());
 	}
 
 	@Override

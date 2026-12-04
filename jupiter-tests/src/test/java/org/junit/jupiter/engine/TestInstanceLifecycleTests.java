@@ -28,15 +28,22 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.ClassTemplate;
@@ -48,8 +55,10 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.AfterAllCallback;
+import org.junit.jupiter.api.extension.AfterClassTemplateInvocationCallback;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
+import org.junit.jupiter.api.extension.BeforeClassTemplateInvocationCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ClassTemplateInvocationContext;
 import org.junit.jupiter.api.extension.ClassTemplateInvocationContextProvider;
@@ -57,14 +66,23 @@ import org.junit.jupiter.api.extension.ConditionEvaluationResult;
 import org.junit.jupiter.api.extension.ExecutionCondition;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.extension.TestInstancePostProcessor;
 import org.junit.jupiter.api.extension.TestInstancePreDestroyCallback;
 import org.junit.jupiter.api.extension.TestInstances;
 import org.junit.jupiter.api.extension.TestTemplateInvocationContext;
 import org.junit.jupiter.api.extension.TestTemplateInvocationContextProvider;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.engine.execution.DefaultTestInstances;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.platform.engine.DiscoveryIssue;
+import org.junit.platform.engine.DiscoveryIssue.Severity;
+import org.junit.platform.engine.support.descriptor.ClassSource;
+import org.junit.platform.testkit.engine.EngineDiscoveryResults;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 
 /**
@@ -622,19 +640,29 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 
 		var results = executeTests(r -> r //
 				.selectors(selectClass(classTemplate)) //
-				.configurationParameter(Constants.DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, lifecycle.name()));
+				.configurationParameter(Constants.DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME,
+					lifecycle.name()));
 
 		results.allEvents().assertStatistics(stats -> stats.failed(0));
 		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
 
-		assertThat(instanceCount).containsExactly(entry(classTemplate, lifecycle == Lifecycle.PER_CLASS ? 1 : 4));
+		int expectedInstances = switch (lifecycle) {
+			case PER_CLASS -> 1;
+			case PER_CLASS_INVOCATION -> 2;
+			case PER_METHOD -> 4;
+		};
+		assertThat(instanceCount).containsExactly(entry(classTemplate, expectedInstances));
 		assertThat(lifecyclesMap.keySet()).containsExactly(classTemplate);
 		assertThat(lifecyclesMap.get(classTemplate)).filteredOn(Objects::nonNull).containsOnly(lifecycle);
 	}
 
 	@ParameterizedTest
-	@EnumSource(Lifecycle.class)
-	void classTemplateWithNestedClass(Lifecycle lifecycle) {
+	@CsvSource("""
+			PER_CLASS,  1, 2
+			PER_METHOD, 4, 4
+			""")
+	void classTemplateWithNestedClassUsingDefaultLifecycle(Lifecycle lifecycle, int expectedOuterInstances,
+			int expectedNestedInstances) {
 		var classTemplate = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.class;
 		var nestedClass = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.InnerTestCase.class;
 
@@ -646,11 +674,179 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
 
 		assertThat(instanceCount).containsExactly( //
-			entry(classTemplate, lifecycle == Lifecycle.PER_CLASS ? 1 : 4), //
-			entry(nestedClass, lifecycle == Lifecycle.PER_CLASS ? 2 : 4));
+			entry(classTemplate, expectedOuterInstances), //
+			entry(nestedClass, expectedNestedInstances));
 		assertThat(lifecyclesMap.keySet()).containsExactlyInAnyOrder(classTemplate, nestedClass);
 		assertThat(lifecyclesMap.get(classTemplate)).filteredOn(Objects::nonNull).containsOnly(lifecycle);
 		assertThat(lifecyclesMap.get(nestedClass)).filteredOn(Objects::nonNull).containsOnly(lifecycle);
+	}
+
+	@ParameterizedTest
+	@EnumSource(Lifecycle.class)
+	void classTemplateWithNestedClassUsingClassTemplateDefaultLifecycle(Lifecycle lifecycle) {
+		var classTemplate = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.class;
+		var nestedClass = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.InnerTestCase.class;
+
+		var results = executeTests(r -> r //
+				.selectors(selectClass(classTemplate)) //
+				.configurationParameter(Constants.DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME,
+					lifecycle.name()));
+
+		results.allEvents().assertStatistics(stats -> stats.failed(0));
+		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
+
+		int expectedOuterInstances = switch (lifecycle) {
+			case PER_CLASS -> 1;
+			case PER_CLASS_INVOCATION -> 2;
+			case PER_METHOD -> 4;
+		};
+		assertThat(instanceCount).containsExactly( //
+			entry(classTemplate, expectedOuterInstances), //
+			entry(nestedClass, 4));
+		assertThat(lifecyclesMap.keySet()).containsExactlyInAnyOrder(classTemplate, nestedClass);
+		assertThat(lifecyclesMap.get(classTemplate)).filteredOn(Objects::nonNull).containsOnly(lifecycle);
+		assertThat(lifecyclesMap.get(nestedClass)).filteredOn(Objects::nonNull).containsOnly(Lifecycle.PER_METHOD);
+	}
+
+	@ParameterizedTest
+	@ValueSource(classes = { RegularClassWithPerClassInvocationTestCase.class,
+			SubRegularClassWithInheritedPerClassInvocationTestCase.class,
+			InterfaceImplementingRegularClassWithPerClassInvocationTestCase.class })
+	void instancePerClassInvocationOnRegularClassReportsDiscoveryError(Class<?> testClass) {
+		var results = discoverTestsForClass(testClass);
+
+		assertPerClassInvocationNotAllowedDiscoveryIssue(results, testClass);
+	}
+
+	@Test
+	void instancePerClassInvocationOnRegularNestedClassInsideClassTemplateReportsDiscoveryError() {
+		var nestedClass = ClassTemplateWithNestedRegularPerClassInvocationTestCase.NestedRegularTestCase.class;
+
+		var results = discoverTestsForClass(ClassTemplateWithNestedRegularPerClassInvocationTestCase.class);
+
+		assertPerClassInvocationNotAllowedDiscoveryIssue(results, nestedClass);
+	}
+
+	private static void assertPerClassInvocationNotAllowedDiscoveryIssue(EngineDiscoveryResults results,
+			Class<?> expectedInvalidClass) {
+		assertThat(results.getDiscoveryIssues()) //
+				.hasSize(1) //
+				.first() //
+				.satisfies(issue -> {
+					assertThat(issue.severity()).isEqualTo(Severity.ERROR);
+					assertThat(issue.source()).contains(ClassSource.from(expectedInvalidClass));
+					assertThat(issue.message()).isEqualTo(
+						"@TestInstance(Lifecycle.PER_CLASS_INVOCATION) must not be used on test class '%s' because it is not annotated with @ClassTemplate.",
+						expectedInvalidClass.getName());
+				});
+	}
+
+	@Test
+	void instancePerClassInvocationOnClassTemplateLifecycleCallbacksAndResources() {
+		PerClassInvocationCallbackOrderTestCase.events.clear();
+		PerClassInvocationCallbackOrderTestCase.nextInstanceId.set(0);
+
+		var results = executeTestsForClass(PerClassInvocationCallbackOrderTestCase.class);
+
+		results.allEvents().assertStatistics(stats -> stats.failed(0));
+		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
+
+		assertThat(PerClassInvocationCallbackOrderTestCase.events).containsExactly( //
+			"beforeAll", //
+			"construct:1", //
+			"beforeInvocation:1", //
+			"registerExtBeforeInvocation:1", //
+			"test1:1", //
+			"test2:1", //
+			"registerExtAfterInvocation:1", //
+			"afterInvocation:1", //
+			"preDestroy:1", //
+			"autoClose:1", //
+			"construct:2", //
+			"beforeInvocation:2", //
+			"registerExtBeforeInvocation:2", //
+			"test1:2", //
+			"test2:2", //
+			"registerExtAfterInvocation:2", //
+			"afterInvocation:2", //
+			"preDestroy:2", //
+			"autoClose:2", //
+			"afterAll" //
+		);
+	}
+
+	@Test
+	void instancePerClassInvocationOnClassTemplateRequiresStaticBeforeAllAndAfterAll() {
+		var results = discoverTestsForClass(ClassTemplateWithPerClassInvocationNonStaticAllMethodsTestCase.class);
+
+		assertThat(results.getDiscoveryIssues()) //
+				.filteredOn(issue -> issue.severity() == Severity.ERROR) //
+				.extracting(DiscoveryIssue::message) //
+				.hasSize(2) //
+				.anyMatch(msg -> msg.contains("@BeforeAll method") && msg.contains("must be static")) //
+				.anyMatch(msg -> msg.contains("@AfterAll method") && msg.contains("must be static"));
+	}
+
+	@Test
+	void instancePerClassInvocationRunsInvocationsInParallelAndMethodsInSameThread() {
+		ParallelPerClassInvocationTestCase.invocationStartLatch = new CountDownLatch(2);
+		ParallelPerClassInvocationTestCase.threadsPerInvocation.clear();
+		ParallelPerClassInvocationTestCase.instancesSeen.clear();
+
+		var results = executeTests(r -> r //
+				.selectors(selectClass(ParallelPerClassInvocationTestCase.class)) //
+				.configurationParameter(Constants.PARALLEL_EXECUTION_ENABLED_PROPERTY_NAME, "true") //
+				.configurationParameter(Constants.PARALLEL_CONFIG_STRATEGY_PROPERTY_NAME, "fixed") //
+				.configurationParameter(Constants.PARALLEL_CONFIG_FIXED_PARALLELISM_PROPERTY_NAME, "4") //
+				.configurationParameter(Constants.DEFAULT_EXECUTION_MODE_PROPERTY_NAME,
+					ExecutionMode.CONCURRENT.name()));
+
+		results.allEvents().assertStatistics(stats -> stats.failed(0));
+		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
+		assertThat(ParallelPerClassInvocationTestCase.instancesSeen).hasSize(2);
+		// Each invocation's two test methods must run on the same thread
+		assertThat(ParallelPerClassInvocationTestCase.threadsPerInvocation).hasSize(2);
+		ParallelPerClassInvocationTestCase.threadsPerInvocation.values().forEach(
+			threads -> assertThat(threads).hasSize(1));
+	}
+
+	@Test
+	void instancePerClassInvocationWithExplicitConcurrentExecutionRunsMethodsConcurrently() {
+		ExplicitConcurrentPerClassInvocationTestCase.methodStartLatch = new CountDownLatch(2);
+
+		var results = executeTests(r -> r //
+				.selectors(selectClass(ExplicitConcurrentPerClassInvocationTestCase.class)) //
+				.configurationParameter(Constants.PARALLEL_EXECUTION_ENABLED_PROPERTY_NAME, "true") //
+				.configurationParameter(Constants.PARALLEL_CONFIG_STRATEGY_PROPERTY_NAME, "fixed") //
+				.configurationParameter(Constants.PARALLEL_CONFIG_FIXED_PARALLELISM_PROPERTY_NAME, "4"));
+
+		results.allEvents().assertStatistics(stats -> stats.failed(0));
+		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
+	}
+
+	@Test
+	void instancePerClassInvocationWithNestedClassTemplate() {
+		var outerClass = NestedClassTemplatesWithPerClassInvocationTestCase.class;
+		var innerClass = NestedClassTemplatesWithPerClassInvocationTestCase.InnerTemplate.class;
+
+		var results = executeTestsForClass(outerClass);
+
+		results.allEvents().assertStatistics(stats -> stats.failed(0));
+		results.testEvents().assertStatistics(stats -> stats.succeeded(8));
+		assertThat(instanceCount).containsExactly( //
+			entry(outerClass, 2), //
+			entry(innerClass, 4));
+	}
+
+	@Test
+	void instancePerClassInvocationConstructorFailureSkipsInvocationCallbacksAndPreDestroy() {
+		FailingConstructorPerClassInvocationTestCase.events.clear();
+
+		var results = executeTestsForClass(FailingConstructorPerClassInvocationTestCase.class);
+
+		results.containerEvents().assertStatistics(stats -> stats.started(4).failed(2).succeeded(2));
+		results.testEvents().assertStatistics(stats -> stats.started(0));
+		assertThat(FailingConstructorPerClassInvocationTestCase.events).isEmpty();
 	}
 
 	private void performAssertions(Class<?> testClass, int numContainers, int numTests,
@@ -1186,6 +1382,263 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 		}
 
 		private record Ctx() implements ClassTemplateInvocationContext {
+		}
+	}
+
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	static class RegularClassWithPerClassInvocationTestCase {
+
+		@Test
+		void test() {
+		}
+	}
+
+	static class SubRegularClassWithInheritedPerClassInvocationTestCase
+			extends RegularClassWithPerClassInvocationTestCase {
+	}
+
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	interface PerClassInvocationTestInterface {
+	}
+
+	static class InterfaceImplementingRegularClassWithPerClassInvocationTestCase
+			implements PerClassInvocationTestInterface {
+
+		@Test
+		void test() {
+		}
+	}
+
+	@ClassTemplate
+	@ExtendWith(Twice.class)
+	static class ClassTemplateWithNestedRegularPerClassInvocationTestCase {
+
+		@Nested
+		@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+		class NestedRegularTestCase {
+
+			@Test
+			void test() {
+			}
+		}
+	}
+
+	@ClassTemplate
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	@ExtendWith(Twice.class)
+	@ExtendWith(PerClassInvocationCallbackOrderTestCase.Tracker.class)
+	static class PerClassInvocationCallbackOrderTestCase {
+
+		static final List<String> events = Collections.synchronizedList(new ArrayList<>());
+		static final AtomicInteger nextInstanceId = new AtomicInteger();
+
+		final int id = nextInstanceId.incrementAndGet();
+
+		@AutoClose
+		final AutoCloseable resource = () -> events.add("autoClose:" + id);
+
+		@RegisterExtension
+		final InstanceCallbackExtension instanceExtension = new InstanceCallbackExtension(id);
+
+		PerClassInvocationCallbackOrderTestCase() {
+			events.add("construct:" + id);
+		}
+
+		@BeforeAll
+		static void beforeAll() {
+			events.add("beforeAll");
+		}
+
+		@Test
+		void test1() {
+			events.add("test1:" + id);
+		}
+
+		@Test
+		void test2() {
+			events.add("test2:" + id);
+		}
+
+		@AfterAll
+		static void afterAll() {
+			events.add("afterAll");
+		}
+
+		static class InstanceCallbackExtension
+				implements BeforeClassTemplateInvocationCallback, AfterClassTemplateInvocationCallback {
+
+			private final int id;
+
+			InstanceCallbackExtension(int id) {
+				this.id = id;
+			}
+
+			@Override
+			public void beforeClassTemplateInvocation(ExtensionContext context) {
+				events.add("registerExtBeforeInvocation:" + id);
+			}
+
+			@Override
+			public void afterClassTemplateInvocation(ExtensionContext context) {
+				events.add("registerExtAfterInvocation:" + id);
+			}
+		}
+
+		static class Tracker implements BeforeClassTemplateInvocationCallback, AfterClassTemplateInvocationCallback,
+				TestInstancePreDestroyCallback {
+
+			@Override
+			public void beforeClassTemplateInvocation(ExtensionContext context) {
+				var instance = (PerClassInvocationCallbackOrderTestCase) context.getRequiredTestInstance();
+				events.add("beforeInvocation:" + instance.id);
+			}
+
+			@Override
+			public void afterClassTemplateInvocation(ExtensionContext context) {
+				var instance = (PerClassInvocationCallbackOrderTestCase) context.getRequiredTestInstance();
+				events.add("afterInvocation:" + instance.id);
+			}
+
+			@Override
+			public void preDestroyTestInstance(ExtensionContext context) {
+				var instance = (PerClassInvocationCallbackOrderTestCase) context.getRequiredTestInstance();
+				events.add("preDestroy:" + instance.id);
+			}
+		}
+	}
+
+	@SuppressWarnings("JUnitMalformedDeclaration")
+	@ClassTemplate
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	@ExtendWith(Twice.class)
+	static class ClassTemplateWithPerClassInvocationNonStaticAllMethodsTestCase {
+
+		@BeforeAll
+		void beforeAll() {
+		}
+
+		@Test
+		void test() {
+		}
+
+		@AfterAll
+		void afterAll() {
+		}
+	}
+
+	@ClassTemplate
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	@ExtendWith(Twice.class)
+	static class ParallelPerClassInvocationTestCase {
+
+		static CountDownLatch invocationStartLatch = new CountDownLatch(2);
+		static final Map<Object, Set<Thread>> threadsPerInvocation = new ConcurrentHashMap<>();
+		static final Set<Object> instancesSeen = ConcurrentHashMap.newKeySet();
+
+		private int counter;
+
+		@Test
+		void test1() throws InterruptedException {
+			recordExecution();
+		}
+
+		@Test
+		void test2() throws InterruptedException {
+			recordExecution();
+		}
+
+		private void recordExecution() throws InterruptedException {
+			instancesSeen.add(this);
+			threadsPerInvocation.computeIfAbsent(this, __ -> ConcurrentHashMap.newKeySet()).add(Thread.currentThread());
+			invocationStartLatch.countDown();
+			assertThat(invocationStartLatch.await(5, TimeUnit.SECONDS)).isTrue();
+			counter++;
+			assertThat(counter).isBetween(1, 2);
+		}
+	}
+
+	@ClassTemplate
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	@Execution(ExecutionMode.CONCURRENT)
+	@ExtendWith(Twice.class)
+	static class ExplicitConcurrentPerClassInvocationTestCase {
+
+		static CountDownLatch methodStartLatch = new CountDownLatch(2);
+
+		@Test
+		void test1() throws InterruptedException {
+			methodStartLatch.countDown();
+			assertThat(methodStartLatch.await(5, TimeUnit.SECONDS)).isTrue();
+		}
+
+		@Test
+		void test2() throws InterruptedException {
+			methodStartLatch.countDown();
+			assertThat(methodStartLatch.await(5, TimeUnit.SECONDS)).isTrue();
+		}
+	}
+
+	@ClassTemplate
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	@ExtendWith(Twice.class)
+	static class NestedClassTemplatesWithPerClassInvocationTestCase {
+
+		NestedClassTemplatesWithPerClassInvocationTestCase() {
+			incrementInstanceCount(NestedClassTemplatesWithPerClassInvocationTestCase.class);
+		}
+
+		@Nested
+		@ClassTemplate
+		@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+		class InnerTemplate {
+
+			InnerTemplate() {
+				incrementInstanceCount(InnerTemplate.class);
+			}
+
+			@Test
+			void test1() {
+			}
+
+			@Test
+			void test2() {
+			}
+		}
+	}
+
+	@ClassTemplate
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	@ExtendWith(Twice.class)
+	@ExtendWith(FailingConstructorPerClassInvocationTestCase.Tracker.class)
+	static class FailingConstructorPerClassInvocationTestCase {
+
+		static final List<String> events = new ArrayList<>();
+
+		FailingConstructorPerClassInvocationTestCase() {
+			throw new IllegalStateException("boom");
+		}
+
+		@Test
+		void test() {
+		}
+
+		static class Tracker implements BeforeClassTemplateInvocationCallback, AfterClassTemplateInvocationCallback,
+				TestInstancePreDestroyCallback {
+
+			@Override
+			public void beforeClassTemplateInvocation(ExtensionContext context) {
+				events.add("before");
+			}
+
+			@Override
+			public void afterClassTemplateInvocation(ExtensionContext context) {
+				events.add("after");
+			}
+
+			@Override
+			public void preDestroyTestInstance(ExtensionContext context) {
+				events.add("preDestroy");
+			}
 		}
 	}
 

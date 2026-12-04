@@ -35,6 +35,7 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 	// The following is not "cloneable" State.
 	private boolean beforeAllCallbacksExecuted = false;
 	private boolean beforeAllMethodsExecuted = false;
+	private boolean beforeClassTemplateInvocationCallbacksExecuted = false;
 
 	public JupiterEngineExecutionContext(EngineExecutionListener executionListener, JupiterConfiguration configuration,
 			LauncherStoreFacade launcherStoreFacade, CancellationToken cancellationToken) {
@@ -120,6 +121,25 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 	 */
 	public boolean beforeAllMethodsExecuted() {
 		return this.beforeAllMethodsExecuted;
+	}
+
+	/**
+	 * Track that an attempt was made to execute
+	 * {@code BeforeClassTemplateInvocationCallback} extensions.
+	 *
+	 * @since 6.2
+	 */
+	public void beforeClassTemplateInvocationCallbacksExecuted(boolean beforeClassTemplateInvocationCallbacksExecuted) {
+		this.beforeClassTemplateInvocationCallbacksExecuted = beforeClassTemplateInvocationCallbacksExecuted;
+	}
+
+	/**
+	 * @return {@code true} if an attempt was made to execute
+	 * {@code BeforeClassTemplateInvocationCallback} extensions
+	 * @since 6.2
+	 */
+	public boolean beforeClassTemplateInvocationCallbacksExecuted() {
+		return this.beforeClassTemplateInvocationCallbacksExecuted;
 	}
 
 	public Builder extend() {

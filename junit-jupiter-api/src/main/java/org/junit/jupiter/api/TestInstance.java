@@ -10,6 +10,7 @@
 
 package org.junit.jupiter.api;
 
+import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
 
@@ -34,10 +35,13 @@ import org.junit.jupiter.api.parallel.Execution;
  * that an explicit lifecycle mode is <em>inherited</em> within a test class
  * hierarchy. In addition, the <em>default</em> lifecycle mode may be overridden
  * via the {@value Lifecycle#DEFAULT_LIFECYCLE_PROPERTY_NAME} <em>configuration
- * parameter</em> which can be supplied via the {@code Launcher} API, build tools
- * (e.g., Gradle and Maven), a JVM system property, or the JUnit Platform
- * configuration file (i.e., a file named {@code junit-platform.properties} in
- * the root of the class path). Consult the User Guide for further information.
+ * parameter</em> (or via
+ * {@value Lifecycle#DEFAULT_CLASS_TEMPLATE_LIFECYCLE_PROPERTY_NAME} for
+ * {@link ClassTemplate @ClassTemplate} classes) which can be supplied via the
+ * {@code Launcher} API, build tools (e.g., Gradle and Maven), a JVM system
+ * property, or the JUnit Platform configuration file (i.e., a file named
+ * {@code junit-platform.properties} in the root of the class path). Consult the
+ * User Guide for further information.
  *
  * <h2>Use Cases</h2>
  * <p>Setting the test instance lifecycle mode to {@link Lifecycle#PER_CLASS
@@ -64,6 +68,12 @@ import org.junit.jupiter.api.parallel.Execution;
  * parallel execution unless the test class or test method is annotated with
  * {@link Execution @Execution(CONCURRENT)}.
  *
+ * <p>Using the {@link Lifecycle#PER_CLASS_INVOCATION PER_CLASS_INVOCATION}
+ * lifecycle mode on a {@link ClassTemplate @ClassTemplate} allows different
+ * invocations of the class template to run concurrently while disabling
+ * parallel execution within each invocation unless the test class or test
+ * method is annotated with {@link Execution @Execution(CONCURRENT)}.
+ *
  * @since 5.0
  * @see Nested @Nested
  * @see Execution @Execution
@@ -80,6 +90,7 @@ public @interface TestInstance {
 	 *
 	 * @see #PER_METHOD
 	 * @see #PER_CLASS
+	 * @see #PER_CLASS_INVOCATION
 	 */
 	enum Lifecycle {
 
@@ -93,6 +104,7 @@ public @interface TestInstance {
 		 * {@code @ClassTemplate}.
 		 *
 		 * @see #PER_METHOD
+		 * @see #PER_CLASS_INVOCATION
 		 */
 		PER_CLASS,
 
@@ -104,8 +116,25 @@ public @interface TestInstance {
 		 * through 4.
 		 *
 		 * @see #PER_CLASS
+		 * @see #PER_CLASS_INVOCATION
 		 */
-		PER_METHOD;
+		PER_METHOD,
+
+		/**
+		 * When using this mode, a new test instance will be created once per
+		 * invocation of a {@link ClassTemplate @ClassTemplate}.
+		 *
+		 * <p>This mode is only allowed on {@link ClassTemplate @ClassTemplate}
+		 * classes. Using it on a test class that is not annotated with
+		 * {@code @ClassTemplate} results in a discovery error.
+		 *
+		 * @since 6.2
+		 * @see #PER_CLASS
+		 * @see #PER_METHOD
+		 * @see ClassTemplate
+		 */
+		@API(status = EXPERIMENTAL, since = "6.2")
+		PER_CLASS_INVOCATION;
 
 		/**
 		 * Default value for {@value #DEFAULT_LIFECYCLE_PROPERTY_NAME} is {@value}.
@@ -121,17 +150,40 @@ public @interface TestInstance {
 		 *
 		 * <h4>Supported Values</h4>
 		 *
-		 * <p>Supported values include names of enum constants defined in
-		 * {@link org.junit.jupiter.api.TestInstance.Lifecycle}, ignoring case.
+		 * <p>Supported values include {@link #PER_CLASS PER_CLASS} and
+		 * {@link #PER_METHOD PER_METHOD}, ignoring case.
+		 * {@link #PER_CLASS_INVOCATION PER_CLASS_INVOCATION} is not supported
+		 * for this property; use
+		 * {@link #DEFAULT_CLASS_TEMPLATE_LIFECYCLE_PROPERTY_NAME} instead.
 		 *
 		 * <p>If not specified, the default is {@value #DEFAULT_LIFECYCLE_PATTERN_DEFAULT} which corresponds to
 		 * {@code @TestInstance(Lifecycle.PER_METHOD)}.
 		 *
 		 * @since 5.0
 		 * @see org.junit.jupiter.api.TestInstance
+		 * @see #DEFAULT_CLASS_TEMPLATE_LIFECYCLE_PROPERTY_NAME
 		 */
 		@API(status = STABLE, since = "5.9")
 		public static final String DEFAULT_LIFECYCLE_PROPERTY_NAME = "junit.jupiter.testinstance.lifecycle.default";
+
+		/**
+		 * Property name used to set the default test instance lifecycle mode for
+		 * {@link ClassTemplate @ClassTemplate} classes: {@value}
+		 *
+		 * <h4>Supported Values</h4>
+		 *
+		 * <p>Supported values include names of enum constants defined in
+		 * {@link org.junit.jupiter.api.TestInstance.Lifecycle}, ignoring case.
+		 *
+		 * <p>If not specified, it will be resolved into the same value as
+		 * {@link #DEFAULT_LIFECYCLE_PROPERTY_NAME}.
+		 *
+		 * @since 6.2
+		 * @see org.junit.jupiter.api.TestInstance
+		 * @see #DEFAULT_LIFECYCLE_PROPERTY_NAME
+		 */
+		@API(status = EXPERIMENTAL, since = "6.2")
+		public static final String DEFAULT_CLASS_TEMPLATE_LIFECYCLE_PROPERTY_NAME = "junit.jupiter.testinstance.lifecycle.classtemplate.default";
 
 	}
 

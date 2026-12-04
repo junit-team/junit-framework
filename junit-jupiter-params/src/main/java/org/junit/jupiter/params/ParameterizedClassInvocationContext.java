@@ -10,7 +10,7 @@
 
 package org.junit.jupiter.params;
 
-import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_METHOD;
+import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -58,8 +58,8 @@ class ParameterizedClassInvocationContext extends ParameterizedInvocationContext
 	}
 
 	private ClassTemplateConstructorParameterResolver createExtensionForConstructorInjection() {
-		Preconditions.condition(this.declarationContext.getTestInstanceLifecycle() == PER_METHOD,
-			"Constructor injection is only supported for lifecycle PER_METHOD");
+		Preconditions.condition(this.declarationContext.getTestInstanceLifecycle() != PER_CLASS,
+			"Constructor injection is not supported for lifecycle PER_CLASS");
 		return new ClassTemplateConstructorParameterResolver(this.declarationContext, this.arguments,
 			this.invocationIndex, this.resolutionCache);
 	}
@@ -70,8 +70,8 @@ class ParameterizedClassInvocationContext extends ParameterizedInvocationContext
 		return switch (lifecycle) {
 			case PER_CLASS -> new BeforeClassTemplateInvocationFieldInjector(resolverFacade, this.arguments,
 				this.invocationIndex, this.resolutionCache);
-			case PER_METHOD -> new InstancePostProcessingClassTemplateFieldInjector(resolverFacade, this.arguments,
-				this.invocationIndex, this.resolutionCache);
+			case PER_CLASS_INVOCATION, PER_METHOD -> new InstancePostProcessingClassTemplateFieldInjector(
+				resolverFacade, this.arguments, this.invocationIndex, this.resolutionCache);
 		};
 	}
 
