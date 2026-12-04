@@ -11,7 +11,7 @@
 package org.junit.platform.commons.support;
 
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.lang.reflect.Member;
 
@@ -35,7 +35,7 @@ import org.junit.platform.commons.util.ReflectionUtils;
  * @see ReflectionSupport
  * @see ResourceSupport
  */
-@API(status = MAINTAINED, since = "1.4")
+@API(status = STABLE, since = "6.2")
 public final class ModifierSupport {
 
 	private ModifierSupport() {
@@ -222,7 +222,6 @@ public final class ModifierSupport {
 	 * @since 1.5
 	 * @see java.lang.reflect.Modifier#isFinal(int)
 	 */
-	@API(status = MAINTAINED, since = "1.5")
 	public static boolean isFinal(Class<?> clazz) {
 		return ReflectionUtils.isFinal(clazz);
 	}
@@ -235,7 +234,6 @@ public final class ModifierSupport {
 	 * @since 1.5
 	 * @see java.lang.reflect.Modifier#isFinal(int)
 	 */
-	@API(status = MAINTAINED, since = "1.5")
 	public static boolean isNotFinal(Class<?> clazz) {
 		return ReflectionUtils.isNotFinal(clazz);
 	}
@@ -248,7 +246,6 @@ public final class ModifierSupport {
 	 * @since 1.5
 	 * @see java.lang.reflect.Modifier#isFinal(int)
 	 */
-	@API(status = MAINTAINED, since = "1.5")
 	public static boolean isFinal(Member member) {
 		return ReflectionUtils.isFinal(member);
 	}
@@ -261,7 +258,6 @@ public final class ModifierSupport {
 	 * @since 1.5
 	 * @see java.lang.reflect.Modifier#isFinal(int)
 	 */
-	@API(status = MAINTAINED, since = "1.5")
 	public static boolean isNotFinal(Member member) {
 		return ReflectionUtils.isNotFinal(member);
 	}
