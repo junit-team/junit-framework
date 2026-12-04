@@ -39,4 +39,4 @@ runtime:
     failure_level: warn
 ui:
   bundle:
-    url: https://github.com/junit-team/antora-ui/releases/download/20261127-172642/ui-bundle.zip
+    url: https://github.com/junit-team/antora-ui/releases/download/20261204-062454/ui-bundle.zip
