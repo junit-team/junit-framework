@@ -40,7 +40,7 @@ public class EnumConfigurationParameterConverter<E extends Enum<E>> implements C
 		this(enumType, EnumSet.allOf(enumType), enumDisplayName);
 	}
 
-	public EnumConfigurationParameterConverter(Class<E> enumType, Set<E> allowedValues, String enumDisplayName) {
+	EnumConfigurationParameterConverter(Class<E> enumType, Set<E> allowedValues, String enumDisplayName) {
 		this.enumType = enumType;
 		this.allowedValues = allowedValues;
 		this.enumDisplayName = enumDisplayName;
