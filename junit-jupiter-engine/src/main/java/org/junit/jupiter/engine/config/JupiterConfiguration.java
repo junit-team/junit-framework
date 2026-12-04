@@ -61,6 +61,7 @@ public interface JupiterConfiguration {
 
 	TestInstance.Lifecycle getDefaultTestInstanceLifecycle();
 
+	@API(status = INTERNAL, since = "6.2")
 	TestInstance.Lifecycle getDefaultClassTemplateTestInstanceLifecycle();
 
 	Predicate<ExecutionCondition> getExecutionConditionFilter();

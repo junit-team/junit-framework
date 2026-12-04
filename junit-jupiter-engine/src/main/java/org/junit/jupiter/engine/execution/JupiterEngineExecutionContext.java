@@ -129,6 +129,7 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 	 *
 	 * @since 6.2
 	 */
+	@API(status = INTERNAL, since = "6.2")
 	public void beforeClassTemplateInvocationCallbacksExecuted(boolean beforeClassTemplateInvocationCallbacksExecuted) {
 		this.beforeClassTemplateInvocationCallbacksExecuted = beforeClassTemplateInvocationCallbacksExecuted;
 	}
@@ -138,6 +139,7 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 	 * {@code BeforeClassTemplateInvocationCallback} extensions
 	 * @since 6.2
 	 */
+	@API(status = INTERNAL, since = "6.2")
 	public boolean beforeClassTemplateInvocationCallbacksExecuted() {
 		return this.beforeClassTemplateInvocationCallbacksExecuted;
 	}
