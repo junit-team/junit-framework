@@ -214,8 +214,9 @@ public class DefaultJupiterConfiguration implements JupiterConfiguration {
 
 	@Override
 	public Lifecycle getDefaultClassTemplateTestInstanceLifecycle() {
-		return classTemplateLifecycleConverter.getOrDefault(configurationParameters,
-			DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, getDefaultTestInstanceLifecycle());
+		return classTemplateLifecycleConverter.get(configurationParameters,
+			DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME) //
+				.orElseGet(this::getDefaultTestInstanceLifecycle);
 	}
 
 	@Override
