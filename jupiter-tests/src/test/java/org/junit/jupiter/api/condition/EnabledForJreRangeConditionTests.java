@@ -76,7 +76,7 @@ class EnabledForJreRangeConditionTests extends AbstractExecutionConditionTests {
 	 */
 	@Test
 	void effectiveJreDefaultValues() {
-		defaultValues();
+		min17();
 	}
 
 	/**
@@ -84,7 +84,7 @@ class EnabledForJreRangeConditionTests extends AbstractExecutionConditionTests {
 	 */
 	@Test
 	void effectiveVersionDefaultValues() {
-		defaultValues();
+		min17();
 	}
 
 	/**
@@ -92,7 +92,9 @@ class EnabledForJreRangeConditionTests extends AbstractExecutionConditionTests {
 	 */
 	@Test
 	void min17() {
-		defaultValues();
+		assertPreconditionViolationFor(this::evaluateCondition)//
+				.withMessage(
+					"@EnabledForJreRange's minimum value [17] must not be equal to the default minimum value; without an upper bound this annotation has no effect, remove the annotation or specify a narrower range");
 	}
 
 	/**
@@ -100,7 +102,7 @@ class EnabledForJreRangeConditionTests extends AbstractExecutionConditionTests {
 	 */
 	@Test
 	void minVersion17() {
-		defaultValues();
+		min17();
 	}
 
 	/**

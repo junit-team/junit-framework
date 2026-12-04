@@ -35,7 +35,16 @@ abstract class AbstractJreRangeCondition<A extends Annotation> extends BooleanEx
 		super(annotationType, ENABLED_ON_CURRENT_JRE, DISABLED_ON_CURRENT_JRE, customDisabledReason);
 	}
 
+	protected final boolean isCurrentVersionOutOfRange(JRE minJre, JRE maxJre, int minVersion, int maxVersion) {
+		return !isCurrentVersionWithinRange(minJre, maxJre, minVersion, maxVersion, false);
+	}
+
 	protected final boolean isCurrentVersionWithinRange(JRE minJre, JRE maxJre, int minVersion, int maxVersion) {
+		return isCurrentVersionWithinRange(minJre, maxJre, minVersion, maxVersion, true);
+	}
+
+	private boolean isCurrentVersionWithinRange(JRE minJre, JRE maxJre, int minVersion, int maxVersion,
+			boolean withinRange) {
 		String annotationName = super.annotationType.getSimpleName();
 
 		boolean minJreSet = minJre != JRE.UNDEFINED;
@@ -70,6 +79,17 @@ abstract class AbstractJreRangeCondition<A extends Annotation> extends BooleanEx
 
 		int min = (minVersionSet ? minVersion : minJre.version());
 		int max = (maxVersionSet ? maxVersion : maxJre.version());
+
+		// Explain explicitly declared minimums that result in the full default range.
+		Preconditions.condition(!(minVersionSet || minJreSet) || min != DEFAULT_MINIMUM_JRE.version()
+				|| max != DEFAULT_MAXIMUM_JRE.version(),
+			() -> {
+				var explanation = withinRange
+						? "without an upper bound this annotation has no effect, remove the annotation or specify a narrower range"
+						: "without an upper bound this annotation always disables the test, remove the test or specify a narrower range";
+				return "@%s's minimum value [%d] must not be equal to the default minimum value; %s".formatted(
+					annotationName, DEFAULT_MINIMUM_JRE.version(), explanation);
+			});
 
 		// Finally, we need to validate the effective minimum and maximum values.
 		Preconditions.condition((min != DEFAULT_MINIMUM_JRE.version() || max != DEFAULT_MAXIMUM_JRE.version()),
