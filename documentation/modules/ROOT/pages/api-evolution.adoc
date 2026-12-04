@@ -53,7 +53,15 @@ The following tables list which APIs are currently designated as _deprecated_ vi
 `@API(status = DEPRECATED)`. You should avoid using deprecated APIs whenever possible,
 since such APIs will likely be removed in an upcoming release.
 
-include::partial$deprecated-apis-table.adoc[]
+include::partial$deprecated-apis-table.adoc[][[deprecated-apis]]
+
+== Maintained APIs
+
+The following tables list which APIs are currently designated as _maintained_ via
+`@API(status = MAINTAINED)`. You should avoid using maintained APIs if you need long-term
+compatibility.
+
+include::partial$maintained-apis-table.adoc[]
 
 [[tooling]]
 == @API Tooling Support

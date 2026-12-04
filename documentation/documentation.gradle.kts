@@ -156,6 +156,7 @@ val consoleLauncherExecuteOptionsFile = generatedAsciiDocPath.map { it.file("con
 val consoleLauncherEnginesOptionsFile = generatedAsciiDocPath.map { it.file("console-launcher-engines-options.txt") }
 val experimentalApisTableFile = generatedAsciiDocPath.map { it.file("experimental-apis-table.adoc") }
 val deprecatedApisTableFile = generatedAsciiDocPath.map { it.file("deprecated-apis-table.adoc") }
+val maintainedApisTableFile = generatedAsciiDocPath.map { it.file("maintained-apis-table.adoc") }
 val standaloneConsoleLauncherShadowedArtifactsFile = generatedAsciiDocPath.map { it.file("console-launcher-standalone-shadowed-artifacts.adoc") }
 
 val jdkJavadocBaseUrl = "https://docs.oracle.com/en/java/javase/${JavaVersion.current().majorVersion}/docs/api"
@@ -284,10 +285,12 @@ tasks {
 		jvmArgumentProviders += ClasspathSystemPropertyProvider("api.modulePath", apiReportClasspath.get())
 		val deprecationFile = deprecatedApisTableFile
 		val experimentalFile = experimentalApisTableFile
+		val maintainedFile = maintainedApisTableFile
 		argumentProviders += CommandLineArgumentProvider {
 			listOf(
 				"DEPRECATED=${deprecationFile.get().asFile.absolutePath}",
 				"EXPERIMENTAL=${experimentalFile.get().asFile.absolutePath}",
+				"MAINTAINED=${maintainedFile.get().asFile.absolutePath}",
 			)
 		}
 		outputs.cacheIf { true }
