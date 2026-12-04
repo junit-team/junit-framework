@@ -178,6 +178,7 @@ public abstract class JupiterTestDescriptor extends AbstractTestDescriptor
 			TestExecutionResult result) {
 		// Entries are still deferred if a failure prevented before() from being called.
 		context.getExtensionContext().reportDeferredEntries();
+		context.getExtensionContext().discardSubsequentEntriesForFinishedDescriptor();
 	}
 
 	@Override

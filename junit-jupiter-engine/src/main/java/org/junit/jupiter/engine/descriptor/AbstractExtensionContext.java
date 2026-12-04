@@ -284,6 +284,11 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 		this.entryReporter.discardDeferredEntriesForSkippedDescriptor();
 	}
 
+	@Override
+	public void discardSubsequentEntriesForFinishedDescriptor() {
+		this.entryReporter.discardSubsequentEntriesForFinishedDescriptor();
+	}
+
 	protected abstract Node.ExecutionMode getPlatformExecutionMode();
 
 	private ExecutionMode toJupiterExecutionMode(Node.ExecutionMode mode) {

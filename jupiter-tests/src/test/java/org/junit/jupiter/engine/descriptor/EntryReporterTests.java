@@ -13,6 +13,7 @@ package org.junit.jupiter.engine.descriptor;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
@@ -52,7 +53,6 @@ class EntryReporterTests {
 
 		reporter.reportDeferredEntries();
 		reporter.publish(lateEntry);
-		reporter.reportDeferredEntries();
 
 		var inOrder = inOrder(listener);
 		inOrder.verify(listener).reportingEntryPublished(testDescriptor, reportEntry);
@@ -66,7 +66,6 @@ class EntryReporterTests {
 		reporter.publish(reportEntry);
 		reporter.discardDeferredEntriesForSkippedDescriptor();
 		reporter.publish(lateEntry);
-		reporter.reportDeferredEntries();
 
 		verifyNoInteractions(listener);
 		assertThat(logRecords.stream(EntryReporter.class, Level.WARNING)).map(LogRecord::getMessage) //
@@ -78,6 +77,21 @@ class EntryReporterTests {
 							.startsWith("Discarding report entry published after test") //
 							.contains("was skipped", "late = 'entry'") //
 							.doesNotContain("key = 'value'"));
+	}
+
+	@Test
+	void discardsEntriesPublishedAfterTestFinished(@TrackLogRecords LogRecordListener logRecords) {
+		reporter.reportDeferredEntries();
+		reporter.publish(reportEntry);
+		reporter.discardSubsequentEntriesForFinishedDescriptor();
+		reporter.publish(lateEntry);
+
+		verify(listener).reportingEntryPublished(testDescriptor, reportEntry);
+		verifyNoMoreInteractions(listener);
+		assertThat(logRecords.stream(EntryReporter.class, Level.WARNING)).map(LogRecord::getMessage) //
+				.singleElement().asString() //
+				.startsWith("Discarding report entry published after test") //
+				.contains("has finished", "late = 'entry'");
 	}
 
 	@Test

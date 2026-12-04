@@ -56,9 +56,15 @@ class EntryReporter {
 				yield true;
 			}
 			case REPORTING -> false;
-			case DISCARDING -> {
+			case SKIPPED -> {
 				logger.warn(
 					() -> "Discarding report entry published after test with unique ID %s was skipped: %s".formatted(
+						testDescriptor.getUniqueId(), entry));
+				yield true;
+			}
+			case FINISHED -> {
+				logger.warn(
+					() -> "Discarding report entry published after test with unique ID %s has finished: %s".formatted(
 						testDescriptor.getUniqueId(), entry));
 				yield true;
 			}
@@ -92,7 +98,7 @@ class EntryReporter {
 	 */
 	synchronized void discardDeferredEntriesForSkippedDescriptor() {
 		if (state == State.DEFERRING) {
-			state = State.DISCARDING;
+			state = State.SKIPPED;
 			if (!deferredEntries.isEmpty()) {
 				logger.warn(() -> "Discarding report entries for skipped test with unique ID %s: %s".formatted(
 					testDescriptor.getUniqueId(), deferredEntries));
@@ -101,8 +107,19 @@ class EntryReporter {
 		}
 	}
 
+	/**
+	 * Discard subsequent entries immediately.
+	 *
+	 * <p>Does nothing unless entries are currently being reported.
+	 */
+	synchronized void discardSubsequentEntriesForFinishedDescriptor() {
+		if (state == State.REPORTING) {
+			state = State.FINISHED;
+		}
+	}
+
 	private enum State {
-		DEFERRING, REPORTING, DISCARDING
+		DEFERRING, SKIPPED, REPORTING, FINISHED
 	}
 
 }

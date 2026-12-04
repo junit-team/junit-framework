@@ -58,4 +58,15 @@ public interface ExtensionContextInternal extends ExtensionContext {
 	 */
 	@API(status = INTERNAL, since = "6.2")
 	void discardDeferredEntriesForSkippedDescriptor();
+
+	/**
+	 * Discard all report and file entries published via this context from
+	 * now on because the corresponding container or test has finished.
+	 *
+	 * <p>Does nothing unless {@link #reportDeferredEntries()} has been called.
+	 *
+	 * @since 6.2
+	 */
+	@API(status = INTERNAL, since = "6.2")
+	void discardSubsequentEntriesForFinishedDescriptor();
 }

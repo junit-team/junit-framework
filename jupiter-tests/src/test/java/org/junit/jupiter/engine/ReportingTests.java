@@ -10,9 +10,11 @@
 
 package org.junit.jupiter.engine;
 
+import static java.util.Objects.requireNonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Constants.DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
+import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
 import static org.junit.platform.commons.test.PreconditionAssertions.assertPreconditionViolationFor;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 import static org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder.request;
@@ -42,17 +44,22 @@ import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.MediaType;
+import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ClassTemplateInvocationContext;
@@ -288,7 +295,61 @@ class ReportingTests extends AbstractJupiterTestEngineTests {
 
 	}
 
+	@Test
+	void entriesPublishedByTestWatcherAreReportedBeforeTestFinished() {
+		executeTestsForClass(SuccessfulTestWatcherReportingTestCase.class).testEvents().assertEventsMatchExactly( //
+			event(test("test"), started()), //
+			event(test("test"), reportEntry(Map.of("from", "testSuccessful"))), //
+			event(test("test"), finishedSuccessfully()));
+	}
+
+	@ExtendWith(ReportingTestWatcher.class)
+	static class SuccessfulTestWatcherReportingTestCase {
+
+		@Test
+		void test() {
+		}
+
+	}
+
+	@Test
+	void entriesPublishedAfterTestFinishedAreDiscarded(@TrackLogRecords LogRecordListener listener) {
+		executeTestsForClass(LateReportingTestCase.class).testEvents() //
+				.assertStatistics(stats -> stats.succeeded(2).reportingEntryPublished(0));
+
+		assertThat(listener.stream(Level.WARNING)).map(LogRecord::getMessage) //
+				.singleElement().asString() //
+				.startsWith("Discarding report entry published after test") //
+				.contains("method:first", "has finished", "from = 'second'");
+	}
+
+	@TestMethodOrder(OrderAnnotation.class)
+	@TestInstance(PER_CLASS)
+	static class LateReportingTestCase {
+
+		@Nullable
+		TestReporter reporterOfFirstTest;
+
+		@Test
+		@Order(1)
+		void first(TestReporter reporter) {
+			reporterOfFirstTest = reporter;
+		}
+
+		@Test
+		@Order(2)
+		void second() {
+			requireNonNull(reporterOfFirstTest).publishEntry("from", "second");
+		}
+
+	}
+
 	static class ReportingTestWatcher implements TestWatcher {
+
+		@Override
+		public void testSuccessful(ExtensionContext context) {
+			context.publishReportEntry("from", "testSuccessful");
+		}
 
 		@Override
 		public void testDisabled(ExtensionContext context, Optional<String> reason) {

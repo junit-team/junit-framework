@@ -284,8 +284,6 @@ public class TestMethodTestDescriptor extends MethodBasedTestDescriptor {
 	public void nodeFinished(JupiterEngineExecutionContext context, TestDescriptor descriptor,
 			TestExecutionResult result) {
 
-		super.nodeFinished(context, descriptor, result);
-
 		ExtensionContext extensionContext = context.getExtensionContext();
 		TestExecutionResult.Status status = result.getStatus();
 
@@ -296,6 +294,9 @@ public class TestMethodTestDescriptor extends MethodBasedTestDescriptor {
 				case FAILED -> watcher.testFailed(extensionContext, result.getThrowable().orElse(null));
 			}
 		});
+
+		// Afterward, so that entries published by TestWatchers are still reported
+		super.nodeFinished(context, descriptor, result);
 	}
 
 }

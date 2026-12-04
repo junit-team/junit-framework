@@ -18,6 +18,8 @@ import org.junit.jupiter.engine.config.JupiterConfiguration;
 import org.junit.jupiter.engine.execution.JupiterEngineExecutionContext;
 import org.junit.jupiter.engine.extension.MutableExtensionRegistry;
 import org.junit.platform.engine.EngineExecutionListener;
+import org.junit.platform.engine.TestDescriptor;
+import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.UniqueId;
 import org.junit.platform.engine.support.descriptor.EngineDescriptor;
 import org.junit.platform.engine.support.hierarchical.Node;
@@ -60,6 +62,12 @@ public class JupiterEngineDescriptor extends EngineDescriptor implements Node<Ju
 				.withExtensionContext(extensionContext)
 				.build();
 		// @formatter:on
+	}
+
+	@Override
+	public void nodeFinished(JupiterEngineExecutionContext context, TestDescriptor testDescriptor,
+			TestExecutionResult result) {
+		context.getExtensionContext().discardSubsequentEntriesForFinishedDescriptor();
 	}
 
 	@Override
