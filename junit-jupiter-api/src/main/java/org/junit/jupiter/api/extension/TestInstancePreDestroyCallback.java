@@ -32,7 +32,8 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
  *
  * <p>Extensions that implement {@code TestInstancePreDestroyCallback} must be
  * registered at the class level if the test class is configured with
- * {@link Lifecycle @TestInstance(Lifecycle.PER_CLASS)}
+ * {@link Lifecycle @TestInstance(Lifecycle.PER_CLASS)} or
+ * {@link Lifecycle @TestInstance(Lifecycle.PER_CLASS_INVOCATION)}
  * semantics. If the test class is configured with
  * {@link Lifecycle @TestInstance(Lifecycle.PER_METHOD)}
  * semantics, {@code TestInstancePreDestroyCallback} extensions may be registered
