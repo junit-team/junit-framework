@@ -127,7 +127,8 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 	@Override
 	Optional<ExecutionMode> getDefaultChildExecutionMode() {
 		if (isPerClassInvocationLifecycle() && this.parent.getExplicitExecutionMode().isEmpty()) {
-			return Optional.of(ExecutionMode.SAME_THREAD);
+			return this.parent.getDefaultChildExecutionMode() //
+					.or(() -> Optional.of(ExecutionMode.SAME_THREAD));
 		}
 		return super.getDefaultChildExecutionMode();
 	}

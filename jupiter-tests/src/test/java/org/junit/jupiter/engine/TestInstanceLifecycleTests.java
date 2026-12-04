@@ -33,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -48,11 +49,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.Constants;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.MethodOrdererContext;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.AfterClassTemplateInvocationCallback;
@@ -823,6 +827,18 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 	}
 
 	@Test
+	void instancePerClassInvocationWithConcurrentMethodOrdererRunsMethodsConcurrently() {
+		var results = executeTests(r -> r //
+				.selectors(selectClass(ConcurrentMethodOrdererPerClassInvocationTestCase.class)) //
+				.configurationParameter(Constants.PARALLEL_EXECUTION_ENABLED_PROPERTY_NAME, "true") //
+				.configurationParameter(Constants.PARALLEL_CONFIG_STRATEGY_PROPERTY_NAME, "fixed") //
+				.configurationParameter(Constants.PARALLEL_CONFIG_FIXED_PARALLELISM_PROPERTY_NAME, "4"));
+
+		results.allEvents().assertStatistics(stats -> stats.failed(0));
+		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
+	}
+
+	@Test
 	void instancePerClassInvocationWithNestedClassTemplate() {
 		var outerClass = NestedClassTemplatesWithPerClassInvocationTestCase.class;
 		var innerClass = NestedClassTemplatesWithPerClassInvocationTestCase.InnerTemplate.class;
@@ -1573,6 +1589,40 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 		void test2() throws InterruptedException {
 			methodStartLatch.countDown();
 			assertThat(methodStartLatch.await(5, TimeUnit.SECONDS)).isTrue();
+		}
+	}
+
+	@ClassTemplate
+	@TestInstance(Lifecycle.PER_CLASS_INVOCATION)
+	@TestMethodOrder(ConcurrentMethodOrderer.class)
+	@ExtendWith(Twice.class)
+	static class ConcurrentMethodOrdererPerClassInvocationTestCase {
+
+		private final CountDownLatch methodStartLatch = new CountDownLatch(2);
+
+		@Test
+		void test1() throws InterruptedException {
+			methodStartLatch.countDown();
+			assertThat(methodStartLatch.await(5, TimeUnit.SECONDS)).isTrue();
+		}
+
+		@Test
+		void test2() throws InterruptedException {
+			methodStartLatch.countDown();
+			assertThat(methodStartLatch.await(5, TimeUnit.SECONDS)).isTrue();
+		}
+	}
+
+	static class ConcurrentMethodOrderer implements MethodOrderer {
+
+		@Override
+		public void orderMethods(MethodOrdererContext context) {
+			// no-op
+		}
+
+		@Override
+		public Optional<ExecutionMode> getDefaultExecutionMode() {
+			return Optional.of(ExecutionMode.CONCURRENT);
 		}
 	}
 
