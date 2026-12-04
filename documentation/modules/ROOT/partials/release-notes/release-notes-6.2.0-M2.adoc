@@ -62,6 +62,10 @@ repository on GitHub.
 * New `TestInstance.Lifecycle.PER_CLASS_INVOCATION` mode for creating one test instance
   per `@ClassTemplate` invocation, along with the
   `junit.jupiter.testinstance.lifecycle.classtemplate.default` configuration parameter.
+  The new mode is only supported for class templates such as `@ParameterizedClass`; using
+  it on other test classes or via the `junit.jupiter.testinstance.lifecycle.default`
+  configuration parameter is reported as an error. Extension authors should note that
+  `ExtensionContext.getTestInstanceLifecycle()` may now return the new constant.
 
 
 [[v6.2.0-M2-junit-vintage]]
