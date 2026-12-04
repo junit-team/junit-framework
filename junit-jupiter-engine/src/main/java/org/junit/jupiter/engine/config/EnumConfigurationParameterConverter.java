@@ -76,7 +76,7 @@ public class EnumConfigurationParameterConverter<E extends Enum<E>> implements C
 				return result;
 			}
 		}
-		catch (Exception ignored) {
+		catch (IllegalArgumentException ignored) {
 			// fall through
 		}
 		throw new JUnitException(

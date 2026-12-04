@@ -192,7 +192,7 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 			throwableCollector.execute(() -> instantiateTestClass(context));
 		}
 
-		if (throwableCollector.isEmpty()) {
+		if (shouldContinue(context)) {
 			context.beforeClassTemplateInvocationCallbacksExecuted(true);
 			invokeBeforeCallbacks(BeforeClassTemplateInvocationCallback.class, context,
 				BeforeClassTemplateInvocationCallback::beforeClassTemplateInvocation);
