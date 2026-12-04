@@ -71,5 +71,5 @@ urls:
   latest_version_segment_strategy: redirect:from
 ui:
   bundle:
-    url: https://github.com/junit-team/antora-ui/releases/download/20261127-172642/ui-bundle.zip
+    url: https://github.com/junit-team/antora-ui/releases/download/20261204-062454/ui-bundle.zip
   supplemental_files: ./supplemental-ui
