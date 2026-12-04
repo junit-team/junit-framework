@@ -127,11 +127,15 @@ class DefaultJupiterConfigurationTests {
 
 	@Test
 	void getDefaultClassTemplateTestInstanceLifecycleFallsBackToDefaultTestInstanceLifecycle() {
-		var parameters = configurationParameters(Map.of(KEY, PER_CLASS.name()));
-		JupiterConfiguration configuration = new DefaultJupiterConfiguration(parameters, dummyOutputDirectoryCreator(),
-			mock(), sessionScopedStore);
-		Lifecycle lifecycle = configuration.getDefaultClassTemplateTestInstanceLifecycle();
-		assertThat(lifecycle).isEqualTo(PER_CLASS);
+		assertAll( //
+			() -> assertThat(getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of(KEY, PER_CLASS.name()))) //
+					.isEqualTo(PER_CLASS), //
+			() -> assertThatThrownBy(
+				() -> getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of(KEY, PER_CLASS_INVOCATION.name()))) //
+						.hasMessage(
+							"Invalid test instance lifecycle mode 'PER_CLASS_INVOCATION' set via the '%s' configuration parameter.",
+							DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME) //
+		);
 	}
 
 	@Test
@@ -163,12 +167,10 @@ class DefaultJupiterConfigurationTests {
 				KEY, PER_METHOD.name(), //
 				DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, PER_CLASS.name()))) //
 						.isEqualTo(PER_CLASS), //
-			() -> assertThatThrownBy(() -> getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of( //
+			() -> assertThat(getDefaultClassTemplateTestInstanceLifecycleConfigParam(Map.of( //
 				KEY, PER_CLASS_INVOCATION.name(), //
 				DEFAULT_CLASS_TEMPLATE_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME, PER_METHOD.name()))) //
-						.hasMessage(
-							"Invalid test instance lifecycle mode 'PER_CLASS_INVOCATION' set via the '%s' configuration parameter.",
-							DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME) //
+						.isEqualTo(PER_METHOD) //
 		);
 	}
 
