@@ -812,8 +812,6 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 
 	@Test
 	void instancePerClassInvocationWithExplicitConcurrentExecutionRunsMethodsConcurrently() {
-		ExplicitConcurrentPerClassInvocationTestCase.methodStartLatch = new CountDownLatch(2);
-
 		var results = executeTests(r -> r //
 				.selectors(selectClass(ExplicitConcurrentPerClassInvocationTestCase.class)) //
 				.configurationParameter(Constants.PARALLEL_EXECUTION_ENABLED_PROPERTY_NAME, "true") //
@@ -1563,7 +1561,7 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 	@ExtendWith(Twice.class)
 	static class ExplicitConcurrentPerClassInvocationTestCase {
 
-		static CountDownLatch methodStartLatch = new CountDownLatch(2);
+		private final CountDownLatch methodStartLatch = new CountDownLatch(2);
 
 		@Test
 		void test1() throws InterruptedException {
