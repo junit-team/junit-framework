@@ -59,9 +59,12 @@ import org.apiguardian.api.API;
  * will not be honored. By default, an instance extension will be registered
  * <em>after</em> extensions that are registered at the method level via
  * {@code @ExtendWith}; however, if the test class is configured with
- * {@link org.junit.jupiter.api.TestInstance.Lifecycle @TestInstance(Lifecycle.PER_CLASS)}
- * semantics, an instance extension will be registered <em>before</em> extensions
- * that are registered at the method level via {@code @ExtendWith}.
+ * {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS
+ * @TestInstance(Lifecycle.PER_CLASS)} or
+ * {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS_INVOCATION
+ * @TestInstance(Lifecycle.PER_CLASS_INVOCATION)} semantics, an instance
+ * extension will be registered <em>before</em> extensions that are registered
+ * at the method level via {@code @ExtendWith}.
  *
  * <h2>Inheritance</h2>
  *

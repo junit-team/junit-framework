@@ -111,7 +111,11 @@ import org.apiguardian.api.API;
  * <p>Fields within the test class must be {@code static} unless the
  * {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS PER_CLASS}
  * test instance lifecycle mode is used; whereas, fields in external classes must
- * always be {@code static}.
+ * always be {@code static}. With
+ * {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS_INVOCATION
+ * PER_CLASS_INVOCATION}, fields within the test class may also be non-static
+ * when used by a {@code @ParameterizedTest} method, but not when they supply
+ * the arguments of a {@code @ParameterizedClass} itself.
  *
  * <p>This behavior and the above examples also apply to parameters of a
  * {@link org.junit.jupiter.params.ParameterizedClass @ParameterizedClass},

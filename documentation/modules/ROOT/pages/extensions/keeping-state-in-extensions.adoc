@@ -171,6 +171,11 @@ xref:writing-tests/test-instance-lifecycle.adoc[test instance lifecycle]:
 * With the default `PER_METHOD` lifecycle, a new test instance is created for each test
   method -- _after_ `{BeforeAllCallback}` extensions and `@BeforeAll` methods have been
   invoked but _before_ `{BeforeEachCallback}` extensions and `@BeforeEach` methods.
+* With the `PER_CLASS_INVOCATION` lifecycle on a `{ClassTemplate}`, a new test instance is
+  created once per invocation of the class template -- _after_ `BeforeAllCallback`
+  extensions and `@BeforeAll` methods have been invoked, but _before_ the
+  `{BeforeClassTemplateInvocationCallback}` extensions and invocation lifecycle methods of
+  that invocation are invoked.
 * With the `PER_CLASS` lifecycle, the test instance is created only once per test class
   -- _before_ the `BeforeAllCallback` extensions and `@BeforeAll` methods of that class
   are invoked, so that non-static `@BeforeAll` methods can be invoked on it.
@@ -180,7 +185,9 @@ Consequently, a `{ParameterResolver}` should not rely on a value that a
 does not exist yet when constructor parameters are resolved. Instead, both `beforeAll()`
 and `resolveParameter()` should obtain the value via a shared helper method that creates
 and initializes it lazily using `Store.computeIfAbsent(...)`. Whichever of them is
-invoked first then creates the value, and the other one reuses it.
+invoked first then creates the value, and the other one reuses it. Similarly, with the
+`PER_CLASS_INVOCATION` lifecycle, a `ParameterResolver` should not rely on a value that
+a `BeforeClassTemplateInvocationCallback` puts into the `Store`.
 
 .Lazily creating a resource shared by `_beforeAll()_` and `_resolveParameter()_`
 [tabs]
