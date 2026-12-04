@@ -584,7 +584,9 @@ or external classes.
 
 Factory methods within the test class must be `static` unless the test class is annotated
 with `@TestInstance(Lifecycle.PER_CLASS)`; whereas, factory methods in external classes
-must always be `static`.
+must always be `static`. With `@TestInstance(Lifecycle.PER_CLASS_INVOCATION)`, factory
+methods within the test class may also be non-static when used by a `@ParameterizedTest`
+method, but not when they supply the arguments of the `@ParameterizedClass` itself.
 
 Each factory method must generate a _stream_ of _arguments_, and each set of arguments
 within the stream will be provided as the physical arguments for individual invocations of
@@ -780,7 +782,9 @@ classes.
 
 Fields within the test class must be `static` unless the test class is annotated with
 `@TestInstance(Lifecycle.PER_CLASS)`; whereas, fields in external classes must always be
-`static`.
+`static`. With `@TestInstance(Lifecycle.PER_CLASS_INVOCATION)`, fields within the test
+class may also be non-static when used by a `@ParameterizedTest` method, but not when
+they supply the arguments of the `@ParameterizedClass` itself.
 
 Each field must be able to supply a _stream_ of arguments, and each set of "arguments"
 within the "stream" will be provided as the physical arguments for individual invocations

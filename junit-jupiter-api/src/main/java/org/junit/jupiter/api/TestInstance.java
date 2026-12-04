@@ -73,6 +73,9 @@ import org.junit.jupiter.api.parallel.Execution;
  * invocations of the class template to run concurrently while disabling
  * parallel execution within each invocation unless the test class or test
  * method is annotated with {@link Execution @Execution(CONCURRENT)}.
+ * Note that a {@link MethodOrderer} whose
+ * {@linkplain MethodOrderer#getDefaultExecutionMode() default execution mode}
+ * is {@code SAME_THREAD} also causes the invocations to run sequentially.
  *
  * @since 5.0
  * @see Nested @Nested

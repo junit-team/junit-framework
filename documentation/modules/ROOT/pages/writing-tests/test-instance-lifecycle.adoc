@@ -35,7 +35,14 @@ non-`@ClassTemplate` test class results in a discovery error. With
 `@BeforeParameterizedClassInvocation` and `@AfterParameterizedClassInvocation` methods
 may be non-static, constructor injection is supported for `@ParameterizedClass`, and
 separate invocations of the class template may execute concurrently while keeping test
-methods within each invocation on the same thread by default.
+methods within each invocation on the same thread by default. Since arguments are
+resolved before any invocation exists, `@MethodSource` factory methods and `@FieldSource`
+fields that supply arguments to the `@ParameterizedClass` itself must be `static`.
+
+Note that configuring a `MethodOrderer` whose default execution mode is `SAME_THREAD`
+(which applies to all built-in orderers) also causes the invocations of the class
+template to be executed sequentially unless the class is annotated with
+`@Execution(CONCURRENT)`.
 
 [[default]]
 == Changing the Default Test Instance Lifecycle
