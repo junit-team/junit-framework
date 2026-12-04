@@ -3,7 +3,7 @@
 //
 //
 
-This document contains the _change log_ for all JUnit 5 releases since 5.13 GA.
+This document contains the _change log_ for all JUnit 5 releases since 5.14.0.
 
 Please refer to the xref:overview.adoc[User Guide] for comprehensive
 reference documentation for programmers writing tests, extension authors, and engine
@@ -20,13 +20,3 @@ include::partial$release-notes/release-notes-5.14.2.adoc[]
 include::partial$release-notes/release-notes-5.14.1.adoc[]
 
 include::partial$release-notes/release-notes-5.14.0.adoc[]
-
-include::partial$release-notes/release-notes-5.13.4.adoc[]
-
-include::partial$release-notes/release-notes-5.13.3.adoc[]
-
-include::partial$release-notes/release-notes-5.13.2.adoc[]
-
-include::partial$release-notes/release-notes-5.13.1.adoc[]
-
-include::partial$release-notes/release-notes-5.13.0.adoc[]
