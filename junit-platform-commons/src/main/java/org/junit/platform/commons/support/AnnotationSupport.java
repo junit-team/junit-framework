@@ -12,6 +12,7 @@ package org.junit.platform.commons.support;
 
 import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
@@ -46,7 +47,7 @@ import org.junit.platform.commons.util.ReflectionUtils;
  * @see ReflectionSupport
  * @see ResourceSupport
  */
-@API(status = MAINTAINED, since = "1.0")
+@API(status = STABLE, since = "6.2")
 public final class AnnotationSupport {
 
 	private AnnotationSupport() {
@@ -71,7 +72,6 @@ public final class AnnotationSupport {
 	 * @see #findAnnotation(Optional, Class)
 	 * @see #findRepeatableAnnotations(Optional, Class)
 	 */
-	@API(status = MAINTAINED, since = "1.3")
 	@Contract("null, _ -> false")
 	@SuppressWarnings("NullableOptional")
 	public static boolean isAnnotated(@Nullable Optional<? extends AnnotatedElement> element,
@@ -116,7 +116,6 @@ public final class AnnotationSupport {
 	 * @since 1.1
 	 * @see #findAnnotation(AnnotatedElement, Class)
 	 */
-	@API(status = MAINTAINED, since = "1.1")
 	@SuppressWarnings("NullableOptional")
 	public static <A extends Annotation> Optional<A> findAnnotation(
 			@Nullable Optional<? extends AnnotatedElement> element, Class<A> annotationType) {
@@ -258,7 +257,6 @@ public final class AnnotationSupport {
 	 * @see java.lang.annotation.Inherited
 	 * @see #findRepeatableAnnotations(AnnotatedElement, Class)
 	 */
-	@API(status = MAINTAINED, since = "1.5")
 	@SuppressWarnings("NullableOptional")
 	public static <A extends Annotation> List<A> findRepeatableAnnotations(
 			@Nullable Optional<? extends AnnotatedElement> element, Class<A> annotationType) {
@@ -358,7 +356,6 @@ public final class AnnotationSupport {
 	 * @see ReflectionSupport#findFields(Class, Predicate, HierarchyTraversalMode)
 	 * @see ReflectionSupport#tryToReadFieldValue(Field, Object)
 	 */
-	@API(status = MAINTAINED, since = "1.4")
 	public static List<Field> findAnnotatedFields(Class<?> clazz, Class<? extends Annotation> annotationType) {
 		return findAnnotatedFields(clazz, annotationType, field -> true);
 	}
@@ -386,7 +383,6 @@ public final class AnnotationSupport {
 	 * @see ReflectionSupport#findFields(Class, Predicate, HierarchyTraversalMode)
 	 * @see ReflectionSupport#tryToReadFieldValue(Field, Object)
 	 */
-	@API(status = MAINTAINED, since = "1.10")
 	public static List<Field> findAnnotatedFields(Class<?> clazz, Class<? extends Annotation> annotationType,
 			Predicate<Field> predicate) {
 		return AnnotationUtils.findAnnotatedFields(clazz, annotationType, predicate);
@@ -415,7 +411,6 @@ public final class AnnotationSupport {
 	 * @see ReflectionSupport#findFields(Class, Predicate, HierarchyTraversalMode)
 	 * @see ReflectionSupport#tryToReadFieldValue(Field, Object)
 	 */
-	@API(status = MAINTAINED, since = "1.4")
 	public static List<Field> findAnnotatedFields(Class<?> clazz, Class<? extends Annotation> annotationType,
 			Predicate<Field> predicate, HierarchyTraversalMode traversalMode) {
 
@@ -447,7 +442,6 @@ public final class AnnotationSupport {
 	 * @see ReflectionSupport#findFields(Class, Predicate, HierarchyTraversalMode)
 	 * @see ReflectionSupport#tryToReadFieldValue(Field, Object)
 	 */
-	@API(status = MAINTAINED, since = "1.4")
 	public static List<@Nullable Object> findAnnotatedFieldValues(Object instance,
 			Class<? extends Annotation> annotationType) {
 		Preconditions.notNull(instance, "instance must not be null");
@@ -482,7 +476,6 @@ public final class AnnotationSupport {
 	 * @see ReflectionSupport#findFields(Class, Predicate, HierarchyTraversalMode)
 	 * @see ReflectionSupport#tryToReadFieldValue(Field, Object)
 	 */
-	@API(status = MAINTAINED, since = "1.4")
 	public static List<@Nullable Object> findAnnotatedFieldValues(Class<?> clazz,
 			Class<? extends Annotation> annotationType) {
 
@@ -520,7 +513,6 @@ public final class AnnotationSupport {
 	 * @see ReflectionSupport#tryToReadFieldValue(Field, Object)
 	 */
 	@SuppressWarnings("unchecked")
-	@API(status = MAINTAINED, since = "1.4")
 	public static <T extends @Nullable Object> List<T> findAnnotatedFieldValues(Object instance,
 			Class<? extends Annotation> annotationType, Class<T> fieldType) {
 
@@ -562,7 +554,6 @@ public final class AnnotationSupport {
 	 * @see ReflectionSupport#tryToReadFieldValue(Field, Object)
 	 */
 	@SuppressWarnings("unchecked")
-	@API(status = MAINTAINED, since = "1.4")
 	public static <T extends @Nullable Object> List<T> findAnnotatedFieldValues(Class<?> clazz,
 			Class<? extends Annotation> annotationType, Class<T> fieldType) {
 

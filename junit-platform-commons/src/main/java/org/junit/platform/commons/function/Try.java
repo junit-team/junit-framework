@@ -11,7 +11,7 @@
 package org.junit.platform.commons.function;
 
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -42,7 +42,7 @@ import org.junit.platform.commons.annotation.Contract;
  *
  * @since 1.4
  */
-@API(status = MAINTAINED, since = "1.4")
+@API(status = STABLE, since = "6.2")
 public abstract class Try<V extends @Nullable Object> {
 
 	/**

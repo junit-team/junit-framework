@@ -10,7 +10,7 @@
 
 package org.junit.platform.commons.support;
 
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import org.apiguardian.api.API;
 
@@ -22,7 +22,7 @@ import org.apiguardian.api.API;
  * @see #TOP_DOWN
  * @see #BOTTOM_UP
  */
-@API(status = MAINTAINED, since = "1.0")
+@API(status = STABLE, since = "6.2")
 public enum HierarchyTraversalMode {
 
 	/**

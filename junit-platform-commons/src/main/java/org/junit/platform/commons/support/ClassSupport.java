@@ -10,7 +10,7 @@
 
 package org.junit.platform.commons.support;
 
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.util.function.Function;
 
@@ -33,7 +33,7 @@ import org.junit.platform.commons.util.ClassUtils;
  * @see ReflectionSupport
  * @see ResourceSupport
  */
-@API(status = MAINTAINED, since = "1.1")
+@API(status = STABLE, since = "6.2")
 public final class ClassSupport {
 
 	private ClassSupport() {

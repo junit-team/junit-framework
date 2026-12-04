@@ -13,6 +13,7 @@ package org.junit.platform.commons.support;
 import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -49,7 +50,7 @@ import org.junit.platform.commons.util.ReflectionUtils;
  * @see ModifierSupport
  * @see ResourceSupport
  */
-@API(status = MAINTAINED, since = "1.0")
+@API(status = STABLE, since = "6.2")
 public final class ReflectionSupport {
 
 	private ReflectionSupport() {
@@ -74,7 +75,6 @@ public final class ReflectionSupport {
 	 * @see #tryToLoadClass(String, ClassLoader)
 	 * @see ResourceSupport#tryToGetResources(String)
 	 */
-	@API(status = MAINTAINED, since = "1.4")
 	public static Try<Class<?>> tryToLoadClass(String name) {
 		return ReflectionUtils.tryToLoadClass(name);
 	}
@@ -225,7 +225,6 @@ public final class ReflectionSupport {
 	 * @see #streamAllClassesInModule(String, Predicate, Predicate)
 	 * @see ResourceSupport#streamAllResourcesInClasspathRoot(URI, ResourceFilter)
 	 */
-	@API(status = MAINTAINED, since = "1.10")
 	public static Stream<Class<?>> streamAllClassesInClasspathRoot(URI root, Predicate<Class<?>> classFilter,
 			Predicate<String> classNameFilter) {
 
@@ -330,7 +329,6 @@ public final class ReflectionSupport {
 	 * @see #streamAllClassesInModule(String, Predicate, Predicate)
 	 * @see ResourceSupport#streamAllResourcesInPackage(String, ResourceFilter)
 	 */
-	@API(status = MAINTAINED, since = "1.10")
 	public static Stream<Class<?>> streamAllClassesInPackage(String basePackageName, Predicate<Class<?>> classFilter,
 			Predicate<String> classNameFilter) {
 
@@ -385,7 +383,6 @@ public final class ReflectionSupport {
 	 * @see #findAllClassesInPackage(String, Predicate, Predicate)
 	 * @see ResourceSupport#findAllResourcesInModule(String, ResourceFilter)
 	 */
-	@API(status = MAINTAINED, since = "1.1.1")
 	public static List<Class<?>> findAllClassesInModule(String moduleName, Predicate<Class<?>> classFilter,
 			Predicate<String> classNameFilter) {
 
@@ -460,7 +457,6 @@ public final class ReflectionSupport {
 	 * @see #streamAllClassesInClasspathRoot(URI, Predicate, Predicate)
 	 * @see #streamAllClassesInPackage(String, Predicate, Predicate)
 	 */
-	@API(status = MAINTAINED, since = "1.10")
 	public static Stream<Class<?>> streamAllClassesInModule(String moduleName, Predicate<Class<?>> classFilter,
 			Predicate<String> classNameFilter) {
 
@@ -545,7 +541,6 @@ public final class ReflectionSupport {
 	 * but potentially empty
 	 * @since 1.4
 	 */
-	@API(status = MAINTAINED, since = "1.4")
 	public static List<Field> findFields(Class<?> clazz, Predicate<Field> predicate,
 			HierarchyTraversalMode traversalMode) {
 
@@ -572,7 +567,6 @@ public final class ReflectionSupport {
 	 * but potentially empty
 	 * @since 1.10
 	 */
-	@API(status = MAINTAINED, since = "1.10")
 	public static Stream<Field> streamFields(Class<?> clazz, Predicate<Field> predicate,
 			HierarchyTraversalMode traversalMode) {
 
@@ -593,7 +587,6 @@ public final class ReflectionSupport {
 	 * be {@code null} for a static field
 	 * @since 1.4
 	 */
-	@API(status = MAINTAINED, since = "1.4")
 	public static Try<@Nullable Object> tryToReadFieldValue(Field field, @Nullable Object instance) {
 		return ReflectionUtils.tryToReadFieldValue(field, instance);
 	}
@@ -685,7 +678,6 @@ public final class ReflectionSupport {
 	 * but potentially empty
 	 * @since 1.10
 	 */
-	@API(status = MAINTAINED, since = "1.10")
 	public static Stream<Method> streamMethods(Class<?> clazz, Predicate<Method> predicate,
 			HierarchyTraversalMode traversalMode) {
 
@@ -750,7 +742,6 @@ public final class ReflectionSupport {
 	 * @throws JUnitException if a cycle is detected within an inner class hierarchy
 	 * @since 1.10
 	 */
-	@API(status = MAINTAINED, since = "1.10")
 	public static Stream<Class<?>> streamNestedClasses(Class<?> clazz, Predicate<Class<?>> predicate)
 			throws JUnitException {
 
