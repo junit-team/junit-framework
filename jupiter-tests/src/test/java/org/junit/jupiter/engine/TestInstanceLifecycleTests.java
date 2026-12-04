@@ -76,12 +76,13 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.engine.execution.DefaultTestInstances;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.EnumSource.Mode;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.platform.engine.DiscoveryIssue;
 import org.junit.platform.engine.DiscoveryIssue.Severity;
 import org.junit.platform.engine.support.descriptor.ClassSource;
+import org.junit.platform.testkit.engine.EngineDiscoveryResults;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 
 /**
@@ -656,8 +657,12 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 	}
 
 	@ParameterizedTest
-	@EnumSource(value = Lifecycle.class, names = "PER_CLASS_INVOCATION", mode = Mode.EXCLUDE)
-	void classTemplateWithNestedClassUsingDefaultLifecycle(Lifecycle lifecycle) {
+	@CsvSource("""
+			PER_CLASS,  1, 2
+			PER_METHOD, 4, 4
+			""")
+	void classTemplateWithNestedClassUsingDefaultLifecycle(Lifecycle lifecycle, int expectedOuterInstances,
+			int expectedNestedInstances) {
 		var classTemplate = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.class;
 		var nestedClass = ClassTemplateWithDefaultLifecycleAndNestedClassTestCase.InnerTestCase.class;
 
@@ -668,16 +673,6 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 		results.allEvents().assertStatistics(stats -> stats.failed(0));
 		results.testEvents().assertStatistics(stats -> stats.succeeded(4));
 
-		int expectedOuterInstances = switch (lifecycle) {
-			case PER_CLASS -> 1;
-			case PER_METHOD -> 4;
-			case PER_CLASS_INVOCATION -> throw new AssertionError("Unexpected lifecycle: " + lifecycle);
-		};
-		int expectedNestedInstances = switch (lifecycle) {
-			case PER_CLASS -> 2;
-			case PER_METHOD -> 4;
-			case PER_CLASS_INVOCATION -> throw new AssertionError("Unexpected lifecycle: " + lifecycle);
-		};
 		assertThat(instanceCount).containsExactly( //
 			entry(classTemplate, expectedOuterInstances), //
 			entry(nestedClass, expectedNestedInstances));
@@ -720,16 +715,7 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 	void instancePerClassInvocationOnRegularClassReportsDiscoveryError(Class<?> testClass) {
 		var results = discoverTestsForClass(testClass);
 
-		assertThat(results.getDiscoveryIssues()) //
-				.hasSize(1) //
-				.first() //
-				.satisfies(issue -> {
-					assertThat(issue.severity()).isEqualTo(Severity.ERROR);
-					assertThat(issue.source()).contains(ClassSource.from(testClass));
-					assertThat(issue.message()).isEqualTo(
-						"@TestInstance(Lifecycle.PER_CLASS_INVOCATION) must not be used on test class '%s' because it is not annotated with @ClassTemplate.",
-						testClass.getName());
-				});
+		assertPerClassInvocationNotAllowedDiscoveryIssue(results, testClass);
 	}
 
 	@Test
@@ -738,15 +724,20 @@ class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 
 		var results = discoverTestsForClass(ClassTemplateWithNestedRegularPerClassInvocationTestCase.class);
 
+		assertPerClassInvocationNotAllowedDiscoveryIssue(results, nestedClass);
+	}
+
+	private static void assertPerClassInvocationNotAllowedDiscoveryIssue(EngineDiscoveryResults results,
+			Class<?> expectedInvalidClass) {
 		assertThat(results.getDiscoveryIssues()) //
 				.hasSize(1) //
 				.first() //
 				.satisfies(issue -> {
 					assertThat(issue.severity()).isEqualTo(Severity.ERROR);
-					assertThat(issue.source()).contains(ClassSource.from(nestedClass));
+					assertThat(issue.source()).contains(ClassSource.from(expectedInvalidClass));
 					assertThat(issue.message()).isEqualTo(
 						"@TestInstance(Lifecycle.PER_CLASS_INVOCATION) must not be used on test class '%s' because it is not annotated with @ClassTemplate.",
-						nestedClass.getName());
+						expectedInvalidClass.getName());
 				});
 	}
 
