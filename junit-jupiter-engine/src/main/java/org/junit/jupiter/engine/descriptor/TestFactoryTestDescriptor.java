@@ -17,6 +17,7 @@ import java.net.URI;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
@@ -28,14 +29,13 @@ import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.InvocationInterceptor;
+import org.junit.jupiter.api.extension.TestWatcher;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
 import org.junit.jupiter.engine.execution.InterceptingExecutableInvoker;
 import org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.ReflectiveInterceptorCall;
 import org.junit.jupiter.engine.execution.JupiterEngineExecutionContext;
 import org.junit.platform.commons.JUnitException;
 import org.junit.platform.commons.util.CollectionUtils;
-import org.junit.platform.engine.TestDescriptor;
-import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.TestSource;
 import org.junit.platform.engine.UniqueId;
 
@@ -181,28 +181,14 @@ public class TestFactoryTestDescriptor extends TestMethodTestDescriptor implemen
 	}
 
 	/**
-	 * Override {@link TestMethodTestDescriptor#nodeSkipped} as a no-op, since
-	 * the {@code TestWatcher} API is not supported for {@code @TestFactory}
-	 * containers.
+	 * Override as a no-op, since the {@code TestWatcher} API is not supported
+	 * for {@code @TestFactory} containers.
 	 *
 	 * @since 5.4
 	 */
 	@Override
-	public void nodeSkipped(JupiterEngineExecutionContext context, TestDescriptor descriptor, SkipResult result) {
-		/* no-op */
-	}
-
-	/**
-	 * Override {@link TestMethodTestDescriptor#nodeFinished} as a no-op, since
-	 * the {@code TestWatcher} API is not supported for {@code @TestFactory}
-	 * containers.
-	 *
-	 * @since 5.4
-	 */
-	@Override
-	public void nodeFinished(JupiterEngineExecutionContext context, TestDescriptor descriptor,
-			TestExecutionResult result) {
-
+	protected void invokeTestWatchers(JupiterEngineExecutionContext context, boolean reverseOrder,
+			Consumer<TestWatcher> callback) {
 		/* no-op */
 	}
 

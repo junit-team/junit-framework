@@ -294,6 +294,9 @@ public class TestMethodTestDescriptor extends MethodBasedTestDescriptor {
 				case FAILED -> watcher.testFailed(extensionContext, result.getThrowable().orElse(null));
 			}
 		});
+
+		// Afterward, so that entries published by TestWatchers are still reported
+		super.nodeFinished(context, descriptor, result);
 	}
 
 }

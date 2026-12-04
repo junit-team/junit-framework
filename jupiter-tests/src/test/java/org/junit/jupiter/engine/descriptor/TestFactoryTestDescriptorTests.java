@@ -30,9 +30,9 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
-import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
 import org.junit.jupiter.engine.execution.JupiterEngineExecutionContext;
+import org.junit.jupiter.engine.extension.ExtensionContextInternal;
 import org.junit.platform.engine.CancellationToken;
 import org.junit.platform.engine.TestDescriptor;
 import org.junit.platform.engine.TestSource;
@@ -156,7 +156,7 @@ class TestFactoryTestDescriptorTests {
 	class Streams {
 
 		private JupiterEngineExecutionContext context;
-		private ExtensionContext extensionContext;
+		private ExtensionContextInternal extensionContext;
 		private TestFactoryTestDescriptor descriptor;
 		private boolean isClosed;
 

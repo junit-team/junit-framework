@@ -270,9 +270,9 @@ public class ExtensionContextTests {
 	void reportEntriesArePublishedToExecutionListener() {
 		var classTestDescriptor = outerClassDescriptor(mock());
 		var engineExecutionListener = spy(EngineExecutionListener.class);
-		ExtensionContext extensionContext = new ClassExtensionContext(mock(AbstractExtensionContext.class),
-			engineExecutionListener, classTestDescriptor, PER_METHOD, configuration, extensionRegistry,
-			launcherStoreFacade, mock());
+		var extensionContext = new ClassExtensionContext(mock(AbstractExtensionContext.class), engineExecutionListener,
+			classTestDescriptor, PER_METHOD, configuration, extensionRegistry, launcherStoreFacade, mock());
+		extensionContext.reportDeferredEntries();
 
 		var map1 = Map.of("key", "value");
 		var map2 = Map.of("other key", "other value");
@@ -422,8 +422,10 @@ public class ExtensionContextTests {
 			EngineExecutionListener engineExecutionListener, ClassTestDescriptor classTestDescriptor) {
 		when(configuration.getOutputDirectoryCreator()) //
 				.thenReturn(hierarchicalOutputDirectoryCreator(tempDir));
-		return new ClassExtensionContext(mock(AbstractExtensionContext.class), engineExecutionListener,
+		var extensionContext = new ClassExtensionContext(mock(AbstractExtensionContext.class), engineExecutionListener,
 			classTestDescriptor, PER_METHOD, configuration, extensionRegistry, launcherStoreFacade, mock());
+		extensionContext.reportDeferredEntries();
+		return extensionContext;
 	}
 
 	@Test

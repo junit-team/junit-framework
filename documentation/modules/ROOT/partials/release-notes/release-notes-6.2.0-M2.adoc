@@ -38,6 +38,13 @@ repository on GitHub.
 * `@DefaultLocale` now also restores the default locale of each `Locale.Category`.
 * Support all Kotlin inline value types in `@ParameterizedTest` and
   `@ParameterizedClass`.
+* Report entries and files published via `TestReporter` or `ExtensionContext` before a
+  container or test has started – for example, from a test class constructor or an
+  `ExecutionCondition` – are now deferred and reported after it has been started rather
+  than before. Consequently, such entries may now be reported later than entries
+  published for an enclosing container in the meantime. If the container or test is
+  skipped, they are discarded and a warning is logged instead. The same applies to
+  entries and files published after the container or test has finished.
 
 [[v6.2.0-M2-junit-jupiter-deprecations-and-breaking-changes]]
 ==== Deprecations and Breaking Changes

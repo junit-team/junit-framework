@@ -230,31 +230,32 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 
 	@Override
 	public final JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) {
-		ThrowableCollector throwableCollector = context.getThrowableCollector();
+		var newContext = super.before(context);
+		ThrowableCollector throwableCollector = newContext.getThrowableCollector();
 
-		if (isPerClassLifecycle(context)) {
+		if (isPerClassLifecycle(newContext)) {
 			// Eagerly load test instance for BeforeAllCallbacks, if necessary,
 			// and store the instance in the ExtensionContext.
-			ClassExtensionContext extensionContext = (ClassExtensionContext) context.getExtensionContext();
+			ClassExtensionContext extensionContext = (ClassExtensionContext) newContext.getExtensionContext();
 			throwableCollector.execute(() -> {
-				TestInstances testInstances = context.getTestInstancesProvider().getTestInstances(context);
+				TestInstances testInstances = newContext.getTestInstancesProvider().getTestInstances(newContext);
 				extensionContext.setTestInstances(testInstances);
 			});
 		}
 
-		if (shouldContinue(context)) {
-			context.beforeAllCallbacksExecuted(true);
-			invokeBeforeAllCallbacks(context);
+		if (shouldContinue(newContext)) {
+			newContext.beforeAllCallbacksExecuted(true);
+			invokeBeforeAllCallbacks(newContext);
 
-			if (shouldContinue(context)) {
-				context.beforeAllMethodsExecuted(true);
-				invokeBeforeAllMethods(context);
+			if (shouldContinue(newContext)) {
+				newContext.beforeAllMethodsExecuted(true);
+				invokeBeforeAllMethods(newContext);
 			}
 		}
 
 		throwableCollector.assertEmpty();
 
-		return context;
+		return newContext;
 	}
 
 	@Override

@@ -50,6 +50,7 @@ import org.junit.platform.commons.util.UnrecoverableExceptions;
 import org.junit.platform.engine.DiscoveryIssue;
 import org.junit.platform.engine.DiscoveryIssue.Severity;
 import org.junit.platform.engine.TestDescriptor;
+import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.TestSource;
 import org.junit.platform.engine.TestTag;
 import org.junit.platform.engine.UniqueId;
@@ -160,6 +161,25 @@ public abstract class JupiterTestDescriptor extends AbstractTestDescriptor
 	}
 
 	// --- Node ----------------------------------------------------------------
+
+	@Override
+	public JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) {
+		context.getExtensionContext().reportDeferredEntries();
+		return context;
+	}
+
+	@Override
+	public void nodeSkipped(JupiterEngineExecutionContext context, TestDescriptor testDescriptor, SkipResult result) {
+		context.getExtensionContext().discardDeferredEntriesForSkippedDescriptor();
+	}
+
+	@Override
+	public void nodeFinished(JupiterEngineExecutionContext context, TestDescriptor testDescriptor,
+			TestExecutionResult result) {
+		// Entries are still deferred if a failure prevented before() from being called.
+		context.getExtensionContext().reportDeferredEntries();
+		context.getExtensionContext().discardSubsequentEntriesForFinishedDescriptor();
+	}
 
 	@Override
 	public final ExecutionMode getExecutionMode() {

@@ -60,7 +60,7 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 		AbstractExtensionContext.class, "CloseableResourceLogging");
 
 	private final @Nullable ExtensionContext parent;
-	private final EngineExecutionListener engineExecutionListener;
+	private final EntryReporter entryReporter;
 	private final T testDescriptor;
 	private final Set<String> tags;
 	private final JupiterConfiguration configuration;
@@ -78,7 +78,7 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 		Preconditions.notNull(extensionRegistry, "ExtensionRegistry must not be null");
 		this.executableInvoker = new DefaultExecutableInvoker(this, extensionRegistry);
 		this.parent = parent;
-		this.engineExecutionListener = engineExecutionListener;
+		this.entryReporter = new EntryReporter(engineExecutionListener, testDescriptor);
 		this.testDescriptor = testDescriptor;
 		this.configuration = configuration;
 		this.extensionRegistry = extensionRegistry;
@@ -140,7 +140,7 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 
 	@Override
 	public void publishReportEntry(Map<String, String> values) {
-		this.engineExecutionListener.reportingEntryPublished(this.testDescriptor, ReportEntry.from(values));
+		this.entryReporter.publish(ReportEntry.from(values));
 	}
 
 	@Override
@@ -187,7 +187,7 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 		}
 		Preconditions.condition(Files.exists(path), () -> "Published path must exist: " + path);
 		FileEntry fileEntry = fileEntryCreator.apply(path);
-		this.engineExecutionListener.fileEntryPublished(this.testDescriptor, fileEntry);
+		this.entryReporter.publish(fileEntry);
 	}
 
 	private Path createOutputDirectory() {
@@ -272,6 +272,21 @@ abstract class AbstractExtensionContext<T extends TestDescriptor> implements Ext
 	@Override
 	public <E extends Extension> List<E> getExtensions(Class<E> extensionType) {
 		return extensionRegistry.getExtensions(extensionType);
+	}
+
+	@Override
+	public void reportDeferredEntries() {
+		this.entryReporter.reportDeferredEntries();
+	}
+
+	@Override
+	public void discardDeferredEntriesForSkippedDescriptor() {
+		this.entryReporter.discardDeferredEntriesForSkippedDescriptor();
+	}
+
+	@Override
+	public void discardSubsequentEntriesForFinishedDescriptor() {
+		this.entryReporter.discardSubsequentEntriesForFinishedDescriptor();
 	}
 
 	protected abstract Node.ExecutionMode getPlatformExecutionMode();
