@@ -13,6 +13,11 @@ repository on GitHub.
 [[v6.2.0-M2-junit-platform]]
 === JUnit Platform
 
+[[v6.2.0-M2-promoted-features]]
+==== Promoted Features
+
+* Promoted Suite API annotations introduced before v5.13 to stable.
+
 [[v6.2.0-M2-junit-platform-bug-fixes]]
 ==== Bug Fixes
 

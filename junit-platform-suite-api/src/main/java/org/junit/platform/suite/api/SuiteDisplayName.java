@@ -12,7 +12,7 @@ package org.junit.platform.suite.api;
 
 import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
@@ -38,7 +38,7 @@ import org.apiguardian.api.API;
 @Retention(RUNTIME)
 @Target(TYPE)
 @Documented
-@API(status = MAINTAINED, since = "1.1")
+@API(status = STABLE, since = "1.1")
 public @interface SuiteDisplayName {
 
 	/**
