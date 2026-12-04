@@ -26,7 +26,7 @@ class EnabledForJreRangeCondition extends AbstractJreRangeCondition<EnabledForJr
 
 	@Override
 	boolean isEnabled(EnabledForJreRange range) {
-		return isCurrentVersionWithinRange(range.min(), range.max(), range.minVersion(), range.maxVersion(), true);
+		return isCurrentVersionWithinRange(range.min(), range.max(), range.minVersion(), range.maxVersion());
 	}
 
 }
