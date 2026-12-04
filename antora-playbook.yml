@@ -33,6 +33,7 @@ content:
         - '!r5.14.1'
         - '!r5.14.2'
         - '!r5.14.3'
+        - '!r5.14.5'
         - 'r6.*'
         - '!r6.0.0*'
         - '!r6.0.1'
@@ -41,6 +42,7 @@ content:
         - '!r6.1.0-M1'
         - '!r6.1.0'
         - '!r6.2.0-M1'
+        - '!r6.1.3'
       start_path: documentation
       worktrees: true
 asciidoc:
