@@ -78,7 +78,7 @@ task outputs from previous CI builds.
 You need [JDK 25] to build JUnit. [Gradle toolchains] are used to detect and
 potentially download additional JDKs for compilation and test execution.
 
-All modules can be _built_ and _tested_ with the [Gradle Wrapper] using the following command:
+All modules can be built and tested with the [Gradle Wrapper] using the following command:
 
 `./gradlew build`
 
