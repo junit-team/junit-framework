@@ -11,19 +11,20 @@
 package org.junit.jupiter.params.provider;
 
 import static java.util.Arrays.stream;
+import static org.junit.platform.commons.support.AnnotationSupport.isAnnotated;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Iterator;
-import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.BaseStream;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.support.ParameterDeclarations;
 import org.junit.platform.commons.JUnitException;
@@ -46,18 +47,18 @@ class FieldArgumentsProvider extends AnnotationBasedArgumentsProvider<FieldSourc
 	protected Stream<? extends Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context,
 			FieldSource fieldSource) {
 		Class<?> testClass = context.getRequiredTestClass();
+		Method testMethod = context.getTestMethod().orElse(null);
 		Object testInstance = context.getTestInstance().orElse(null);
 		String[] fieldNames = fieldSource.value();
 		if (fieldNames.length == 0) {
-			Optional<Method> testMethod = context.getTestMethod();
-			Preconditions.condition(testMethod.isPresent(),
+			Preconditions.condition(testMethod != null,
 				"You must specify a field name when using @FieldSource with @ParameterizedClass");
-			fieldNames = new String[] { testMethod.get().getName() };
+			fieldNames = new String[] { testMethod.getName() };
 		}
 		// @formatter:off
 		return stream(fieldNames)
 				.map(fieldName -> findField(testClass, fieldName))
-				.map(field -> validateField(field, testInstance))
+				.map(field -> validateField(field, testInstance, testClass, testMethod))
 				.map(field -> readField(field, testInstance))
 				.flatMap(fieldValue -> {
 					if (fieldValue instanceof Supplier<?> supplier) {
@@ -95,12 +96,19 @@ class FieldArgumentsProvider extends AnnotationBasedArgumentsProvider<FieldSourc
 				resolvedClass.getName()));
 	}
 
-	private static Field validateField(Field field, @Nullable Object testInstance) {
+	private static Field validateField(Field field, @Nullable Object testInstance, Class<?> testClass,
+			@Nullable Method testMethod) {
 		Preconditions.condition(field.getDeclaringClass().isInstance(testInstance) || ModifierSupport.isStatic(field),
-			() -> """
-					Field '%s' must be static: local @FieldSource fields must be static \
-					unless the PER_CLASS @TestInstance lifecycle mode is used; \
-					external @FieldSource fields must always be static.""".formatted(field.toGenericString()));
+			() -> {
+				String lifecycleModes = testMethod != null && isAnnotated(testClass, ClassTemplate.class)
+						? "PER_CLASS or PER_CLASS_INVOCATION"
+						: "PER_CLASS";
+				return """
+						Field '%s' must be static: local @FieldSource fields must be static \
+						unless the %s @TestInstance lifecycle mode is used; \
+						external @FieldSource fields must always be static.""".formatted(field.toGenericString(),
+					lifecycleModes);
+			});
 		return field;
 	}
 

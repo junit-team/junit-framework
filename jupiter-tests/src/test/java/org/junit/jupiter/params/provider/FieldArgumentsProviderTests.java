@@ -30,6 +30,7 @@ import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
@@ -326,6 +327,28 @@ class FieldArgumentsProviderTests {
 		}
 
 		@Test
+		void throwsExceptionWhenNonStaticLocalFieldIsReferencedInClassTemplateMethod() {
+			var lifecyclePerClass = false;
+			assertPreconditionViolationFor(() -> provideArguments(NonStaticClassTemplateTestCase.class,
+				lifecyclePerClass, "nonStaticStringStreamSupplier").toArray())//
+						.withMessageContainingAll("Field '",
+							"' must be static: local @FieldSource fields must be static ",
+							"unless the PER_CLASS or PER_CLASS_INVOCATION @TestInstance lifecycle mode is used; ",
+							"external @FieldSource fields must always be static.");
+		}
+
+		@Test
+		void throwsExceptionWhenNonStaticLocalFieldIsReferencedForClassTemplateItself() {
+			var lifecyclePerClass = false;
+			assertPreconditionViolationFor(() -> provideArguments(NonStaticClassTemplateTestCase.class, null,
+				lifecyclePerClass, "nonStaticStringStreamSupplier").toArray())//
+						.withMessageContainingAll("Field '",
+							"' must be static: local @FieldSource fields must be static ",
+							"unless the PER_CLASS @TestInstance lifecycle mode is used; ",
+							"external @FieldSource fields must always be static.");
+		}
+
+		@Test
 		void throwsExceptionWhenNonStaticExternalFieldIsReferencedWithLifecyclePerMethodSemantics() {
 			var factoryClass = NonStaticTestCase.class.getName();
 			var field = factoryClass + "#nonStaticStringStreamSupplier";
@@ -450,7 +473,7 @@ class FieldArgumentsProviderTests {
 		return provideArguments(testClass, testMethod, allowNonStaticMethod, fieldNames);
 	}
 
-	private static Stream<@Nullable Object[]> provideArguments(Class<?> testClass, Method testMethod,
+	private static Stream<@Nullable Object[]> provideArguments(Class<?> testClass, @Nullable Method testMethod,
 			boolean allowNonStaticMethod, String... fieldNames) {
 
 		var extensionRegistry = createRegistryWithDefaultExtensions(mock());
@@ -461,7 +484,7 @@ class FieldArgumentsProviderTests {
 		var parameters = mock(ParameterDeclarations.class);
 		var extensionContext = mock(ExtensionContext.class);
 		when(extensionContext.getTestClass()).thenReturn(Optional.of(testClass));
-		when(extensionContext.getTestMethod()).thenReturn(Optional.of(testMethod));
+		when(extensionContext.getTestMethod()).thenReturn(Optional.ofNullable(testMethod));
 		when(extensionContext.getExecutableInvoker()).thenReturn(
 			new DefaultExecutableInvoker(extensionContext, extensionRegistry));
 
@@ -585,6 +608,10 @@ class FieldArgumentsProviderTests {
 		}
 
 		Supplier<Stream<String>> nonStaticStringStreamSupplier = () -> Stream.of("foo", "bar");
+	}
+
+	@ClassTemplate
+	static class NonStaticClassTemplateTestCase extends NonStaticTestCase {
 	}
 
 	static class ExternalFields {

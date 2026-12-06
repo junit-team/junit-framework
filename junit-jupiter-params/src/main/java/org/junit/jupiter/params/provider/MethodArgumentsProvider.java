@@ -20,6 +20,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.TestTemplate;
@@ -50,7 +51,7 @@ class MethodArgumentsProvider extends AnnotationBasedArgumentsProvider<MethodSou
 		// @formatter:off
 		return stream(methodNames)
 				.map(factoryMethodName -> findFactoryMethod(testClass, testMethod, factoryMethodName))
-				.map(factoryMethod -> validateFactoryMethod(factoryMethod, testInstance))
+				.map(factoryMethod -> validateFactoryMethod(factoryMethod, testInstance, testClass, testMethod))
 				.map(factoryMethod -> Preconditions.notNull(context.getExecutableInvoker().invoke(factoryMethod, testInstance), () -> "@MethodSource-referenced method [%s] must not return null".formatted(factoryMethod.toGenericString())))
 				.flatMap(CollectionUtils::toStream)
 				.map(ArgumentsUtils::toArguments);
@@ -175,13 +176,20 @@ class MethodArgumentsProvider extends AnnotationBasedArgumentsProvider<MethodSou
 				|| isAnnotated(candidate, TestFactory.class);
 	}
 
-	private static Method validateFactoryMethod(Method factoryMethod, @Nullable Object testInstance) {
+	private static Method validateFactoryMethod(Method factoryMethod, @Nullable Object testInstance, Class<?> testClass,
+			@Nullable Method testMethod) {
 		Preconditions.condition(
 			factoryMethod.getDeclaringClass().isInstance(testInstance) || ReflectionUtils.isStatic(factoryMethod),
-			() -> """
-					Method '%s' must be static: local factory methods must be static \
-					unless the PER_CLASS @TestInstance lifecycle mode is used; \
-					external factory methods must always be static.""".formatted(factoryMethod.toGenericString()));
+			() -> {
+				String lifecycleModes = testMethod != null && isAnnotated(testClass, ClassTemplate.class)
+						? "PER_CLASS or PER_CLASS_INVOCATION"
+						: "PER_CLASS";
+				return """
+						Method '%s' must be static: local factory methods must be static \
+						unless the %s @TestInstance lifecycle mode is used; \
+						external factory methods must always be static.""".formatted(factoryMethod.toGenericString(),
+					lifecycleModes);
+			});
 		return factoryMethod;
 	}
 
