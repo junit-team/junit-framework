@@ -11,7 +11,7 @@
 package org.junit.jupiter.params.provider;
 
 import static java.util.Arrays.stream;
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -35,7 +35,7 @@ class EnumArgumentsProvider extends AnnotationBasedArgumentsProvider<EnumSource>
 		EnumSource.Mode mode = enumSource.mode();
 		String[] declaredConstantNames = enumSource.names();
 		if (declaredConstantNames.length > 0) {
-			Set<String> uniqueNames = stream(declaredConstantNames).collect(toSet());
+			Set<String> uniqueNames = stream(declaredConstantNames).collect(toUnmodifiableSet());
 			Preconditions.condition(uniqueNames.size() == declaredConstantNames.length,
 				() -> "Duplicate enum constant name(s) found in " + enumSource);
 			mode.validate(enumSource, constants, uniqueNames);

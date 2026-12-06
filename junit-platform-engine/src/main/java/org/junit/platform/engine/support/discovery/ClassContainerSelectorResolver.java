@@ -10,17 +10,22 @@
 
 package org.junit.platform.engine.support.discovery;
 
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.collectingAndThen;
+import static java.util.stream.Collectors.toCollection;
 import static org.junit.platform.commons.support.ReflectionSupport.findAllClassesInClasspathRoot;
 import static org.junit.platform.commons.support.ReflectionSupport.findAllClassesInModule;
 import static org.junit.platform.commons.support.ReflectionSupport.findAllClassesInPackage;
 import static org.junit.platform.engine.support.discovery.SelectorResolver.Resolution.selectors;
 import static org.junit.platform.engine.support.discovery.SelectorResolver.Resolution.unresolved;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.junit.platform.commons.util.Preconditions;
+import org.junit.platform.engine.discovery.ClassSelector;
 import org.junit.platform.engine.discovery.ClasspathRootSelector;
 import org.junit.platform.engine.discovery.DiscoverySelectors;
 import org.junit.platform.engine.discovery.ModuleSelector;
@@ -62,7 +67,11 @@ class ClassContainerSelectorResolver implements SelectorResolver {
 		if (classes.isEmpty()) {
 			return unresolved();
 		}
-		return selectors(classes.stream().map(DiscoverySelectors::selectClass).collect(toSet()));
+		Set<ClassSelector> selectors = classes.stream() //
+				.map(DiscoverySelectors::selectClass) //
+				// HashSet keeps the order identical across JVM runs and file systems
+				.collect(collectingAndThen(toCollection(HashSet::new), Collections::unmodifiableSet));
+		return selectors(selectors);
 	}
 
 }

@@ -12,7 +12,7 @@ package org.junit.jupiter.engine.discovery;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptySet;
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectUniqueId;
 import static org.junit.platform.engine.support.discovery.SelectorResolver.Resolution.matches;
 import static org.junit.platform.engine.support.discovery.SelectorResolver.Resolution.unresolved;
@@ -109,7 +109,7 @@ class MethodSelectorResolver implements SelectorResolver {
 				.map(methodType -> methodType.resolve(enclosingClasses, testClass, method, context, configuration))
 				.flatMap(Optional::stream)
 				.map(testDescriptor -> matchFactory.apply(testDescriptor, expansionCallback(testDescriptor)))
-				.collect(toSet());
+				.collect(toUnmodifiableSet());
 		// @formatter:on
 		if (matches.size() > 1) {
 			Stream<TestDescriptor> testDescriptors = matches.stream().map(Match::getTestDescriptor);

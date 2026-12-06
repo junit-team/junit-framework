@@ -27,7 +27,12 @@ repository on GitHub.
 [[v6.2.0-M2-junit-platform-deprecations-and-breaking-changes]]
 ==== Deprecations and Breaking Changes
 
-* ❓
+* The `--scan-classpath` option of the `ConsoleLauncher` now scans classpath root
+  directories in the order in which they are listed on the classpath.
+* The `<testcase>` elements in legacy XML reports are now written in the order of the
+  test plan.
+* The `Set` returned by `ConfigurationParameters.keySet()` for the configuration
+  parameters supplied by the `Launcher` is now unmodifiable.
 
 [[v6.2.0-M2-junit-platform-new-features-and-improvements]]
 ==== New Features and Improvements
@@ -48,7 +53,8 @@ repository on GitHub.
 [[v6.2.0-M2-junit-jupiter-deprecations-and-breaking-changes]]
 ==== Deprecations and Breaking Changes
 
-* ❓
+* The `Set` returned by `getExclusiveResources()` of Jupiter's test descriptors is now
+  unmodifiable.
 
 [[v6.2.0-M2-junit-jupiter-new-features-and-improvements]]
 ==== New Features and Improvements

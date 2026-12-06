@@ -10,8 +10,9 @@
 
 package org.junit.platform.engine.support.discovery;
 
+import static java.util.stream.Collectors.collectingAndThen;
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toCollection;
 import static org.junit.platform.commons.support.ResourceSupport.findAllResourcesInClasspathRoot;
 import static org.junit.platform.commons.support.ResourceSupport.findAllResourcesInModule;
 import static org.junit.platform.commons.support.ResourceSupport.findAllResourcesInPackage;
@@ -19,6 +20,8 @@ import static org.junit.platform.engine.support.discovery.ResourceUtils.packageN
 import static org.junit.platform.engine.support.discovery.SelectorResolver.Resolution.selectors;
 import static org.junit.platform.engine.support.discovery.SelectorResolver.Resolution.unresolved;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -68,7 +71,8 @@ class ResourceContainerSelectorResolver implements SelectorResolver {
 				.stream() //
 				.map(LinkedHashSet::new) //
 				.map(DiscoverySelectors::selectClasspathResourceByName) //
-				.collect(toSet());
+				// HashSet keeps the order identical across JVM runs and file systems
+				.collect(collectingAndThen(toCollection(HashSet::new), Collections::unmodifiableSet));
 
 		if (selectors.isEmpty()) {
 			return unresolved();

@@ -19,8 +19,8 @@ import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toCollection;
-import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toUnmodifiableList;
 import static org.junit.platform.commons.util.ExceptionUtils.readStackTrace;
 import static org.junit.platform.commons.util.StringUtils.isNotBlank;
 import static org.junit.platform.engine.TestExecutionResult.Status.FAILED;
@@ -97,7 +97,7 @@ class XmlReportWriter {
 		Map<TestIdentifier, AggregatedTestResult> tests = testPlan.getDescendants(rootDescriptor) //
 				.stream() //
 				.filter(testIdentifier -> shouldInclude(testPlan, testIdentifier)) //
-				.collect(toMap(identity(), this::toAggregatedResult)); //
+				.collect(toMap(identity(), this::toAggregatedResult, (a, b) -> a, LinkedHashMap::new)); //
 		writeXmlReport(rootDescriptor, tests, out);
 	}
 
@@ -441,7 +441,7 @@ class XmlReportWriter {
 
 		public Map<Type, List<Optional<Throwable>>> getThrowablesByType() {
 			return executionResults.stream() //
-					.collect(groupingBy(Type::from, mapping(TestExecutionResult::getThrowable, toList())));
+					.collect(groupingBy(Type::from, mapping(TestExecutionResult::getThrowable, toUnmodifiableList())));
 		}
 
 		enum Type {

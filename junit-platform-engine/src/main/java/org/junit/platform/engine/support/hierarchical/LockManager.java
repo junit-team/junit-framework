@@ -12,7 +12,7 @@ package org.junit.platform.engine.support.hierarchical;
 
 import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toUnmodifiableList;
 import static org.junit.platform.commons.util.CollectionUtils.getOnlyElement;
 import static org.junit.platform.engine.support.hierarchical.ExclusiveResource.GLOBAL_READ;
 import static org.junit.platform.engine.support.hierarchical.ExclusiveResource.GLOBAL_READ_WRITE;
@@ -60,7 +60,7 @@ class LockManager {
 		Map<String, List<ExclusiveResource>> resourcesByKey = resources.stream()
 				.sorted(ExclusiveResource.COMPARATOR)
 				.distinct()
-				.collect(groupingBy(ExclusiveResource::getKey, LinkedHashMap::new, toList()));
+				.collect(groupingBy(ExclusiveResource::getKey, LinkedHashMap::new, toUnmodifiableList()));
 
 		return resourcesByKey.values().stream()
 				.map(resourcesWithSameKey -> resourcesWithSameKey.get(0))

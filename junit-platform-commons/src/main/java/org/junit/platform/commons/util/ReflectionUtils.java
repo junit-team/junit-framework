@@ -12,7 +12,6 @@ package org.junit.platform.commons.util;
 
 import static java.util.Collections.synchronizedMap;
 import static java.util.stream.Collectors.toCollection;
-import static java.util.stream.Collectors.toSet;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.junit.platform.commons.util.ReflectionUtils.HierarchyTraversalMode.BOTTOM_UP;
 import static org.junit.platform.commons.util.ReflectionUtils.HierarchyTraversalMode.TOP_DOWN;
@@ -955,7 +954,7 @@ public final class ReflectionUtils {
 		return Arrays.stream(fullClassPath.split(File.pathSeparator))
 				.map(Path::of)
 				.filter(Files::isDirectory)
-				.collect(toSet());
+				.collect(toCollection(LinkedHashSet::new));
 		// @formatter:on
 	}
 

@@ -10,7 +10,7 @@
 
 package org.junit.vintage.engine.discovery;
 
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 
 import java.util.ArrayDeque;
 import java.util.Collections;
@@ -72,7 +72,7 @@ class UniqueIdFilter extends Filter {
 						.stream()
 						.map(VintageTestDescriptor.class::cast)
 						.map(VintageTestDescriptor::getDescription)
-						.collect(toSet()))
+						.collect(toUnmodifiableSet()))
 				.orElseGet(Collections::emptySet);
 		// @formatter:on
 	}

@@ -12,7 +12,7 @@ package org.junit.jupiter.engine.discovery;
 
 import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toCollection;
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 import static org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor.getEnclosingTestClasses;
 import static org.junit.jupiter.engine.discovery.predicates.TestClassPredicates.NestedClassInvalidityReason.NOT_INNER;
 import static org.junit.platform.commons.support.HierarchyTraversalMode.TOP_DOWN;
@@ -182,7 +182,7 @@ class ClassSelectorResolver implements SelectorResolver {
 					parent -> Optional.of(newDummyClassTemplateInvocationTestDescriptor(parent, index + 1)))) //
 				.map(this::toInvocationMatch) //
 				.flatMap(Optional::stream) //
-				.collect(toSet());
+				.collect(toUnmodifiableSet());
 		return matches.isEmpty() ? unresolved() : Resolution.matches(matches);
 	}
 
