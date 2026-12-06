@@ -14,7 +14,7 @@ import static java.util.Collections.emptySet;
 import static java.util.stream.Collectors.collectingAndThen;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toCollection;
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.junit.jupiter.engine.descriptor.DisplayNameUtils.determineDisplayName;
 import static org.junit.platform.commons.support.AnnotationSupport.findAnnotation;
@@ -220,7 +220,7 @@ public abstract class JupiterTestDescriptor extends AbstractTestDescriptor
 	@Override
 	public Set<ExclusiveResource> getExclusiveResources() {
 		if (this instanceof ResourceLockAware resourceLockAware) {
-			return resourceLockAware.determineExclusiveResources().collect(toSet());
+			return resourceLockAware.determineExclusiveResources().collect(toUnmodifiableSet());
 		}
 		return emptySet();
 	}

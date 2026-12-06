@@ -13,7 +13,7 @@ package org.junit.platform.commons.util;
 import static java.util.Objects.requireNonNull;
 import static java.util.function.Predicate.isEqual;
 import static java.util.stream.Collectors.toCollection;
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 import static org.apiguardian.api.API.Status.INTERNAL;
 
 import java.io.IOException;
@@ -68,7 +68,7 @@ public class ModuleUtils {
 		// @formatter:off
 		Set<String> systemModules = ModuleFinder.ofSystem().findAll().stream()
 				.map(reference -> reference.descriptor().name())
-				.collect(toSet());
+				.collect(toUnmodifiableSet());
 		return streamResolvedModules(name -> !systemModules.contains(name))
 				.map(ResolvedModule::name)
 				.collect(toCollection(LinkedHashSet::new));
@@ -105,7 +105,7 @@ public class ModuleUtils {
 		// @formatter:off
 		Set<ModuleReference> moduleReferences = streamResolvedModules(isEqual(moduleName))
 				.map(ResolvedModule::reference)
-				.collect(toSet());
+				.collect(toUnmodifiableSet());
 		// @formatter:on
 		return scan(moduleReferences, filter, ModuleUtils.class.getClassLoader());
 	}
@@ -150,7 +150,7 @@ public class ModuleUtils {
 		// @formatter:off
 		Set<ModuleReference> moduleReferences = streamResolvedModules(isEqual(moduleName))
 				.map(ResolvedModule::reference)
-				.collect(toSet());
+				.collect(toUnmodifiableSet());
 		// @formatter:on
 		return scan(moduleReferences, filter, ModuleUtils.class.getClassLoader());
 	}

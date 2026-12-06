@@ -10,7 +10,6 @@
 
 package org.junit.jupiter.engine.descriptor;
 
-import static java.util.stream.Collectors.toList;
 import static org.junit.platform.commons.support.AnnotationSupport.findAnnotation;
 import static org.junit.platform.commons.support.AnnotationSupport.isAnnotated;
 import static org.junit.platform.commons.util.AnnotationUtils.findRepeatableAnnotations;
@@ -93,8 +92,7 @@ final class ExtensionUtils {
 	static void registerExtensionsFromStaticFields(ExtensionRegistrar registrar, Class<?> clazz) {
 		streamExtensionRegisteringFields(clazz, ModifierSupport::isStatic) //
 				.forEach(field -> {
-					List<Class<? extends Extension>> extensionTypes = streamDeclarativeExtensionTypes(field).collect(
-						toList());
+					List<Class<? extends Extension>> extensionTypes = streamDeclarativeExtensionTypes(field).toList();
 					boolean isExtendWithPresent = !extensionTypes.isEmpty();
 
 					if (isExtendWithPresent) {
@@ -122,8 +120,7 @@ final class ExtensionUtils {
 	static void registerExtensionsFromInstanceFields(ExtensionRegistrar registrar, Class<?> clazz) {
 		streamExtensionRegisteringFields(clazz, ReflectionUtils::isNotStatic) //
 				.forEach(field -> {
-					List<Class<? extends Extension>> extensionTypes = streamDeclarativeExtensionTypes(field).collect(
-						toList());
+					List<Class<? extends Extension>> extensionTypes = streamDeclarativeExtensionTypes(field).toList();
 					boolean isExtendWithPresent = !extensionTypes.isEmpty();
 
 					if (isExtendWithPresent) {

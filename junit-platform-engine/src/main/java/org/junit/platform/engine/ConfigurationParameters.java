@@ -135,7 +135,8 @@ public interface ConfigurationParameters {
 	 * Get the keys of all configuration parameters stored in this
 	 * {@code ConfigurationParameters}.
 	 *
-	 * @return the set of keys contained in this {@code ConfigurationParameters}
+	 * @return the immutable set of keys contained in this
+	 * {@code ConfigurationParameters}
 	 */
 	@API(status = STABLE, since = "1.9")
 	Set<String> keySet();

@@ -10,7 +10,7 @@
 
 package org.junit.jupiter.params.provider;
 
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toCollection;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
 
@@ -21,6 +21,7 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.regex.Pattern;
@@ -214,7 +215,7 @@ public @interface EnumSource {
 		}
 
 		private static void validateNames(EnumSource enumSource, Set<? extends Enum<?>> constants, Set<String> names) {
-			Set<String> allNames = constants.stream().map(Enum::name).collect(toSet());
+			Set<String> allNames = constants.stream().map(Enum::name).collect(toCollection(LinkedHashSet::new));
 			Preconditions.condition(allNames.containsAll(names),
 				() -> "Invalid enum constant name(s) in " + enumSource + ". Valid names include: " + allNames);
 		}

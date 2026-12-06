@@ -11,7 +11,7 @@
 package org.junit.platform.launcher.tagexpression;
 
 import static java.util.function.Function.identity;
-import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toUnmodifiableMap;
 import static org.junit.platform.launcher.tagexpression.Operator.Associativity.Left;
 import static org.junit.platform.launcher.tagexpression.Operator.Associativity.Right;
 
@@ -30,7 +30,7 @@ class Operators {
 	private static final Operator Or = Operator.binaryOperator("|", 1, Left, TagExpressions::or);
 
 	private final Map<String, Operator> representationToOperator = Stream.of(Not, And, Or).collect(
-		toMap(Operator::representation, identity()));
+		toUnmodifiableMap(Operator::representation, identity()));
 
 	@Nullable
 	Operator operatorFor(String token) {

@@ -10,13 +10,14 @@
 
 package org.junit.jupiter.api.util;
 
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toCollection;
 import static org.junit.platform.commons.support.AnnotationSupport.findRepeatableAnnotations;
 import static org.junit.platform.commons.util.CollectionUtils.forEachInReverseOrder;
 
 import java.lang.reflect.AnnotatedElement;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -115,7 +116,7 @@ class SystemPropertiesModification {
 		return findRepeatableAnnotations(element, ClearSystemProperty.class).stream() //
 				.map(ClearSystemProperty::key) //
 				// already distinct due to findRepeatableAnnotations
-				.collect(toSet());
+				.collect(toCollection(LinkedHashSet::new));
 	}
 
 	private static Map<String, String> findEntriesToSet(AnnotatedElement element) {
@@ -139,7 +140,7 @@ class SystemPropertiesModification {
 		requireUniqueEntries(element, //
 			entriesToClear.stream() //
 					.filter(entriesToSet::contains) //
-					.collect(toSet()));
+					.collect(toCollection(LinkedHashSet::new)));
 	}
 
 	private static void requireUniqueEntries(AnnotatedElement annotatedElement, Set<String> duplicatePropertNames) {

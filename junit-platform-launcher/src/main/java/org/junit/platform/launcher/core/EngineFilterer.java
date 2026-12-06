@@ -12,7 +12,7 @@ package org.junit.platform.launcher.core;
 
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toCollection;
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -74,7 +74,7 @@ class EngineFilterer {
 	private SortedSet<String> getUnmatchedEngineIdsOfIncludeFilters() {
 		Set<String> checkedTestEngineIds = checkedTestEngines.keySet().stream() //
 				.map(TestEngine::getId) //
-				.collect(toSet());
+				.collect(toUnmodifiableSet());
 		return engineFilters.stream() //
 				.filter(EngineFilter::isIncludeFilter) //
 				.map(EngineFilter::getEngineIds) //

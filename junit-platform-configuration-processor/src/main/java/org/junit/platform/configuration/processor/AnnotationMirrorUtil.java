@@ -10,11 +10,12 @@
 
 package org.junit.platform.configuration.processor;
 
+import static java.util.stream.Collectors.toUnmodifiableMap;
+
 import java.lang.annotation.Annotation;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.stream.Collectors;
 
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.AnnotationValue;
@@ -40,7 +41,7 @@ class AnnotationMirrorUtil {
 	static Map<String, Object> toMap(AnnotationMirror annotationMirror) {
 		return annotationMirror.getElementValues().entrySet() //
 				.stream() //
-				.collect(Collectors.toMap(AnnotationMirrorUtil::getSimpleName, AnnotationMirrorUtil::getValueFrom));
+				.collect(toUnmodifiableMap(AnnotationMirrorUtil::getSimpleName, AnnotationMirrorUtil::getValueFrom));
 	}
 
 	private static Object getValueFrom(Entry<? extends ExecutableElement, ? extends AnnotationValue> entry) {
