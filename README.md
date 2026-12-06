@@ -40,7 +40,7 @@ label are specifically targeted for community contributions.
 
 ## Getting Help
 
-Ask JUnit-related questions on [StackOverflow] or use the Q&A category on [GitHub Discussions].
+Ask JUnit-related questions on [Stack Overflow] or use the Q&A category on [GitHub Discussions].
 
 ## Continuous Integration Builds
 
