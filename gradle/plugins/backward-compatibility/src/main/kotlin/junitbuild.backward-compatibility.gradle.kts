@@ -33,7 +33,7 @@ dependencies {
 		}
 		roseauDependencies("org.codehaus.plexus:plexus-utils") {
 			version {
-				require("4.2.0")
+				require("4.3.0")
 			}
 			because("Workaround for CVE-2025-67030")
 		}
