@@ -27,8 +27,9 @@ import org.junit.jupiter.api.store.Store;
  *
  * <p>Extensions that implement {@code TestInstancePreConstructCallback} must be
  * registered at the class level if the test class is configured with
- * {@link Lifecycle @TestInstance(Lifecycle.PER_CLASS)} semantics. If the test
- * class is configured with
+ * {@link Lifecycle @TestInstance(Lifecycle.PER_CLASS)} or
+ * {@link Lifecycle @TestInstance(Lifecycle.PER_CLASS_INVOCATION)} semantics. If
+ * the test class is configured with
  * {@link Lifecycle @TestInstance(Lifecycle.PER_METHOD)} semantics,
  * {@code TestInstancePreConstructCallback} extensions may be registered at the
  * class level or at the method level. In the latter case, the extension will
@@ -66,7 +67,10 @@ public interface TestInstancePreConstructCallback extends TestInstantiationAware
 	 * class that's about to be constructed. Extensions may override
 	 * {@link #getTestInstantiationExtensionContextScope} to return
 	 * {@link ExtensionContextScope#TEST_METHOD TEST_METHOD} in order to change
-	 * the scope of the {@code ExtensionContext} to the test method, unless the
+	 * the scope of the {@code ExtensionContext} to the test method (or to the
+	 * {@link org.junit.jupiter.api.ClassTemplate @ClassTemplate} invocation if
+	 * the {@link TestInstance.Lifecycle#PER_CLASS_INVOCATION
+	 * PER_CLASS_INVOCATION} lifecycle is used), unless the
 	 * {@link TestInstance.Lifecycle#PER_CLASS PER_CLASS} lifecycle is used.
 	 * Changing the scope makes test-specific data available to the
 	 * implementation of this method and allows keeping state on the test level

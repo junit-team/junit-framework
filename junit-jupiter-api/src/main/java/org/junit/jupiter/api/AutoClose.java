@@ -66,7 +66,13 @@ import org.apiguardian.api.API;
  * {@link TestInstance.Lifecycle#PER_METHOD @TestInstance(Lifecycle.PER_METHOD)}
  * semantics, a non-static {@code @AutoClose} field will be closed after the
  * execution of each test method, test factory method, or test template method.
- * However, if the test class is configured with
+ * If a {@link ClassTemplate @ClassTemplate} is configured with
+ * {@link TestInstance.Lifecycle#PER_CLASS_INVOCATION
+ * @TestInstance(Lifecycle.PER_CLASS_INVOCATION)} semantics, a non-static
+ * {@code @AutoClose} field will be closed after the execution of each class
+ * template invocation (before {@code @AfterAll} methods and {@code static}
+ * {@code @AutoClose} fields are closed). Finally, if the test class is
+ * configured with
  * {@link TestInstance.Lifecycle#PER_CLASS @TestInstance(Lifecycle.PER_CLASS)}
  * semantics, a non-static {@code @AutoClose} field will not be closed until the
  * current test class instance is no longer needed, which means after

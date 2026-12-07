@@ -50,7 +50,10 @@ public interface TestInstantiationAwareExtension extends Extension {
 	 * test-class scoped context. Note, however, that a test-class scoped context
 	 * will always be supplied if the
 	 * {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS PER_CLASS}
-	 * test instance lifecycle is used.
+	 * test instance lifecycle is used, and an invocation-scoped context will be
+	 * supplied if the
+	 * {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS_INVOCATION
+	 * PER_CLASS_INVOCATION} lifecycle is used.
 	 *
 	 * <ul>
 	 * <li>{@link InvocationInterceptor}: only the
@@ -97,7 +100,9 @@ public interface TestInstantiationAwareExtension extends Extension {
 	 *     {@link ExtensionContext#getTestMethod() getTestMethod()} is no longer
 	 *     empty, unless the
 	 *     {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS PER_CLASS}
-	 *     test instance lifecycle is used.
+	 *     or
+	 *     {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS_INVOCATION
+	 *     PER_CLASS_INVOCATION} test instance lifecycle is used.
 	 *   </li>
 	 *   <li>
 	 *     If the extension adds a {@link ExtensionContext.Store.CloseableResource
@@ -111,7 +116,9 @@ public interface TestInstantiationAwareExtension extends Extension {
 	 *     Extensions can now access data previously stored by a
 	 *     {@link TestTemplateInvocationContext}, unless the
 	 *     {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS PER_CLASS}
-	 *     test instance lifecycle is used.
+	 *     or
+	 *     {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS_INVOCATION
+	 *     PER_CLASS_INVOCATION} test instance lifecycle is used.
 	 *   </li>
 	 * </ul>
 	 *
@@ -170,7 +177,10 @@ public interface TestInstantiationAwareExtension extends Extension {
 		 * <p>Note, however, that a test-class scoped context will always be
 		 * supplied if the
 		 * {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS PER_CLASS}
-		 * test instance lifecycle is used.
+		 * test instance lifecycle is used, and an invocation-scoped context will
+		 * be supplied if the
+		 * {@link org.junit.jupiter.api.TestInstance.Lifecycle#PER_CLASS_INVOCATION
+		 * PER_CLASS_INVOCATION} lifecycle is used.
 		 */
 		TEST_METHOD;
 

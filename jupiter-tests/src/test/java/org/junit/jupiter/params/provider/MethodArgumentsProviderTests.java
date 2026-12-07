@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.ClassTemplate;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
@@ -181,6 +182,34 @@ class MethodArgumentsProviderTests {
 		var lifecyclePerClass = false;
 		assertPreconditionViolationFor(//
 			() -> provideArguments(NonStaticTestCase.class, lifecyclePerClass,
+				"nonStaticStringStreamProvider").toArray())//
+						.withMessageContainingAll(//
+							"Method '", //
+							"' must be static: local factory methods must be static ", //
+							"unless the PER_CLASS @TestInstance lifecycle mode is used; ", //
+							"external factory methods must always be static."//
+						);
+	}
+
+	@Test
+	void throwsExceptionWhenNonStaticLocalFactoryMethodIsReferencedInClassTemplateMethod() {
+		var lifecyclePerClass = false;
+		assertPreconditionViolationFor(//
+			() -> provideArguments(NonStaticClassTemplateTestCase.class, lifecyclePerClass,
+				"nonStaticStringStreamProvider").toArray())//
+						.withMessageContainingAll(//
+							"Method '", //
+							"' must be static: local factory methods must be static ", //
+							"unless the PER_CLASS or PER_CLASS_INVOCATION @TestInstance lifecycle mode is used; ", //
+							"external factory methods must always be static."//
+						);
+	}
+
+	@Test
+	void throwsExceptionWhenNonStaticLocalFactoryMethodIsReferencedForClassTemplateItself() {
+		var lifecyclePerClass = false;
+		assertPreconditionViolationFor(//
+			() -> provideArguments(NonStaticClassTemplateTestCase.class, null, lifecyclePerClass,
 				"nonStaticStringStreamProvider").toArray())//
 						.withMessageContainingAll(//
 							"Method '", //
@@ -728,7 +757,7 @@ class MethodArgumentsProviderTests {
 		return provideArguments(testClass, testMethod, allowNonStaticMethod, factoryMethodNames);
 	}
 
-	private Stream<@Nullable Object[]> provideArguments(Class<?> testClass, Method testMethod,
+	private Stream<@Nullable Object[]> provideArguments(Class<?> testClass, @Nullable Method testMethod,
 			boolean allowNonStaticMethod, String... factoryMethodNames) {
 
 		var methodSource = mock(MethodSource.class);
@@ -737,7 +766,7 @@ class MethodArgumentsProviderTests {
 
 		var extensionContext = mock(ExtensionContext.class);
 		when(extensionContext.getTestClass()).thenReturn(Optional.of(testClass));
-		when(extensionContext.getTestMethod()).thenReturn(Optional.of(testMethod));
+		when(extensionContext.getTestMethod()).thenReturn(Optional.ofNullable(testMethod));
 		when(extensionContext.getExecutableInvoker()).thenReturn(getExecutableInvoker(extensionContext));
 
 		doCallRealMethod().when(extensionContext).getRequiredTestClass();
@@ -980,6 +1009,10 @@ class MethodArgumentsProviderTests {
 		Stream<String> nonStaticStringStreamProvider() {
 			return Stream.of("foo", "bar");
 		}
+	}
+
+	@ClassTemplate
+	static class NonStaticClassTemplateTestCase extends NonStaticTestCase {
 	}
 
 	static class ExternalFactoryMethods {

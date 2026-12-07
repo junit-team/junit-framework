@@ -354,10 +354,14 @@ after `@AfterAll` methods have executed for the test class. A non-static `@AutoC
 field will be closed before the current test class instance is destroyed. Specifically, if
 the test class is configured with `@TestInstance(Lifecycle.PER_METHOD)` semantics, a
 non-static `@AutoClose` field will be closed after the execution of each test method, test
-factory method, or test template method. However, if the test class is configured with
-`@TestInstance(Lifecycle.PER_CLASS)` semantics, a non-static `@AutoClose` field will not
-be closed until the current test class instance is no longer needed, which means after
-`@AfterAll` methods and after all `static` `@AutoClose` fields have been closed.
+factory method, or test template method. If a `{ClassTemplate}` is configured with
+`@TestInstance(Lifecycle.PER_CLASS_INVOCATION)` semantics, a non-static `@AutoClose` field
+will be closed after the execution of each class template invocation (before `@AfterAll`
+methods and `static` `@AutoClose` fields are closed). Finally, if the test class is
+configured with `@TestInstance(Lifecycle.PER_CLASS)` semantics, a non-static `@AutoClose`
+field will not be closed until the current test class instance is no longer needed, which
+means after `@AfterAll` methods and after all `static` `@AutoClose` fields have been
+closed.
 
 The following example demonstrates how to annotate an instance field with `@AutoClose` so
 that the resource is automatically closed after test execution. In this example, we assume

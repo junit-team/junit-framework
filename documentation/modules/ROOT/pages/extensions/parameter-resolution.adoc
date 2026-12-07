@@ -39,9 +39,11 @@ those provided in `java.lang.reflect.Parameter` in order to avoid this bug in th
 ====
 You may override the `getTestInstantiationExtensionContextScope(...)` method to return
 `TEST_METHOD` to support injecting test specific data into constructor parameters of the
-test class instance. Doing so causes a test-specific `{ExtensionContext}` to be used while
-resolving constructor parameters, unless the
-xref:writing-tests/test-instance-lifecycle.adoc[test instance lifecycle] is set to `PER_CLASS`.
+test class instance. Doing so causes a test-specific `{ExtensionContext}` (or an
+invocation-scoped `{ExtensionContext}` when the `PER_CLASS_INVOCATION` lifecycle is used)
+to be used while resolving constructor parameters, unless the
+xref:writing-tests/test-instance-lifecycle.adoc[test instance lifecycle] is set to
+`PER_CLASS`.
 ====
 
 [TIP]

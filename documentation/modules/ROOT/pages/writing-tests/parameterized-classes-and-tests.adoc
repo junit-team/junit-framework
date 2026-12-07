@@ -138,10 +138,11 @@ will be used.
 [[consuming-arguments-constructor-injection]]
 ==== Constructor Injection
 
-WARNING: Constructor injection can only be used with the (default) `PER_METHOD`
+WARNING: Constructor injection can only be used with the `PER_METHOD` (default) or
+`PER_CLASS_INVOCATION`
 xref:writing-tests/test-instance-lifecycle.adoc[test instance lifecycle] mode. Please use
-<<consuming-arguments-field-injection, field injection>>
-with the `PER_CLASS` mode instead.
+<<consuming-arguments-field-injection, field injection>> with the `PER_CLASS` mode
+instead.
 
 For constructor injection, the same rules apply as defined for
 <<consuming-arguments-methods, parameterized tests>>
@@ -583,7 +584,9 @@ or external classes.
 
 Factory methods within the test class must be `static` unless the test class is annotated
 with `@TestInstance(Lifecycle.PER_CLASS)`; whereas, factory methods in external classes
-must always be `static`.
+must always be `static`. With `@TestInstance(Lifecycle.PER_CLASS_INVOCATION)`, factory
+methods within the test class may also be non-static when used by a `@ParameterizedTest`
+method, but not when they supply the arguments of the `@ParameterizedClass` itself.
 
 Each factory method must generate a _stream_ of _arguments_, and each set of arguments
 within the stream will be provided as the physical arguments for individual invocations of
@@ -779,7 +782,9 @@ classes.
 
 Fields within the test class must be `static` unless the test class is annotated with
 `@TestInstance(Lifecycle.PER_CLASS)`; whereas, fields in external classes must always be
-`static`.
+`static`. With `@TestInstance(Lifecycle.PER_CLASS_INVOCATION)`, fields within the test
+class may also be non-static when used by a `@ParameterizedTest` method, but not when
+they supply the arguments of the `@ParameterizedClass` itself.
 
 Each field must be able to supply a _stream_ of arguments, and each set of "arguments"
 within the "stream" will be provided as the physical arguments for individual invocations
@@ -2168,7 +2173,8 @@ In addition to regular lifecycle methods, parameterized classes may declare
 `{BeforeParameterizedClassInvocation}` and `{AfterParameterizedClassInvocation}` lifecycle
 methods that are called once before/after each invocation of the parameterized class.
 These methods must be `static` unless the parameterized class is configured to use
-`@TestInstance(Lifecycle.PER_CLASS)` (see xref:writing-tests/test-instance-lifecycle.adoc[]).
+`@TestInstance(Lifecycle.PER_CLASS)` or `@TestInstance(Lifecycle.PER_CLASS_INVOCATION)`
+(see xref:writing-tests/test-instance-lifecycle.adoc[]).
 
 These lifecycle methods may optionally declare parameters that are resolved depending on
 the setting of the `injectArguments` annotation attribute. If it is set to `false`, the
