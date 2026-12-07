@@ -11,7 +11,7 @@
 package org.junit.jupiter.api;
 
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.net.URI;
 import java.util.Optional;
@@ -30,7 +30,7 @@ import org.junit.platform.commons.util.ToStringBuilder;
  * @see DynamicTest
  * @see DynamicContainer
  */
-@API(status = MAINTAINED, since = "5.3")
+@API(status = STABLE, since = "6.2")
 public abstract class DynamicNode {
 
 	private final String displayName;

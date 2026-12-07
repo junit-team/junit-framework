@@ -14,6 +14,7 @@ import static java.util.Spliterator.ORDERED;
 import static java.util.Spliterators.spliteratorUnknownSize;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.net.URI;
 import java.util.Iterator;
@@ -49,7 +50,7 @@ import org.junit.platform.commons.util.Preconditions;
  * @see DynamicContainer
  * @see Executable
  */
-@API(status = MAINTAINED, since = "5.3")
+@API(status = STABLE, since = "6.2")
 public class DynamicTest extends DynamicNode {
 
 	/**
@@ -163,7 +164,6 @@ public class DynamicTest extends DynamicNode {
 	 * @see #dynamicTest(String, Executable)
 	 * @see #stream(Iterator, Function, ThrowingConsumer)
 	 */
-	@API(status = MAINTAINED, since = "5.7")
 	public static <T> Stream<DynamicTest> stream(Stream<T> inputStream,
 			Function<? super T, String> displayNameGenerator, ThrowingConsumer<? super T> testExecutor) {
 
@@ -202,7 +202,6 @@ public class DynamicTest extends DynamicNode {
 	 * @see #stream(Stream, ThrowingConsumer)
 	 * @see Named
 	 */
-	@API(status = MAINTAINED, since = "5.8")
 	public static <T> Stream<DynamicTest> stream(Iterator<? extends Named<T>> inputGenerator,
 			ThrowingConsumer<? super T> testExecutor) {
 		Preconditions.notNull(inputGenerator, "inputGenerator must not be null");
@@ -236,7 +235,6 @@ public class DynamicTest extends DynamicNode {
 	 * @see #stream(Iterator, ThrowingConsumer)
 	 * @see Named
 	 */
-	@API(status = MAINTAINED, since = "5.8")
 	public static <T> Stream<DynamicTest> stream(Stream<? extends Named<T>> inputStream,
 			ThrowingConsumer<? super T> testExecutor) {
 		Preconditions.notNull(inputStream, "inputStream must not be null");
