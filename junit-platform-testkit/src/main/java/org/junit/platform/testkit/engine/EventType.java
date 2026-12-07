@@ -11,6 +11,7 @@
 package org.junit.platform.testkit.engine;
 
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import org.apiguardian.api.API;
 import org.junit.platform.engine.TestDescriptor;
@@ -24,7 +25,7 @@ import org.junit.platform.engine.reporting.ReportEntry;
  * @since 1.4
  * @see Event
  */
-@API(status = MAINTAINED, since = "1.7")
+@API(status = STABLE, since = "6.2")
 public enum EventType {
 
 	/**

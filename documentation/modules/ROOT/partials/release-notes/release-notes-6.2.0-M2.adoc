@@ -18,6 +18,7 @@ repository on GitHub.
 
 * Promoted maintained Suite API annotations introduced before v5.13 to stable.
 * Promoted maintained Platform Commons APIs introduced before v5.13 to stable.
+* Promoted maintained Test Kit APIs introduced before v5.13 to stable.
 
 [[v6.2.0-M2-junit-platform-bug-fixes]]
 ==== Bug Fixes

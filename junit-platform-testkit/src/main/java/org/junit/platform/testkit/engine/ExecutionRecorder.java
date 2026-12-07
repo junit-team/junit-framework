@@ -11,6 +11,7 @@
 package org.junit.platform.testkit.engine;
 
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -33,7 +34,7 @@ import org.junit.platform.engine.reporting.ReportEntry;
  * @see Event
  * @see Execution
  */
-@API(status = MAINTAINED, since = "1.7")
+@API(status = STABLE, since = "6.2")
 public class ExecutionRecorder implements EngineExecutionListener {
 
 	private final List<Event> events = new CopyOnWriteArrayList<>();

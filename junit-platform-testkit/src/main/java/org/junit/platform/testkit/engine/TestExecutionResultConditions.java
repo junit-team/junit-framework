@@ -12,6 +12,7 @@ package org.junit.platform.testkit.engine;
 
 import static java.util.function.Predicate.isEqual;
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 import static org.junit.platform.commons.util.FunctionUtils.where;
 
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ import org.junit.platform.engine.TestExecutionResult.Status;
  * @since 1.4
  * @see EventConditions
  */
-@API(status = MAINTAINED, since = "1.7")
+@API(status = STABLE, since = "6.2")
 public final class TestExecutionResultConditions {
 
 	private TestExecutionResultConditions() {
