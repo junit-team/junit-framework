@@ -31,7 +31,7 @@ import org.junit.platform.engine.TestEngine;
  * @since 1.0
  * @see Node
  */
-@API(status = MAINTAINED, since = "1.0")
+@API(status = STABLE, since = "6.2")
 public abstract class HierarchicalTestEngine<C extends EngineExecutionContext> implements TestEngine {
 
 	public HierarchicalTestEngine() {

@@ -10,7 +10,7 @@
 
 package org.junit.platform.engine.support.hierarchical;
 
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 import static org.junit.platform.engine.TestExecutionResult.aborted;
 import static org.junit.platform.engine.TestExecutionResult.failed;
 import static org.junit.platform.engine.TestExecutionResult.successful;
@@ -38,7 +38,7 @@ import org.junit.platform.engine.TestExecutionResult;
  * @since 1.3
  * @see OpenTest4JAwareThrowableCollector
  */
-@API(status = MAINTAINED, since = "1.3")
+@API(status = STABLE, since = "6.2")
 public class ThrowableCollector {
 
 	private final Predicate<? super Throwable> abortedExecutionPredicate;
@@ -174,7 +174,6 @@ public class ThrowableCollector {
 	 * otherwise
 	 * @since 1.6
 	 */
-	@API(status = MAINTAINED, since = "1.6")
 	public TestExecutionResult toTestExecutionResult() {
 		if (this.throwable == null) {
 			return successful();

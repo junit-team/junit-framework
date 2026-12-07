@@ -34,7 +34,7 @@ import org.junit.platform.engine.TestExecutionResult;
  * @since 1.0
  * @see HierarchicalTestEngine
  */
-@API(status = MAINTAINED, since = "1.0", consumers = "org.junit.platform.engine.support.hierarchical")
+@API(status = STABLE, since = "6.2", consumers = "org.junit.platform.engine.support.hierarchical")
 public interface Node<C extends EngineExecutionContext> {
 
 	/**
