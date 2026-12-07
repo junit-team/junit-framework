@@ -13,7 +13,7 @@ repository on GitHub.
 [[v6.2.0-M2-junit-platform]]
 === JUnit Platform
 
-[[v6.2.0-M2-promoted-features]]
+[[v6.2.0-M2-junit-platform-promoted-features]]
 ==== Promoted Features
 
 * Promoted maintained Suite API annotations introduced before v5.13 to stable.
@@ -42,6 +42,11 @@ repository on GitHub.
 
 [[v6.2.0-M2-junit-jupiter]]
 === JUnit Jupiter
+
+[[v6.2.0-M2-junit-jupiter-promoted-features]]
+==== Promoted Features
+
+* Promoted maintained JUnit Jupiter APIs introduced before v5.13 to stable.
 
 [[v6.2.0-M2-junit-jupiter-bug-fixes]]
 ==== Bug Fixes

@@ -11,7 +11,7 @@
 package org.junit.jupiter.api;
 
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.net.URI;
 import java.util.List;
@@ -40,7 +40,7 @@ import org.junit.platform.commons.util.Preconditions;
  * @see TestFactory
  * @see DynamicTest
  */
-@API(status = MAINTAINED, since = "5.3")
+@API(status = STABLE, since = "6.2")
 public class DynamicContainer extends DynamicNode {
 
 	private final @Nullable ExecutionMode childExecutionMode;
