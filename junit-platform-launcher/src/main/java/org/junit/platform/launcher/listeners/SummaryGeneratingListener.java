@@ -12,7 +12,7 @@ package org.junit.platform.launcher.listeners;
 
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Stream.concat;
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.util.stream.Stream;
 
@@ -37,7 +37,7 @@ import org.junit.platform.launcher.TestPlan;
  * @since 1.0
  * @see #getSummary()
  */
-@API(status = MAINTAINED, since = "1.0")
+@API(status = STABLE, since = "6.2")
 public class SummaryGeneratingListener implements TestExecutionListener {
 
 	private @Nullable TestPlan testPlan;

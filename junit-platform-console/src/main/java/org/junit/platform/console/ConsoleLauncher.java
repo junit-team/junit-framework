@@ -11,7 +11,7 @@
 package org.junit.platform.console;
 
 import static org.apiguardian.api.API.Status.INTERNAL;
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.io.PrintWriter;
 
@@ -27,7 +27,7 @@ import org.junit.platform.console.command.CustomClassLoaderCloseStrategy;
  *
  * @since 1.0
  */
-@API(status = MAINTAINED, since = "1.0")
+@API(status = STABLE, since = "6.2")
 public class ConsoleLauncher {
 
 	public static void main(String... args) {
