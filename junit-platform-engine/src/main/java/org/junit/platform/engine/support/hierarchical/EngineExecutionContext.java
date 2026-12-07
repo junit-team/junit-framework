@@ -10,7 +10,7 @@
 
 package org.junit.platform.engine.support.hierarchical;
 
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import org.apiguardian.api.API;
 
@@ -21,6 +21,6 @@ import org.apiguardian.api.API;
  * @since 1.0
  * @see HierarchicalTestEngine
  */
-@API(status = MAINTAINED, since = "1.0")
+@API(status = STABLE, since = "6.2")
 public interface EngineExecutionContext {
 }

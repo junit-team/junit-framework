@@ -10,7 +10,7 @@
 
 package org.junit.platform.reporting.legacy;
 
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
@@ -28,7 +28,7 @@ import org.junit.platform.launcher.TestPlan;
  *
  * @since 1.0.3
  */
-@API(status = MAINTAINED, since = "1.6")
+@API(status = STABLE, since = "6.2")
 public final class LegacyReportingUtils {
 
 	private LegacyReportingUtils() {
