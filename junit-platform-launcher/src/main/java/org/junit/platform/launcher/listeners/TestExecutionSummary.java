@@ -10,7 +10,7 @@
 
 package org.junit.platform.launcher.listeners;
 
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.io.PrintWriter;
 import java.io.Serializable;
@@ -25,7 +25,7 @@ import org.junit.platform.launcher.TestIdentifier;
  * @since 1.0
  * @see SummaryGeneratingListener
  */
-@API(status = MAINTAINED, since = "1.0")
+@API(status = STABLE, since = "6.2")
 public interface TestExecutionSummary {
 
 	/**
@@ -151,7 +151,6 @@ public interface TestExecutionSummary {
 	 * @see #printTo(PrintWriter)
 	 * @see #printFailuresTo(PrintWriter)
 	 */
-	@API(status = MAINTAINED, since = "1.6")
 	default void printFailuresTo(PrintWriter writer, int maxStackTraceLines) {
 		printFailuresTo(writer);
 	}
