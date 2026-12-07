@@ -11,6 +11,7 @@
 package org.junit.platform.testkit.engine;
 
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 import static org.junit.platform.testkit.engine.Assertions.assertEquals;
 
 import java.util.ArrayList;
@@ -33,7 +34,7 @@ import org.junit.platform.testkit.engine.Assertions.Executable;
  * @see Event
  * @see Events
  */
-@API(status = MAINTAINED, since = "1.7")
+@API(status = STABLE, since = "6.2")
 public class EventStatistics {
 
 	private final List<Executable> executables = new ArrayList<>();

@@ -52,7 +52,7 @@ import org.junit.platform.engine.support.descriptor.EngineDescriptor;
  * @since 1.4
  * @see TestExecutionResultConditions
  */
-@API(status = MAINTAINED, since = "1.7")
+@API(status = STABLE, since = "6.2")
 public final class EventConditions {
 
 	private EventConditions() {
@@ -123,7 +123,6 @@ public final class EventConditions {
 	 * @see #test(String, String)
 	 * @see #displayName(String)
 	 */
-	@API(status = MAINTAINED, since = "1.8")
 	public static Condition<Event> test(Condition<Event> condition) {
 		return allOf(test(), condition);
 	}
@@ -197,7 +196,6 @@ public final class EventConditions {
 	 * @since 1.8
 	 * @see #nestedContainer(Class)
 	 */
-	@API(status = MAINTAINED, since = "1.8")
 	public static Condition<Event> nestedContainer(Class<?> clazz, Condition<Event> condition) {
 		return allOf(nestedContainer(clazz), condition);
 	}

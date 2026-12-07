@@ -72,7 +72,7 @@ import org.junit.platform.launcher.core.ServiceLoaderTestEngineRegistry;
  * @see EngineDiscoveryResults
  * @see EngineExecutionResults
  */
-@API(status = MAINTAINED, since = "1.7")
+@API(status = STABLE, since = "6.2")
 public final class EngineTestKit {
 
 	/**

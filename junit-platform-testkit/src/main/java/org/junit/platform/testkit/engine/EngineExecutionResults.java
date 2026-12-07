@@ -10,7 +10,7 @@
 
 package org.junit.platform.testkit.engine;
 
-import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 import static org.junit.platform.testkit.engine.Event.byTestDescriptor;
 
 import java.util.List;
@@ -34,7 +34,7 @@ import org.junit.platform.engine.TestDescriptor;
  * @see Events
  * @see Executions
  */
-@API(status = MAINTAINED, since = "1.7")
+@API(status = STABLE, since = "6.2")
 public class EngineExecutionResults {
 
 	private final Events allEvents;

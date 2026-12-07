@@ -11,6 +11,7 @@
 package org.junit.platform.testkit.engine;
 
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 import static org.junit.platform.commons.util.FunctionUtils.where;
 
 import java.time.Instant;
@@ -33,7 +34,7 @@ import org.junit.platform.engine.reporting.ReportEntry;
  * @since 1.4
  * @see EventType
  */
-@API(status = MAINTAINED, since = "1.7")
+@API(status = STABLE, since = "6.2")
 public class Event {
 
 	// --- Factories -----------------------------------------------------------
