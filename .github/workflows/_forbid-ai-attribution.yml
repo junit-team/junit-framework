@@ -12,7 +12,7 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - uses: commit-check/commit-check-action@f3e6e36243a52a4aff049d37212705bcde938cf4 # v2.26.0
+      - uses: commit-check/commit-check-action@e2c84788bce53cc2a2cc758ef23f023c8b4a3ba4 # v2.27.0
         env:
           CCHK_AI_ATTRIBUTION: forbid
         with:
