@@ -346,6 +346,7 @@ public final class LauncherDiscoveryRequestBuilder {
 	 * @see OutputDirectoryCreator
 	 * @see LauncherConstants#OUTPUT_DIR_PROPERTY_NAME
 	 */
+	@API(status = STABLE, since = "6.2")
 	public LauncherDiscoveryRequestBuilder outputDirectoryCreator(OutputDirectoryCreator outputDirectoryCreator) {
 		this.outputDirectoryCreator = Preconditions.notNull(outputDirectoryCreator,
 			"outputDirectoryCreator must not be null");

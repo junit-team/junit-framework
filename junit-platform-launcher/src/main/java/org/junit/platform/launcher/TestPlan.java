@@ -190,6 +190,7 @@ public class TestPlan {
 	 * @return an unmodifiable set of the parent's children, potentially empty
 	 * @see #getChildren(TestIdentifier)
 	 */
+	@API(status = STABLE, since = "6.2")
 	public Set<TestIdentifier> getChildren(UniqueId parentId) {
 		return children.containsKey(parentId) ? unmodifiableSet(children.get(parentId)) : emptySet();
 	}
@@ -220,6 +221,7 @@ public class TestPlan {
 	 * @throws PreconditionViolationException if no {@code TestIdentifier}
 	 * with the supplied unique ID is present in this test plan
 	 */
+	@API(status = STABLE, since = "6.2")
 	public TestIdentifier getTestIdentifier(UniqueId uniqueId) {
 		Preconditions.notNull(uniqueId, () -> "uniqueId must not be null");
 		return Preconditions.notNull(allIdentifiers.get(uniqueId),
@@ -277,6 +279,7 @@ public class TestPlan {
 	 * @return the configuration parameters; never {@code null}
 	 * @since 1.8
 	 */
+	@API(status = STABLE, since = "6.2")
 	public ConfigurationParameters getConfigurationParameters() {
 		return this.configurationParameters;
 	}
