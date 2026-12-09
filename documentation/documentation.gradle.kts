@@ -296,6 +296,7 @@ tasks {
 		outputs.cacheIf { true }
 		outputs.file(deprecationFile)
 		outputs.file(experimentalFile)
+		outputs.file(maintainedFile)
 	}
 
 	val generateStandaloneConsoleLauncherShadowedArtifactsFile = register("generateStandaloneConsoleLauncherShadowedArtifactsFile", GenerateStandaloneConsoleLauncherShadowedArtifactsFile::class) {
