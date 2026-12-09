@@ -17,6 +17,7 @@ import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.engine.config.JupiterConfiguration;
+import org.junit.jupiter.engine.extension.ExtensionContextInternal;
 import org.junit.jupiter.engine.extension.MutableExtensionRegistry;
 import org.junit.platform.commons.JUnitException;
 import org.junit.platform.engine.CancellationToken;
@@ -82,7 +83,7 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 		return requireNonNull(this.state.extensionRegistry);
 	}
 
-	public ExtensionContext getExtensionContext() {
+	public ExtensionContextInternal getExtensionContext() {
 		return requireNonNull(this.state.extensionContext);
 	}
 
@@ -162,7 +163,7 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 		MutableExtensionRegistry extensionRegistry;
 
 		@Nullable
-		ExtensionContext extensionContext;
+		ExtensionContextInternal extensionContext;
 
 		@Nullable
 		ThrowableCollector throwableCollector;
@@ -208,7 +209,7 @@ public class JupiterEngineExecutionContext implements EngineExecutionContext {
 			return this;
 		}
 
-		public Builder withExtensionContext(ExtensionContext extensionContext) {
+		public Builder withExtensionContext(ExtensionContextInternal extensionContext) {
 			newState().extensionContext = extensionContext;
 			return this;
 		}

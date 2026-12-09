@@ -11,6 +11,7 @@
 package org.junit.jupiter.engine;
 
 import static java.util.Objects.requireNonNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.DynamicContainer.dynamicContainer;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
@@ -32,7 +33,10 @@ import static org.junit.platform.testkit.engine.EventConditions.test;
 import static org.junit.platform.testkit.engine.TestExecutionResultConditions.instanceOf;
 import static org.junit.platform.testkit.engine.TestExecutionResultConditions.message;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
@@ -59,6 +63,7 @@ import org.junit.jupiter.api.extension.ClassTemplateInvocationContext;
 import org.junit.jupiter.api.extension.ClassTemplateInvocationContextProvider;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.TestWatcher;
 import org.junit.platform.engine.CancellationToken;
 import org.opentest4j.TestAbortedException;
 
@@ -94,6 +99,18 @@ class ExecutionCancellationTests extends AbstractJupiterTestEngineTests {
 			event(test("second"), skippedWithReason("Execution cancelled")), //
 			event(container(testClass), finishedSuccessfully()), //
 			event(engine(), finishedSuccessfully()));
+	}
+
+	@Test
+	void notifiesTestWatchersAboutTestsSkippedDueToCancellation() {
+		RecordingTestWatcher.disabledReasons.clear();
+
+		jupiterTestEngine() //
+				.selectors(selectClass(TestWatcherTestCase.class)) //
+				.cancellationToken(requiredCancellationToken()) //
+				.execute();
+
+		assertThat(RecordingTestWatcher.disabledReasons).containsExactly(Optional.of("Execution cancelled"));
 	}
 
 	@Test
@@ -288,6 +305,21 @@ class ExecutionCancellationTests extends AbstractJupiterTestEngineTests {
 		void second() {
 			fail("should not be called");
 		}
+	}
+
+	@ExtendWith(RecordingTestWatcher.class)
+	static class TestWatcherTestCase extends RegularTestCase {
+	}
+
+	static class RecordingTestWatcher implements TestWatcher {
+
+		static final List<Optional<String>> disabledReasons = new ArrayList<>();
+
+		@Override
+		public void testDisabled(ExtensionContext context, Optional<String> reason) {
+			disabledReasons.add(reason);
+		}
+
 	}
 
 	static class DynamicTestCase extends TestCase {

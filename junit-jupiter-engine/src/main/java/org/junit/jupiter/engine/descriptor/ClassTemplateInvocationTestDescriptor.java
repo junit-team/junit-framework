@@ -184,23 +184,24 @@ public class ClassTemplateInvocationTestDescriptor extends JupiterTestDescriptor
 	}
 
 	@Override
-	public JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) throws Exception {
-		ThrowableCollector throwableCollector = context.getThrowableCollector();
+	public JupiterEngineExecutionContext before(JupiterEngineExecutionContext context) {
+		var newContext = super.before(context);
+		ThrowableCollector throwableCollector = newContext.getThrowableCollector();
 
 		if (isPerClassInvocationLifecycle()) {
 			// Eagerly load test instance for BeforeClassTemplateInvocationCallbacks
 			// and store the instance in the ExtensionContext.
-			throwableCollector.execute(() -> instantiateTestClass(context));
+			throwableCollector.execute(() -> instantiateTestClass(newContext));
 		}
 
-		if (shouldContinue(context)) {
-			context.beforeClassTemplateInvocationCallbacksExecuted(true);
-			invokeBeforeCallbacks(BeforeClassTemplateInvocationCallback.class, context,
+		if (shouldContinue(newContext)) {
+			newContext.beforeClassTemplateInvocationCallbacksExecuted(true);
+			invokeBeforeCallbacks(BeforeClassTemplateInvocationCallback.class, newContext,
 				BeforeClassTemplateInvocationCallback::beforeClassTemplateInvocation);
 		}
 
 		throwableCollector.assertEmpty();
-		return context;
+		return newContext;
 	}
 
 	@Override
