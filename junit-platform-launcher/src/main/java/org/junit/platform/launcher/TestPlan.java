@@ -135,7 +135,7 @@ public class TestPlan {
 		if (removedTestIdentifier != null) {
 			roots.removeIf(root -> root.getUniqueIdObject().equals(uniqueId));
 			removedTestIdentifier.getParentIdObject().ifPresent(
-					// .remove() on Collections.emptySet() is a noop, and an uoe for Set.of()
+				// .remove() on Collections.emptySet() is a noop, and an uoe for Set.of()
 				parentId -> children.getOrDefault(parentId, emptySet()).remove(removedTestIdentifier));
 		}
 	}
