@@ -105,6 +105,10 @@ to the following requirements:
   once. Parent nodes _must_ be reported as started before their children and as finished
   after their children. If a node is reported as skipped, there _must not_ be any events
   reported for its descendants.
+* The `reportingEntryPublished` and `fileEntryPublished` methods of the
+  `EngineExecutionListener` _must_ only be called for a `TestDescriptor` after it has been
+  reported as started and before it is reported as finished. They _must not_ be called
+  for a node that is reported as skipped.
 
 [[requirements-enhanced-compatibility]]
 === Enhanced compatibility

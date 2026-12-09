@@ -129,8 +129,10 @@ public interface EngineExecutionListener {
 	 *     <li>Information about test context or test data</li>
 	 * </ul>
 	 *
-	 * <p>The current lifecycle state of the supplied {@code TestDescriptor} is
-	 * not relevant: reporting events can occur at any time.
+	 * <p>This method may only be called after {@link #executionStarted} and
+	 * before {@link #executionFinished} has been called for the supplied
+	 * {@code TestDescriptor}. In particular, it must not be called for a test
+	 * or container that has been {@linkplain #executionSkipped skipped}.
 	 *
 	 * @param testDescriptor the descriptor of the test or container to which
 	 * the reporting entry belongs
@@ -150,8 +152,10 @@ public interface EngineExecutionListener {
 	 *     <li>Test output directory</li>
 	 * </ul>
 	 *
-	 * <p>The current lifecycle state of the supplied {@code TestDescriptor} is
-	 * not relevant: file events can occur at any time.
+	 * <p>This method may only be called after {@link #executionStarted} and
+	 * before {@link #executionFinished} has been called for the supplied
+	 * {@code TestDescriptor}. In particular, it must not be called for a test
+	 * or container that has been {@linkplain #executionSkipped skipped}.
 	 *
 	 * @param testDescriptor the descriptor of the test or container to which
 	 * the file entry belongs
