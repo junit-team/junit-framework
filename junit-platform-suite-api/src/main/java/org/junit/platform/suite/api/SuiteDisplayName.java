@@ -38,7 +38,7 @@ import org.apiguardian.api.API;
 @Retention(RUNTIME)
 @Target(TYPE)
 @Documented
-@API(status = STABLE, since = "1.1")
+@API(status = STABLE, since = "6.2")
 public @interface SuiteDisplayName {
 
 	/**
