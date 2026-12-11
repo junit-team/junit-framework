@@ -10,7 +10,7 @@
 
 package org.junit.jupiter.params.support;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
+import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 
 import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
@@ -50,7 +50,7 @@ import org.junit.jupiter.params.ParameterizedTest;
  * @deprecated Please use {@link org.junit.jupiter.params.ParameterInfo} instead
  */
 @Deprecated(since = "5.14", forRemoval = true)
-@API(status = DEPRECATED, since = "5.14")
+@API(status = EXPERIMENTAL, since = "5.13")
 public interface ParameterInfo extends org.junit.jupiter.params.ParameterInfo {
 
 	/**
@@ -60,7 +60,6 @@ public interface ParameterInfo extends org.junit.jupiter.params.ParameterInfo {
 	 * {@link org.junit.jupiter.params.ParameterInfo#STORE_NAMESPACE} instead
 	 */
 	@Deprecated(since = "5.14", forRemoval = true)
-	@API(status = DEPRECATED, since = "5.14")
 	Namespace NAMESPACE = Namespace.create(ParameterInfo.class);
 
 	/**
@@ -70,7 +69,6 @@ public interface ParameterInfo extends org.junit.jupiter.params.ParameterInfo {
 	 * {@link org.junit.jupiter.params.ParameterInfo#KEY} instead
 	 */
 	@Deprecated(since = "5.14", forRemoval = true)
-	@API(status = DEPRECATED, since = "5.14")
 	Object KEY = ParameterInfo.class;
 
 	/**
@@ -81,7 +79,6 @@ public interface ParameterInfo extends org.junit.jupiter.params.ParameterInfo {
 	 * instead
 	 */
 	@Deprecated(since = "5.14", forRemoval = true)
-	@API(status = DEPRECATED, since = "5.14")
 	static @Nullable ParameterInfo get(ExtensionContext context) {
 		return context.getStore(NAMESPACE).get(KEY, ParameterInfo.class);
 	}
