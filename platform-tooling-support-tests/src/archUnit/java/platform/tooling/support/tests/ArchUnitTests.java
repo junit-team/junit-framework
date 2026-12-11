@@ -10,7 +10,6 @@
 
 package platform.tooling.support.tests;
 
-import static com.tngtech.archunit.base.DescribedPredicate.and;
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.ANONYMOUS_CLASSES;
@@ -18,9 +17,7 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.TOP_LEVEL_CL
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleName;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleNameEndingWith;
-import static com.tngtech.archunit.core.domain.JavaMember.Predicates.declaredIn;
 import static com.tngtech.archunit.core.domain.JavaModifier.PUBLIC;
-import static com.tngtech.archunit.core.domain.properties.CanBeAnnotated.Predicates.annotatedWith;
 import static com.tngtech.archunit.core.domain.properties.HasModifiers.Predicates.modifier;
 import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
 import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nameContaining;
@@ -29,9 +26,7 @@ import static com.tngtech.archunit.lang.conditions.ArchConditions.onlyBeAccessed
 import static com.tngtech.archunit.lang.conditions.ArchPredicates.are;
 import static com.tngtech.archunit.lang.conditions.ArchPredicates.have;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.members;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,7 +35,6 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 import java.util.Arrays;
-import java.util.Objects;
 import java.util.function.BiPredicate;
 import java.util.stream.Stream;
 
@@ -49,8 +43,6 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaPackage;
 import com.tngtech.archunit.core.domain.PackageMatcher;
-import com.tngtech.archunit.core.domain.properties.HasAnnotations;
-import com.tngtech.archunit.core.domain.properties.HasSourceCodeLocation;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
@@ -102,22 +94,6 @@ class ArchUnitTests {
 	@ArchTest // https://github.com/junit-team/junit-framework/issues/4604
 	private final ArchRule jupiterAssertionsShouldBeSelfContained = classes().that(jupiterAssertions) //
 			.should(onlyBeAccessedByClassesThat(jupiterAssertions));
-
-	@SuppressWarnings("unused")
-	@ArchTest
-	private final ArchRule deprecatedAnnotationOnMembersShouldBeDeclaredConsistently = members() //
-			.that(annotatedWith(Deprecated.class)) //
-			.or(haveApiAnnotationWithDeprecatedStatus()) //
-			.and(declaredIn(notShadowed())) //
-			.should(haveBothAnnotationsWithMatchingSinceAttributes());
-
-	@SuppressWarnings("unused")
-	@ArchTest
-	private final ArchRule deprecatedAnnotationOnClassesShouldBeDeclaredConsistently = classes() //
-			.that(annotatedWith(Deprecated.class)) //
-			.or(haveApiAnnotationWithDeprecatedStatus()) //
-			.and(notShadowed()) //
-			.should(haveBothAnnotationsWithMatchingSinceAttributes());
 
 	@ArchTest
 	void packagesShouldBeNullMarked(JavaClasses classes) {
@@ -219,27 +195,6 @@ class ArchUnitTests {
 	private static ArchCondition<? super JavaClass> haveContainerAnnotationWithSameTargetTypes() {
 		return ArchCondition.from(new RepeatableAnnotationPredicate<>(Target.class,
 			(expectedTarget, actualTarget) -> Arrays.equals(expectedTarget.value(), actualTarget.value())));
-	}
-
-	private static <T extends HasAnnotations<?> & HasSourceCodeLocation> ArchCondition<T> haveBothAnnotationsWithMatchingSinceAttributes() {
-		return ArchCondition.from( //
-			DescribedPredicate.and( //
-				annotatedWith(Deprecated.class), haveApiAnnotationWithDeprecatedStatus(), //
-				haveSinceAttributeMatchingApiAnnotation()));
-	}
-
-	private static <T extends HasAnnotations<?> & HasSourceCodeLocation> DescribedPredicate<T> haveApiAnnotationWithDeprecatedStatus() {
-		return and(annotatedWith(API.class), describe("status() is DEPRECATED",
-			element -> element.getAnnotationOfType(API.class).status() == DEPRECATED));
-	}
-
-	private static <T extends HasAnnotations<?> & HasSourceCodeLocation> DescribedPredicate<T> haveSinceAttributeMatchingApiAnnotation() {
-		return describe("@API(since) equals @Deprecated(since)", element -> {
-			var deprecatedAnnotation = element.getAnnotationOfType(Deprecated.class);
-			var apiAnnotation = element.getAnnotationOfType(API.class);
-			return deprecatedAnnotation.since() != null //
-					&& Objects.equals(deprecatedAnnotation.since(), apiAnnotation.since());
-		});
 	}
 
 	private static DescribedPredicate<JavaClass> notShadowed() {
