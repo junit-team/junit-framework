@@ -10,7 +10,6 @@
 
 package org.junit.jupiter.params;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
@@ -147,7 +146,6 @@ public @interface ParameterizedTest {
 	 * {@link ParameterizedInvocationConstants#DISPLAY_NAME_PLACEHOLDER}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "5.13")
 	@Deprecated(since = "5.13")
 	String DISPLAY_NAME_PLACEHOLDER = ParameterizedInvocationConstants.DISPLAY_NAME_PLACEHOLDER;
 
@@ -160,7 +158,6 @@ public @interface ParameterizedTest {
 	 * @deprecated Please reference
 	 * {@link ParameterizedInvocationConstants#INDEX_PLACEHOLDER} instead.
 	 */
-	@API(status = DEPRECATED, since = "5.13")
 	@Deprecated(since = "5.13")
 	String INDEX_PLACEHOLDER = ParameterizedInvocationConstants.INDEX_PLACEHOLDER;
 
@@ -172,7 +169,6 @@ public @interface ParameterizedTest {
 	 * @deprecated Please reference
 	 * {@link ParameterizedInvocationConstants#ARGUMENTS_PLACEHOLDER} instead.
 	 */
-	@API(status = DEPRECATED, since = "5.13")
 	@Deprecated(since = "5.13")
 	String ARGUMENTS_PLACEHOLDER = ParameterizedInvocationConstants.ARGUMENTS_PLACEHOLDER;
 
@@ -187,7 +183,6 @@ public @interface ParameterizedTest {
 	 * {@link ParameterizedInvocationConstants#ARGUMENTS_WITH_NAMES_PLACEHOLDER}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "5.13")
 	@Deprecated(since = "5.13")
 	String ARGUMENTS_WITH_NAMES_PLACEHOLDER = ParameterizedInvocationConstants.ARGUMENTS_WITH_NAMES_PLACEHOLDER;
 
@@ -203,7 +198,7 @@ public @interface ParameterizedTest {
 	 * {@link ParameterizedInvocationConstants#ARGUMENT_SET_NAME_PLACEHOLDER}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "5.13")
+	@API(status = EXPERIMENTAL, since = "5.11")
 	@Deprecated(since = "5.13")
 	String ARGUMENT_SET_NAME_PLACEHOLDER = ParameterizedInvocationConstants.ARGUMENT_SET_NAME_PLACEHOLDER;
 
@@ -221,7 +216,7 @@ public @interface ParameterizedTest {
 	 * {@link ParameterizedInvocationConstants#ARGUMENT_SET_NAME_OR_ARGUMENTS_WITH_NAMES_PLACEHOLDER}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "5.13")
+	@API(status = EXPERIMENTAL, since = "5.11")
 	@Deprecated(since = "5.13")
 	String ARGUMENT_SET_NAME_OR_ARGUMENTS_WITH_NAMES_PLACEHOLDER = //
 		ParameterizedInvocationConstants.ARGUMENT_SET_NAME_OR_ARGUMENTS_WITH_NAMES_PLACEHOLDER;
@@ -238,8 +233,7 @@ public @interface ParameterizedTest {
 	 * @deprecated Please reference
 	 * {@link ParameterizedInvocationConstants#DEFAULT_DISPLAY_NAME} instead.
 	 */
-	@API(status = DEPRECATED, since = "5.13")
-	@Deprecated(since = "5.13")
+	@Deprecated
 	String DEFAULT_DISPLAY_NAME = ParameterizedInvocationConstants.DEFAULT_DISPLAY_NAME;
 
 	/**
