@@ -12,7 +12,6 @@ package org.junit.platform.engine.support.store;
 
 import static java.util.Comparator.comparingInt;
 import static java.util.Objects.requireNonNull;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.junit.platform.commons.util.ExceptionUtils.throwAsUncheckedException;
@@ -210,7 +209,6 @@ public final class NamespacedHierarchicalStore<N> implements AutoCloseable {
 	 * @deprecated Please use {@link #computeIfAbsent(Object, Object, Function)} instead.
 	 */
 	@Deprecated(since = "6.0")
-	@API(status = DEPRECATED, since = "6.0")
 	public <K, V extends @Nullable Object> @Nullable Object getOrComputeIfAbsent(N namespace, K key,
 			Function<? super K, ? extends V> defaultCreator) {
 		Preconditions.notNull(defaultCreator, "defaultCreator must not be null");
@@ -352,7 +350,6 @@ public final class NamespacedHierarchicalStore<N> implements AutoCloseable {
 	 * @deprecated Please use {@link #computeIfAbsent(Object, Object, Function, Class)} instead.
 	 */
 	@Deprecated(since = "6.0")
-	@API(status = DEPRECATED, since = "6.0")
 	public <K, V extends @Nullable Object> @Nullable V getOrComputeIfAbsent(N namespace, K key,
 			Function<? super K, ? extends V> defaultCreator, Class<V> requiredType)
 			throws NamespacedHierarchicalStoreException {
