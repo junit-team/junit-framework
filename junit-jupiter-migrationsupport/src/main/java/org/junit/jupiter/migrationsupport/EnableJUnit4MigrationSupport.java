@@ -10,7 +10,7 @@
 
 package org.junit.jupiter.migrationsupport;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -53,7 +53,7 @@ import org.junit.jupiter.migrationsupport.rules.VerifierSupport;
 @SuppressWarnings("removal")
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@API(status = DEPRECATED, since = "6.0")
+@API(status = STABLE, since = "5.7")
 @Deprecated(since = "6.0", forRemoval = true)
 @EnableRuleMigrationSupport
 @ExtendWith(IgnoreCondition.class)
