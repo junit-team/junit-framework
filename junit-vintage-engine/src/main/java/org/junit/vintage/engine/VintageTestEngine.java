@@ -10,7 +10,7 @@
 
 package org.junit.vintage.engine;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
+import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.junit.platform.engine.TestExecutionResult.successful;
 import static org.junit.vintage.engine.descriptor.VintageTestDescriptor.ENGINE_ID;
 
@@ -35,7 +35,7 @@ import org.junit.vintage.engine.execution.VintageExecutor;
  * Jupiter or another testing framework with native JUnit Platform support
  */
 @Deprecated(since = "6.0")
-@API(status = DEPRECATED, since = "6.0")
+@API(status = INTERNAL, since = "4.12")
 public final class VintageTestEngine implements TestEngine {
 
 	@Override
