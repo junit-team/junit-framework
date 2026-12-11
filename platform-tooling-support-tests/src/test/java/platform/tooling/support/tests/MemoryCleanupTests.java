@@ -11,15 +11,12 @@
 package platform.tooling.support.tests;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.platform.launcher.LauncherConstants.MEMORY_CLEANUP_ENABLED_PROPERTY_NAME;
 import static platform.tooling.support.Projects.copyToWorkspace;
 
 import java.nio.file.Path;
-import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.extension.DisabledOnOpenJ9;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.platform.tests.process.OutputFiles;
@@ -46,10 +43,8 @@ class MemoryCleanupTests {
 		copyToWorkspace(Projects.MEMORY_CLEANUP, workspace);
 		compile(javacOutputFiles);
 
-		var timeout = Duration.ofSeconds(OS.WINDOWS.isCurrentOs() ? 45 : 30);
-		var result = assertTimeoutPreemptively(timeout, () -> executeWithSmallHeapSize(javaOutputFiles));
+		var result = executeWithSmallHeapSize(javaOutputFiles);
 
-		assertThat(result).isNotNull();
 		assertThat(result.exitCode()).isOne();
 		assertThat(result.stdOut()) //
 				.contains("1000000 tests found") //

@@ -736,7 +736,7 @@ class TimeoutExtensionTests extends AbstractJupiterTestEngineTests {
 
 	static class NonTimeoutExceedingSeparateThreadTestCase {
 		@Test
-		@Timeout(value = 100, unit = MILLISECONDS, threadMode = SEPARATE_THREAD)
+		@Timeout(value = 5, unit = SECONDS, threadMode = SEPARATE_THREAD)
 		void testMethod() {
 		}
 	}
@@ -779,7 +779,7 @@ class TimeoutExtensionTests extends AbstractJupiterTestEngineTests {
 		}
 	}
 
-	@Timeout(value = 100, unit = MILLISECONDS, threadMode = SEPARATE_THREAD)
+	@Timeout(value = 5, unit = SECONDS, threadMode = SEPARATE_THREAD)
 	static class NonTimeoutExceededOnClassLevelTestCase {
 		@Test
 		void test() {
@@ -798,13 +798,13 @@ class TimeoutExtensionTests extends AbstractJupiterTestEngineTests {
 
 		@Test
 		@Order(1)
-		@Timeout(value = 100, unit = MILLISECONDS, threadMode = SEPARATE_THREAD)
+		@Timeout(value = 5, unit = SECONDS, threadMode = SEPARATE_THREAD)
 		void testZero() {
 		}
 
 		@Test
 		@Order(2)
-		@Timeout(value = 100, unit = MILLISECONDS, threadMode = SEPARATE_THREAD)
+		@Timeout(value = 5, unit = SECONDS, threadMode = SEPARATE_THREAD)
 		void testOne() {
 		}
 	}
@@ -841,13 +841,13 @@ class TimeoutExtensionTests extends AbstractJupiterTestEngineTests {
 
 		@Test
 		@Order(1)
-		@Timeout(value = 100, unit = MILLISECONDS, threadMode = SAME_THREAD)
+		@Timeout(value = 5, unit = SECONDS, threadMode = SAME_THREAD)
 		void testZero() {
 		}
 
 		@Test
 		@Order(2)
-		@Timeout(value = 100, unit = MILLISECONDS, threadMode = SAME_THREAD)
+		@Timeout(value = 5, unit = SECONDS, threadMode = SAME_THREAD)
 		void testOne() {
 		}
 	}

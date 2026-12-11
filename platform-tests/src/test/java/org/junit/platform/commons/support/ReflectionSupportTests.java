@@ -21,9 +21,11 @@ import static org.junit.platform.commons.test.PreconditionAssertions.assertPreco
 import static org.junit.platform.commons.test.PreconditionAssertions.assertPreconditionViolationNotNullOrEmptyFor;
 import static org.junit.platform.commons.util.ClassLoaderUtils.getDefaultClassLoader;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.net.URI;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,7 @@ import java.util.function.Predicate;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.platform.commons.io.ResourceFilter;
 import org.junit.platform.commons.util.ReflectionUtils;
 
@@ -97,12 +100,9 @@ class ReflectionSupportTests {
 	}
 
 	@TestFactory
-	List<DynamicTest> findAllClassesInClasspathRootDelegates() throws Throwable {
+	List<DynamicTest> findAllClassesInClasspathRootDelegates(@TempDir Path tempDir) throws IOException {
 		List<DynamicTest> tests = new ArrayList<>();
-		List<Path> paths = new ArrayList<>();
-		paths.add(Path.of(".").toRealPath());
-		paths.addAll(ReflectionUtils.getAllClasspathRootDirectories());
-		for (var path : paths) {
+		for (var path : classpathRootsAndDirectoryWithResource(tempDir)) {
 			var root = path.toUri();
 			tests.add(DynamicTest.dynamicTest(createDisplayName(root),
 				() -> assertEquals(ReflectionUtils.findAllClassesInClasspathRoot(root, allTypes, allNames),
@@ -158,12 +158,9 @@ class ReflectionSupportTests {
 	 */
 	@SuppressWarnings("removal")
 	@TestFactory
-	List<DynamicTest> findAllResourcesInClasspathRootDelegates() throws Throwable {
+	List<DynamicTest> findAllResourcesInClasspathRootDelegates(@TempDir Path tempDir) throws IOException {
 		List<DynamicTest> tests = new ArrayList<>();
-		List<Path> paths = new ArrayList<>();
-		paths.add(Path.of(".").toRealPath());
-		paths.addAll(ReflectionUtils.getAllClasspathRootDirectories());
-		for (var path : paths) {
+		for (var path : classpathRootsAndDirectoryWithResource(tempDir)) {
 			var root = path.toUri();
 			tests.add(DynamicTest.dynamicTest(createDisplayName(root), () -> assertThat(toSupportResourcesList(
 				ReflectionUtils.findAllResourcesInClasspathRoot(root, ResourceFilter.of(__ -> true)))) //
@@ -191,12 +188,9 @@ class ReflectionSupportTests {
 	 */
 	@SuppressWarnings("removal")
 	@TestFactory
-	List<DynamicTest> streamAllResourcesInClasspathRootDelegates() throws Throwable {
+	List<DynamicTest> streamAllResourcesInClasspathRootDelegates(@TempDir Path tempDir) throws IOException {
 		List<DynamicTest> tests = new ArrayList<>();
-		List<Path> paths = new ArrayList<>();
-		paths.add(Path.of(".").toRealPath());
-		paths.addAll(ReflectionUtils.getAllClasspathRootDirectories());
-		for (var path : paths) {
+		for (var path : classpathRootsAndDirectoryWithResource(tempDir)) {
 			var root = path.toUri();
 			tests.add(DynamicTest.dynamicTest(createDisplayName(root), () -> assertThat(toSupportResourcesStream(
 				ReflectionUtils.streamAllResourcesInClasspathRoot(root, ResourceFilter.of(__ -> true)))) //
@@ -508,6 +502,14 @@ class ReflectionSupportTests {
 			() -> ReflectionSupport.findNestedClasses(null, ReflectionUtils::isStatic));
 		assertPreconditionViolationNotNullFor("Predicate",
 			() -> ReflectionSupport.findNestedClasses(ClassWithNestedClasses.class, null));
+	}
+
+	private static List<Path> classpathRootsAndDirectoryWithResource(Path tempDir) throws IOException {
+		List<Path> roots = new ArrayList<>();
+		Files.createFile(tempDir.resolve("example.resource"));
+		roots.add(tempDir);
+		roots.addAll(ReflectionUtils.getAllClasspathRootDirectories());
+		return roots;
 	}
 
 	private static String createDisplayName(URI root) {
