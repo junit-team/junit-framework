@@ -30,8 +30,8 @@ jobs:
         check-latest: true
     - name: Generate and submit dependency graph
       id: dependency-submission
-      uses: gradle/actions/dependency-submission@9de80aa3c95575db3e2f0b073e31fbed0151b9b6 # v6.5.0
+      uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       continue-on-error: true
     - name: Generate and submit dependency graph (retry)
       if: steps.dependency-submission.outcome == 'failure'
-      uses: gradle/actions/dependency-submission@9de80aa3c95575db3e2f0b073e31fbed0151b9b6 # v6.5.0
+      uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
