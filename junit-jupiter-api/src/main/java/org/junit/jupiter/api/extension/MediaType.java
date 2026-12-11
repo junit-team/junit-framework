@@ -11,7 +11,7 @@
 package org.junit.jupiter.api.extension;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.apiguardian.api.API.Status.DEPRECATED;
+import static org.apiguardian.api.API.Status.MAINTAINED;
 
 import java.nio.charset.Charset;
 import java.nio.file.Path;
@@ -32,7 +32,7 @@ import org.junit.platform.commons.util.Preconditions;
  * @deprecated Use {@link org.junit.jupiter.api.MediaType} instead.
  */
 @Deprecated(since = "5.14", forRemoval = true)
-@API(status = DEPRECATED, since = "5.14")
+@API(status = MAINTAINED, since = "5.13.3")
 public final class MediaType extends org.junit.jupiter.api.MediaType {
 
 	/**
@@ -55,7 +55,6 @@ public final class MediaType extends org.junit.jupiter.api.MediaType {
 	 * @deprecated Use {@link #APPLICATION_JSON} instead.
 	 */
 	@Deprecated(since = "5.14")
-	@API(status = DEPRECATED, since = "5.14")
 	public static final MediaType APPLICATION_JSON_UTF_8 = create("application", "json", UTF_8);
 
 	/**
