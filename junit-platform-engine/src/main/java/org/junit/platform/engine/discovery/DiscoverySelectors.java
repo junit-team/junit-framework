@@ -10,7 +10,6 @@
 
 package org.junit.platform.engine.discovery;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
@@ -368,7 +367,7 @@ public final class DiscoverySelectors {
 	 * @see ReflectionSupport#tryToGetResources(String)
 	 * @deprecated Please use {@link #selectClasspathResourceByName(Set)} instead.
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public static ClasspathResourceSelector selectClasspathResource(
