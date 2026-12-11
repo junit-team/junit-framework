@@ -9,7 +9,6 @@
 ${licenseHeader}
 package org.junit.jupiter.api.condition;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
 
@@ -61,10 +60,7 @@ public enum ${classNamePrefix}JRE {
 	@endif<%--
 --%> */
 	@if(jre.getVersion() < minRuntimeVersion)<%--
---%>@API(status = DEPRECATED, since = "6.0") //
-	@Deprecated(since = "6.0", forRemoval = true)
-	@elseif(jre.getSince() != null)<%--
---%>@API(status = STABLE, since = "${jre.getSince()}")
+--%>@Deprecated(since = "6.0", forRemoval = true)
 	@endif<%--
 --%>JAVA_${jre.getVersion()}(${jre.getVersion()}),
 @endfor
@@ -96,7 +92,6 @@ public enum ${classNamePrefix}JRE {
 	 *     <li>{@link DisabledForJreRange#maxVersion()}</li>
 	 * </ul>
 	 */
-	@API(status = DEPRECATED, since = "6.1") //
 	@Deprecated(since = "6.1")
 	OTHER(Integer.MAX_VALUE);
 
@@ -149,7 +144,6 @@ public enum ${classNamePrefix}JRE {
 	 * @see #currentVersionNumber()
 	 * @deprecated in favor of {@link #currentJre()}
 	 */
-	@API(status = DEPRECATED, since = "5.12")
 	@Deprecated(since = "5.12")
 	public static ${classNamePrefix}JRE currentVersion() {
 		return currentJre();

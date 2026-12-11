@@ -11,7 +11,6 @@
 package org.junit.jupiter.api;
 
 import static java.util.Collections.emptyList;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
@@ -112,7 +111,6 @@ public interface DisplayNameGenerator {
 	 * @return the display name for the nested class; never blank
 	 * @deprecated in favor of {@link #generateDisplayNameForNestedClass(List, Class)}
 	 */
-	@API(status = DEPRECATED, since = "5.12")
 	@Deprecated(since = "5.12")
 	default String generateDisplayNameForNestedClass(Class<?> nestedClass) {
 		throw new UnsupportedOperationException(
@@ -158,7 +156,6 @@ public interface DisplayNameGenerator {
 	 * @return the display name for the test; never blank
 	 * @deprecated in favor of {@link #generateDisplayNameForMethod(List, Class, Method)}
 	 */
-	@API(status = DEPRECATED, since = "5.12")
 	@Deprecated(since = "5.12")
 	default String generateDisplayNameForMethod(Class<?> testClass, Method testMethod) {
 		throw new UnsupportedOperationException(

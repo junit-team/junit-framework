@@ -10,7 +10,6 @@
 
 package org.junit.jupiter.api.extension;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
@@ -419,7 +418,7 @@ public interface ExtensionContext {
 	 * instead.
 	 */
 	@Deprecated(since = "5.14", forRemoval = true)
-	@API(status = DEPRECATED, since = "5.14")
+	@API(status = MAINTAINED, since = "5.13.3")
 	@SuppressWarnings("removal")
 	default void publishFile(String name, org.junit.jupiter.api.extension.MediaType mediaType,
 			ThrowingConsumer<Path> action) {
@@ -473,7 +472,6 @@ public interface ExtensionContext {
 	 * {@link #getStore(org.junit.jupiter.api.store.Namespace)} instead.
 	 */
 	@Deprecated(since = "6.2")
-	@API(status = DEPRECATED, since = "6.2")
 	Store getStore(Namespace namespace);
 
 	/**
@@ -510,7 +508,7 @@ public interface ExtensionContext {
 	 * instead.
 	 */
 	@Deprecated(since = "6.2")
-	@API(status = DEPRECATED, since = "6.2")
+	@API(status = EXPERIMENTAL, since = "6.0")
 	Store getStore(StoreScope scope, Namespace namespace);
 
 	/**
@@ -588,7 +586,7 @@ public interface ExtensionContext {
 		 * @deprecated Please extend {@code AutoCloseable} directly.
 		 */
 		@Deprecated(since = "5.13")
-		@API(status = DEPRECATED, since = "5.13")
+		@API(status = STABLE, since = "5.5")
 		interface CloseableResource {
 
 			/**
@@ -636,7 +634,7 @@ public interface ExtensionContext {
 		 * @deprecated Please use {@link #computeIfAbsent(Class)} instead.
 		 */
 		@Deprecated(since = "6.0")
-		@API(status = DEPRECATED, since = "6.0")
+		@API(status = STABLE, since = "5.1")
 		default <V> V getOrComputeIfAbsent(Class<V> type) {
 			return computeIfAbsent(type);
 		}
@@ -674,7 +672,6 @@ public interface ExtensionContext {
 		 * @deprecated Please use {@link #computeIfAbsent(Object, Function)} instead.
 		 */
 		@Deprecated(since = "6.0")
-		@API(status = DEPRECATED, since = "6.0")
 		<K, V extends @Nullable Object> @Nullable Object getOrComputeIfAbsent(K key,
 				Function<? super K, ? extends V> defaultCreator);
 
@@ -710,7 +707,6 @@ public interface ExtensionContext {
 		 * @deprecated Please use {@link #computeIfAbsent(Object, Function, Class)} instead.
 		 */
 		@Deprecated(since = "6.0")
-		@API(status = DEPRECATED, since = "6.0")
 		<K, V extends @Nullable Object> @Nullable V getOrComputeIfAbsent(K key,
 				Function<? super K, ? extends V> defaultCreator, Class<V> requiredType);
 
