@@ -10,7 +10,7 @@
 
 package org.junit.jupiter.migrationsupport.rules;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import org.apiguardian.api.API;
 import org.junit.jupiter.api.extension.AfterEachCallback;
@@ -39,8 +39,7 @@ import org.junit.rules.ExternalResource;
  * @see org.junit.Rule
  * @deprecated Please use {@link org.junit.jupiter.api.AutoClose @AutoClose} instead.
  */
-@SuppressWarnings("removal")
-@API(status = DEPRECATED, since = "6.0")
+@API(status = STABLE, since = "5.7")
 @Deprecated(since = "6.0", forRemoval = true)
 public class ExternalResourceSupport implements BeforeEachCallback, AfterEachCallback {
 

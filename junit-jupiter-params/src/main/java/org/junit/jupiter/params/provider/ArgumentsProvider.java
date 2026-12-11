@@ -10,7 +10,6 @@
 
 package org.junit.jupiter.params.provider;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
 
@@ -55,7 +54,6 @@ public interface ArgumentsProvider {
 	 * {@link #provideArguments(ParameterDeclarations, ExtensionContext)} instead.
 	 */
 	@Deprecated(since = "5.13")
-	@API(status = DEPRECATED, since = "5.13")
 	default Stream<? extends Arguments> provideArguments(@SuppressWarnings("unused") ExtensionContext context)
 			throws Exception {
 		throw new UnsupportedOperationException(

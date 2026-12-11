@@ -10,7 +10,7 @@
 
 package org.junit.platform.commons.support;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import org.apiguardian.api.API;
 
@@ -23,7 +23,7 @@ import org.apiguardian.api.API;
  * @deprecated because there is only a single non-deprecated search option left
  */
 @Deprecated(since = "1.12")
-@API(status = DEPRECATED, since = "1.12")
+@API(status = STABLE, since = "1.10")
 public enum SearchOption {
 
 	/**
@@ -44,7 +44,6 @@ public enum SearchOption {
 	 * types of a class rather than where they are declared.
 	 */
 	@Deprecated(since = "1.12") //
-	@API(status = DEPRECATED, since = "1.12")
 	INCLUDE_ENCLOSING_CLASSES
 
 }

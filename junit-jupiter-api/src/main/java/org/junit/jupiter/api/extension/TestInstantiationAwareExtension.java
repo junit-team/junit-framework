@@ -10,7 +10,6 @@
 
 package org.junit.jupiter.api.extension;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 
 import org.apiguardian.api.API;
@@ -167,7 +166,6 @@ public interface TestInstantiationAwareExtension extends Extension {
 		 * @see #DEFAULT_SCOPE_PROPERTY_NAME
 		 */
 		@Deprecated(since = "5.12") //
-		@API(status = DEPRECATED, since = "5.12")
 		DEFAULT,
 
 		/**

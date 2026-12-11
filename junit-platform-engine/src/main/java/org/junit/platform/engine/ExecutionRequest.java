@@ -10,7 +10,6 @@
 
 package org.junit.platform.engine;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
@@ -50,7 +49,7 @@ public class ExecutionRequest {
 	 * @deprecated without replacement because it's an internal API.
 	 */
 	@Deprecated(since = "1.11")
-	@API(status = DEPRECATED, since = "1.11")
+	@API(status = INTERNAL, since = "1.0")
 	public ExecutionRequest(TestDescriptor rootTestDescriptor, EngineExecutionListener engineExecutionListener,
 			ConfigurationParameters configurationParameters) {
 		this(rootTestDescriptor, engineExecutionListener, configurationParameters, null, null,
@@ -84,7 +83,7 @@ public class ExecutionRequest {
 	 * @deprecated without replacement
 	 */
 	@Deprecated(since = "1.11")
-	@API(status = DEPRECATED, since = "1.11")
+	@API(status = STABLE, since = "1.9")
 	public static ExecutionRequest create(TestDescriptor rootTestDescriptor,
 			EngineExecutionListener engineExecutionListener, ConfigurationParameters configurationParameters) {
 		return new ExecutionRequest(rootTestDescriptor, engineExecutionListener, configurationParameters);
@@ -157,7 +156,7 @@ public class ExecutionRequest {
 	 * @deprecated Please use {@link #getOutputDirectoryCreator()} instead
 	 */
 	@Deprecated(since = "1.14", forRemoval = true)
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@SuppressWarnings("removal")
 	public org.junit.platform.engine.reporting.OutputDirectoryProvider getOutputDirectoryProvider() {
 		return org.junit.platform.engine.reporting.OutputDirectoryProvider.castOrAdapt(getOutputDirectoryCreator());

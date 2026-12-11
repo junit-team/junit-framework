@@ -10,7 +10,6 @@
 
 package org.junit.platform.commons.support.scanning;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 
 import java.net.URI;
@@ -80,7 +79,6 @@ public interface ClasspathScanner {
 	 * @deprecated Please implement
 	 * {@link #scanForResourcesInPackage(String, ResourceFilter)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings({ "removal", "unused" })
 	default List<org.junit.platform.commons.support.Resource> scanForResourcesInPackage(String basePackageName,
@@ -103,7 +101,6 @@ public interface ClasspathScanner {
 	 * @deprecated Please implement
 	 * {@link #scanForResourcesInClasspathRoot(URI, ResourceFilter)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	default List<org.junit.platform.commons.support.Resource> scanForResourcesInClasspathRoot(URI root,

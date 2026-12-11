@@ -10,7 +10,6 @@
 
 package org.junit.jupiter.params;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 
 import org.apiguardian.api.API;
@@ -60,7 +59,6 @@ public interface ParameterInfo {
 	 * @deprecated Please use {@link #STORE_NAMESPACE} instead.
 	 */
 	@Deprecated(since = "6.2")
-	@API(status = DEPRECATED, since = "6.2")
 	ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(ParameterInfo.class);
 
 	/**

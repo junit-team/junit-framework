@@ -11,7 +11,6 @@
 package org.junit.platform.engine.support.discovery;
 
 import static java.util.stream.Collectors.toCollection;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
@@ -230,7 +229,6 @@ public class EngineDiscoveryRequestResolver<T extends TestDescriptor> {
 		 * @since 1.12
 		 * @deprecated Please use {@link #addResourceContainerSelectorResolver(ResourceFilter)} instead.
 		 */
-		@API(status = DEPRECATED, since = "1.14")
 		@Deprecated(since = "1.14", forRemoval = true)
 		@SuppressWarnings("removal")
 		public Builder<T> addResourceContainerSelectorResolver(
