@@ -60,7 +60,6 @@ public interface ParameterInfo {
 	 * @deprecated Please use {@link #STORE_NAMESPACE} instead.
 	 */
 	@Deprecated(since = "6.2")
-	@API(status = DEPRECATED, since = "6.2")
 	ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(ParameterInfo.class);
 
 	/**
