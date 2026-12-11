@@ -21,7 +21,7 @@ runs:
         distribution: temurin
         java-version: 25
         check-latest: true
-    - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+    - uses: gradle/actions/setup-gradle@9de80aa3c95575db3e2f0b073e31fbed0151b9b6 # v6.5.0
       with:
         cache-encryption-key: ${{ inputs.encryptionKey }}
     - uses: testlens-app/setup-testlens@6b98511ce1346c7bf3edb23404008bfe57323c37 # v1.10.2
