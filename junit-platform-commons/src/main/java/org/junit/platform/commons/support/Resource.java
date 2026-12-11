@@ -10,7 +10,7 @@
 
 package org.junit.platform.commons.support;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
+import static org.apiguardian.api.API.Status.MAINTAINED;
 
 import java.net.URI;
 import java.util.function.Predicate;
@@ -36,7 +36,7 @@ import org.junit.platform.commons.util.Preconditions;
  * @deprecated Please use {@link org.junit.platform.commons.io.Resource} instead.
  */
 @SuppressWarnings("removal")
-@API(status = DEPRECATED, since = "1.14")
+@API(status = MAINTAINED, since = "1.13.3")
 @Deprecated(since = "1.14", forRemoval = true)
 public interface Resource extends org.junit.platform.commons.io.Resource {
 

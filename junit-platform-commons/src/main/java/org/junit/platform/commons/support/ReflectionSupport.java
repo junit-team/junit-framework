@@ -10,7 +10,6 @@
 
 package org.junit.platform.commons.support;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
@@ -120,7 +119,7 @@ public final class ReflectionSupport {
 	 * @see #tryToGetResources(String, ClassLoader)
 	 * @deprecated Please use {@link ResourceSupport#tryToGetResources(String)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public static Try<Set<Resource>> tryToGetResources(String classpathResourceName) {
@@ -149,7 +148,7 @@ public final class ReflectionSupport {
 	 * @see #tryToGetResources(String)
 	 * @deprecated Please use {@link ResourceSupport#tryToGetResources(String, ClassLoader)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public static Try<Set<Resource>> tryToGetResources(String classpathResourceName, ClassLoader classLoader) {
@@ -198,7 +197,7 @@ public final class ReflectionSupport {
 	 * @see #findAllResourcesInModule(String, Predicate)
 	 * @deprecated Please use {@link ResourceSupport#findAllResourcesInClasspathRoot(URI, ResourceFilter)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public static List<Resource> findAllResourcesInClasspathRoot(URI root, Predicate<Resource> resourceFilter) {
@@ -248,7 +247,7 @@ public final class ReflectionSupport {
 	 * @see #streamAllResourcesInModule(String, Predicate)
 	 * @deprecated Please use {@link ResourceSupport#streamAllResourcesInClasspathRoot(URI, ResourceFilter)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public static Stream<Resource> streamAllResourcesInClasspathRoot(URI root, Predicate<Resource> resourceFilter) {
@@ -300,7 +299,7 @@ public final class ReflectionSupport {
 	 * @see #findAllResourcesInModule(String, Predicate)
 	 * @deprecated Please use {@link ResourceSupport#findAllResourcesInPackage(String, ResourceFilter)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public static List<Resource> findAllResourcesInPackage(String basePackageName, Predicate<Resource> resourceFilter) {
@@ -354,7 +353,7 @@ public final class ReflectionSupport {
 	 * @see #streamAllResourcesInModule(String, Predicate)
 	 * @deprecated Please use {@link ResourceSupport#streamAllResourcesInPackage(String, ResourceFilter)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public static Stream<Resource> streamAllResourcesInPackage(String basePackageName,
@@ -431,7 +430,7 @@ public final class ReflectionSupport {
 	 * @see #findAllResourcesInPackage(String, Predicate)
 	 * @deprecated Please use {@link ResourceSupport#findAllResourcesInModule(String, ResourceFilter)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public static List<Resource> findAllResourcesInModule(String moduleName, Predicate<Resource> resourceFilter) {
@@ -480,7 +479,7 @@ public final class ReflectionSupport {
 	 * @see #streamAllResourcesInPackage(String, Predicate)
 	 * @deprecated Please use {@link ResourceSupport#streamAllResourcesInModule(String, ResourceFilter)} instead
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public static Stream<Resource> streamAllResourcesInModule(String moduleName, Predicate<Resource> resourceFilter) {
