@@ -10,7 +10,6 @@
 
 package org.junit.platform.engine;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
@@ -99,7 +98,7 @@ public interface EngineDiscoveryRequest {
 	 */
 	@SuppressWarnings("removal")
 	@Deprecated(since = "1.14", forRemoval = true)
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	default org.junit.platform.engine.reporting.OutputDirectoryProvider getOutputDirectoryProvider() {
 		return org.junit.platform.engine.reporting.OutputDirectoryProvider.castOrAdapt(getOutputDirectoryCreator());
 	}
