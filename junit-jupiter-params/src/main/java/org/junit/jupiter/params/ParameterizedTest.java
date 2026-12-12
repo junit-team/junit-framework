@@ -233,7 +233,7 @@ public @interface ParameterizedTest {
 	 * @deprecated Please reference
 	 * {@link ParameterizedInvocationConstants#DEFAULT_DISPLAY_NAME} instead.
 	 */
-	@Deprecated
+	@Deprecated(since = "5.13")
 	String DEFAULT_DISPLAY_NAME = ParameterizedInvocationConstants.DEFAULT_DISPLAY_NAME;
 
 	/**
