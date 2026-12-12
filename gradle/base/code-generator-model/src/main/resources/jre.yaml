@@ -36,3 +36,5 @@
   since: '6.1'
 - version: 28
   since: '6.1.1'
+- version: 29
+  since: '6.2'
