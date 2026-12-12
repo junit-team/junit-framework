@@ -70,6 +70,15 @@ public interface BeforeEachCallback extends Extension {
 	 * Callback that is invoked <em>before</em> an individual test and any
 	 * user-defined setup methods for that test have been executed.
 	 *
+	 * <p>The context tells you which test method JUnit is about to run.
+	 * This is true for every test instance lifecycle.
+	 *
+	 * <p>For a test in a {@link org.junit.jupiter.api.Nested @Nested} class,
+	 * {@link ExtensionContext#getRequiredTestClass()} returns the nested class.
+	 * {@link ExtensionContext#getRequiredTestMethod()} returns the test method.
+	 * Registering the extension on an enclosing class does not change either
+	 * result.
+	 *
 	 * @param context the current extension context; never {@code null}
 	 */
 	void beforeEach(ExtensionContext context) throws Exception;
