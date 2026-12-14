@@ -40,8 +40,8 @@ sealed interface Declaration extends Comparable<Declaration> {
 
 	Status status();
 
-	default StatusDeprecated statusDeprecated() {
-		return new StatusDeprecated(status(),
+	default QualifiedStatus qualifiedStatus() {
+		return new QualifiedStatus(status(),
 			deprecated() ? DeprecatedStatus.DEPRECATED : DeprecatedStatus.NOT_DEPRECATED);
 	}
 

@@ -33,10 +33,10 @@ abstract class AbstractApiReportWriter implements ApiReportWriter {
 	}
 
 	@Override
-	public void printDeclarationInfo(PrintWriter out, StatusDeprecated status) {
-		var declarations = switch (status.deprecated()) {
+	public void printDeclarationInfo(PrintWriter out, QualifiedStatus status) {
+		var declarations = switch (status.deprecatedStatus()) {
 			case ANY -> apiReport.declarations().entrySet().stream() //
-					.filter(entry -> entry.getKey().status() == status.status()) //
+					.filter(entry -> entry.getKey().apiStatus() == status.apiStatus()) //
 					.map(Map.Entry::getValue) //
 					.flatMap(Collection::stream) //
 					.sorted() //
@@ -49,14 +49,14 @@ abstract class AbstractApiReportWriter implements ApiReportWriter {
 		printDeclarationSection(status, declarations, out);
 	}
 
-	protected void printDeclarationSection(StatusDeprecated status, List<Declaration> declarations, PrintWriter out) {
+	protected void printDeclarationSection(QualifiedStatus status, List<Declaration> declarations, PrintWriter out) {
 		Map<String, List<Declaration>> declarationsByModule = declarations.stream() //
 				.collect(groupingBy(Declaration::moduleName, TreeMap::new, toList()));
 		if (declarationsByModule.isEmpty()) {
 			out.println(paragraph("NOTE: There are currently no %sAPIs annotated with %s." //
 					.formatted( //
-						status.deprecated() == DeprecatedStatus.DEPRECATED ? "deprecated " : "", //
-						code("@API(status = %s)".formatted(status.status().name())))));
+						status.deprecatedStatus() == DeprecatedStatus.DEPRECATED ? "deprecated " : "", //
+						code("@API(status = %s)".formatted(status.apiStatus().name())))));
 			return;
 		}
 		declarationsByModule.forEach((moduleName, moduleDeclarations) -> {

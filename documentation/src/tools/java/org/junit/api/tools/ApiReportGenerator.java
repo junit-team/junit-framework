@@ -83,10 +83,10 @@ class ApiReportGenerator {
 
 	// -------------------------------------------------------------------------
 
-	private static Map<StatusDeprecated, StreamOpener> parseArgs(String[] args) {
-		var outputByStatus = new HashMap<StatusDeprecated, StreamOpener>();
+	private static Map<QualifiedStatus, StreamOpener> parseArgs(String[] args) {
+		var outputByStatus = new HashMap<QualifiedStatus, StreamOpener>();
 		if (args.length == 0) {
-			outputByStatus.put(new StatusDeprecated(Status.EXPERIMENTAL, DeprecatedStatus.ANY), () -> null);
+			outputByStatus.put(new QualifiedStatus(Status.EXPERIMENTAL, DeprecatedStatus.ANY), () -> null);
 		}
 		else {
 			Arrays.stream(args) //
@@ -96,7 +96,7 @@ class ApiReportGenerator {
 						var status = Status.valueOf(statusParts[0]);
 						var deprecated = statusParts.length < 2 ? DeprecatedStatus.ANY
 								: DeprecatedStatus.valueOf(statusParts[1]);
-						var statusDeprecated = new StatusDeprecated(status, deprecated);
+						var statusDeprecated = new QualifiedStatus(status, deprecated);
 						outputByStatus.put(statusDeprecated, //
 							() -> parts.length < 2 //
 									? null //
@@ -112,25 +112,25 @@ class ApiReportGenerator {
 	}
 
 	private static ApiReport generateReport(ScanResult scanResult) {
-		var declarations = new HashMap<StatusDeprecated, List<Declaration>>();
+		var declarations = new HashMap<QualifiedStatus, List<Declaration>>();
 		for (var apiStatus : Status.values()) {
 			for (DeprecatedStatus deprecatedStatus : DeprecatedStatus.values()) {
-				declarations.put(new StatusDeprecated(apiStatus, deprecatedStatus), new ArrayList<>());
+				declarations.put(new QualifiedStatus(apiStatus, deprecatedStatus), new ArrayList<>());
 			}
 		}
 
 		var types = collectTypes(scanResult);
 		types.stream() //
 				.map(Declaration.Type::new) //
-				.forEach(type -> declarations.get(type.statusDeprecated()).add(type));
+				.forEach(type -> declarations.get(type.qualifiedStatus()).add(type));
 
 		collectMethods(scanResult) //
 				.map(Declaration.Method::new) //
-				.filter(method -> !declarations.get(method.statusDeprecated()) //
+				.filter(method -> !declarations.get(method.qualifiedStatus()) //
 						.contains(new Declaration.Type(method.classInfo()))) //
 				.forEach(method -> {
 					types.add(method.classInfo());
-					declarations.get(method.statusDeprecated()).add(method);
+					declarations.get(method.qualifiedStatus()).add(method);
 				});
 
 		return new ApiReport(types, declarations);

@@ -19,5 +19,5 @@ import io.github.classgraph.ClassInfo;
 /**
  * @since 1.0
  */
-record ApiReport(SortedSet<ClassInfo> types, Map<StatusDeprecated, List<Declaration>> declarations) {
+record ApiReport(SortedSet<ClassInfo> types, Map<QualifiedStatus, List<Declaration>> declarations) {
 }

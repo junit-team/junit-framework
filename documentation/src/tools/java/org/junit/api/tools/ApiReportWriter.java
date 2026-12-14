@@ -17,6 +17,6 @@ import java.io.PrintWriter;
  */
 interface ApiReportWriter {
 
-	void printDeclarationInfo(PrintWriter out, StatusDeprecated status);
+	void printDeclarationInfo(PrintWriter out, QualifiedStatus status);
 
 }

@@ -12,6 +12,6 @@ package org.junit.api.tools;
 
 import org.apiguardian.api.API;
 
-public record StatusDeprecated(API.Status status, DeprecatedStatus deprecated) {
+public record QualifiedStatus(API.Status apiStatus, DeprecatedStatus deprecatedStatus) {
 
 }
