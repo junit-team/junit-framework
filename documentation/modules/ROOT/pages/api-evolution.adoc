@@ -73,6 +73,13 @@ will likely be removed in an upcoming major release.
 
 include::partial$stable-deprecated-apis-table.adoc[][[deprecated-apis]]
 
+[[semantic-versioning]]
+== Semantic Versioning
+
+JUnit uses {SemanticVersioning}. For the purposes of Semantic Versioning the public
+API is defined as all publicly available `STABLE` interfaces, classes, constants, and
+methods.
+
 [[tooling]]
 == @API Tooling Support
 
