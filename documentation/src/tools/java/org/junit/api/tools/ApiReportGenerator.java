@@ -183,7 +183,19 @@ class ApiReportGenerator {
 	private static Stream<MethodInfo> collectMethods(ScanResult scanResult) {
 		return scanResult.getClassesWithMethodAnnotation(API.class).stream() //
 				.flatMap(type -> type.getDeclaredMethodAndConstructorInfo().stream()) //
-				.filter(m -> m.getAllAnnotationInfo(API.class) != null);
+				.filter(m -> hasAPiAnnotation(m) || (classHasApiAnnotation(m) && isDeprecated(m)));
+	}
+
+	private static boolean classHasApiAnnotation(MethodInfo m) {
+		return m.getClassInfo().getAllAnnotationInfo(API.class) != null;
+	}
+
+	private static boolean isDeprecated(MethodInfo m) {
+		return m.getAllAnnotationInfo(Deprecated.class) != null;
+	}
+
+	private static boolean hasAPiAnnotation(MethodInfo m) {
+		return m.getAllAnnotationInfo(API.class) != null;
 	}
 
 	private ApiReportGenerator() {

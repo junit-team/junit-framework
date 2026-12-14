@@ -19,10 +19,12 @@ import io.github.classgraph.AnnotationEnumValue;
 import io.github.classgraph.AnnotationInfo;
 import io.github.classgraph.AnnotationParameterValueList;
 import io.github.classgraph.ClassInfo;
+import io.github.classgraph.HasAnnotations;
 import io.github.classgraph.MethodInfo;
 
 import org.apiguardian.api.API;
 import org.apiguardian.api.API.Status;
+import org.jspecify.annotations.NonNull;
 
 sealed interface Declaration extends Comparable<Declaration> {
 
@@ -165,7 +167,7 @@ sealed interface Declaration extends Comparable<Declaration> {
 
 		@Override
 		public Status status() {
-			return readStatus(getParameterValues());
+			return Declaration.readStatus(getApiParameterValues());
 		}
 
 		@Override
@@ -175,20 +177,28 @@ sealed interface Declaration extends Comparable<Declaration> {
 
 		@Override
 		public String since() {
-			return readSince(getParameterValues());
+			return Declaration.readSince(getApiParameterValues());
 		}
 
 		@Override
 		public Optional<String> deprecatedSince() {
-			return getDeprecatedParameterValues().map(Declaration::readSince);
+			return getDeprecatedParameterValues(methodInfo) //
+					.map(Declaration::readSince);
 		}
 
-		private AnnotationParameterValueList getParameterValues() {
-			return requireNonNull(methodInfo.getAllAnnotationInfo(API.class)).getParameterValues();
+		private @NonNull AnnotationParameterValueList getApiParameterValues() {
+			return getApiParameterValues(methodInfo) //
+					.orElseGet(() -> getApiParameterValues(requireNonNull(methodInfo.getClassInfo())) //
+							.orElseThrow());
 		}
 
-		private Optional<AnnotationParameterValueList> getDeprecatedParameterValues() {
-			return Optional.ofNullable(methodInfo.getAllAnnotationInfo(Deprecated.class)) //
+		private Optional<AnnotationParameterValueList> getApiParameterValues(HasAnnotations hasAnnotations) {
+			return Optional.ofNullable(hasAnnotations.getAllAnnotationInfo(API.class)) //
+					.map(AnnotationInfo::getDeclaredParameterValues);
+		}
+
+		private Optional<AnnotationParameterValueList> getDeprecatedParameterValues(HasAnnotations hasAnnotations) {
+			return Optional.ofNullable(hasAnnotations.getAllAnnotationInfo(Deprecated.class)) //
 					.map(AnnotationInfo::getParameterValues);
 		}
 

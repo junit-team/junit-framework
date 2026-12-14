@@ -49,26 +49,29 @@ deprecated and will be removed in the future.
 == Experimental APIs
 
 The following tables list which APIs are currently designated as _experimental_ via
-`@API(status = EXPERIMENTAL)`. Caution should be taken when relying on such APIs.
+`@API(status = EXPERIMENTAL)`. Caution should be taken when relying on such APIs. They
+may be removed in an upcoming minor release without prior notice.
 
 include::partial$experimental-apis-table.adoc[]
-
-[[deprecated-apis]]
-== Deprecated APIs
-
-The following tables list which stable APIs are currently designated as _deprecated_ via
-`@Deprecated`. You should avoid using deprecated APIs whenever possible, since such APIs
-will likely be removed in an upcoming major release.
-
-include::partial$stable-deprecated-apis-table.adoc[][[deprecated-apis]]
 
 == Maintained APIs
 
 The following tables list which APIs are currently designated as _maintained_ via
 `@API(status = MAINTAINED)`. You should avoid using maintained APIs if you need long-term
-compatibility.
+compatibility. Additionally, APIs with a deprecated version are deprecated. You should
+avoid using deprecated APIs whenever possible, since such APIs will likely be removed in
+an upcoming minor release.
 
 include::partial$maintained-apis-table.adoc[]
+
+[[deprecated-apis]]
+== Stable Deprecated APIs
+
+The following tables list which _stable_ APIs are currently designated as _deprecated_ via
+`@Deprecated`. You should avoid using deprecated APIs whenever possible, since such APIs
+will likely be removed in an upcoming major release.
+
+include::partial$stable-deprecated-apis-table.adoc[][[deprecated-apis]]
 
 [[tooling]]
 == @API Tooling Support

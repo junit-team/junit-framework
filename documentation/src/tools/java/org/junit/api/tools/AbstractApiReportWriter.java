@@ -36,7 +36,7 @@ abstract class AbstractApiReportWriter implements ApiReportWriter {
 		var selectedDeclarations = this.apiReport.declarations() //
 				.get(status.status()) //
 				.stream() //
-				.filter(declaration -> switch (status.deprecated()){
+				.filter(declaration -> switch (status.deprecated()) {
 					case ANY -> true;
 					case DEPRECATED -> declaration.deprecated();
 				}) //
