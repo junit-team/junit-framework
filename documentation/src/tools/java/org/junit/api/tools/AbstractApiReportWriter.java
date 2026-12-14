@@ -16,6 +16,7 @@ import static java.util.stream.Collectors.toList;
 import java.io.PrintWriter;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import org.apiguardian.api.API.Status;
@@ -34,11 +35,14 @@ abstract class AbstractApiReportWriter implements ApiReportWriter {
 	}
 
 	@Override
-	public void printDeclarationInfo(PrintWriter out, Status status) {
-		printDeclarationSection(status, this.apiReport.declarations().get(status), out);
+	public void printDeclarationInfo(PrintWriter out, Set<Status> statuses) {
+		statuses.forEach(
+			status -> printDeclarationSection(statuses, status, this.apiReport.declarations().get(status), out));
 	}
 
-	protected void printDeclarationSection(Status status, List<Declaration> declarations, PrintWriter out) {
+	protected void printDeclarationSection(Set<Status> statuses, Status status, List<Declaration> declarations,
+			PrintWriter out) {
+		printDeclarationSectionHeader(statuses, status, declarations, out);
 		Map<String, List<Declaration>> declarationsByModule = declarations.stream() //
 				.collect(groupingBy(Declaration::moduleName, TreeMap::new, toList()));
 		if (declarationsByModule.isEmpty()) {
@@ -60,6 +64,19 @@ abstract class AbstractApiReportWriter implements ApiReportWriter {
 						out.println();
 					});
 		});
+	}
+
+	protected void printDeclarationSectionHeader(Set<Status> statuses, Status status, List<Declaration> declarations,
+			PrintWriter out) {
+		if (statuses.size() < 2) {
+			// omit section header when only a single status is printed
+			return;
+		}
+		out.println(h2("@API(%s)".formatted(status)));
+		out.println();
+		out.println(paragraph(
+			"Discovered %d %s declarations.".formatted(declarations.size(), code("@API(%s)".formatted(status)))));
+		out.println();
 	}
 
 	protected abstract String h1(String header);

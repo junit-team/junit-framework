@@ -11,6 +11,7 @@
 package org.junit.api.tools;
 
 import java.io.PrintWriter;
+import java.util.Set;
 
 import org.apiguardian.api.API.Status;
 
@@ -19,6 +20,6 @@ import org.apiguardian.api.API.Status;
  */
 interface ApiReportWriter {
 
-	void printDeclarationInfo(PrintWriter out, Status status);
+	void printDeclarationInfo(PrintWriter out, Set<Status> statuses);
 
 }
