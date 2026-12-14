@@ -57,6 +57,8 @@ sealed interface Declaration extends Comparable<Declaration> {
 
 	boolean deprecated();
 
+	ClassInfo classInfo();
+
 	record Type(ClassInfo classInfo) implements Declaration {
 
 		@Override

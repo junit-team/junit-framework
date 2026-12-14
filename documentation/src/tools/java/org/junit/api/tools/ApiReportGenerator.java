@@ -115,37 +115,59 @@ class ApiReportGenerator {
 	}
 
 	private static ApiReport generateReport(ScanResult scanResult) {
-		var declarations = new HashMap<QualifiedStatus, List<Declaration>>();
-		for (var apiStatus : Status.values()) {
-			for (DeprecatedStatus deprecatedStatus : DeprecatedStatus.values()) {
-				declarations.put(new QualifiedStatus(apiStatus, deprecatedStatus), new ArrayList<>());
-			}
-		}
-
+		var declarations = new Declarations();
 		var types = collectTypes(scanResult);
 		types.stream() //
 				.map(Declaration.Type::new) //
-				.forEach(type -> declarations.get(type.qualifiedStatus()).add(type));
+				.forEach(declarations::add);
 
 		collectMethods(scanResult) //
 				.map(Declaration.Method::new) //
-				.filter(method -> !declarations.get(method.qualifiedStatus()) //
-						.contains(new Declaration.Type(method.classInfo()))) //
+				.filter(declarations::containsSummarizingTypeDeclaration) //
 				.forEach(method -> {
 					types.add(method.classInfo());
-					declarations.get(method.qualifiedStatus()).add(method);
+					declarations.add(method);
 				});
 
 		collectFields(scanResult) //
 				.map(Declaration.Field::new) //
-				.filter(method -> !declarations.get(method.qualifiedStatus()) //
-						.contains(new Declaration.Type(method.classInfo()))) //
+				.filter(declarations::containsSummarizingTypeDeclaration) //
 				.forEach(method -> {
 					types.add(method.classInfo());
-					declarations.get(method.qualifiedStatus()).add(method);
+					declarations.add(method);
 				});
 
-		return new ApiReport(types, declarations);
+		collectEnumValues(scanResult) //
+				.map(Declaration.Field::new) //
+				.filter(declarations::containsSummarizingTypeDeclaration) //
+				.forEach(method -> {
+					types.add(method.classInfo());
+					declarations.add(method);
+				});
+
+		return new ApiReport(types, declarations.byQualifiedStatus);
+	}
+
+	private static class Declarations {
+
+		private final Map<QualifiedStatus, List<Declaration>> byQualifiedStatus = new HashMap<>();
+
+		Declarations() {
+			for (var apiStatus : Status.values()) {
+				for (DeprecatedStatus deprecatedStatus : DeprecatedStatus.values()) {
+					byQualifiedStatus.put(new QualifiedStatus(apiStatus, deprecatedStatus), new ArrayList<>());
+				}
+			}
+		}
+
+		boolean containsSummarizingTypeDeclaration(Declaration declaration) {
+			return byQualifiedStatus.get(declaration.qualifiedStatus()) //
+					.contains(new Declaration.Type(declaration.classInfo()));
+		}
+
+		public void add(Declaration declaration) {
+			byQualifiedStatus.get(declaration.qualifiedStatus()).add(declaration);
+		}
 	}
 
 	private static ScanResult scanClasspath() {
@@ -201,6 +223,12 @@ class ApiReportGenerator {
 	private static Stream<FieldInfo> collectFields(ScanResult scanResult) {
 		return scanResult.getClassesWithFieldAnnotation(API.class).stream() //
 				.flatMap(type -> type.getFieldInfo().stream()) //
+				.filter(m -> hasAPiAnnotation(m) || (classHasApiAnnotation(m) && isDeprecated(m)));
+	}
+
+	private static Stream<FieldInfo> collectEnumValues(ScanResult scanResult) {
+		return scanResult.getClassesWithFieldAnnotation(API.class).stream() //
+				.filter(ClassInfo::isEnum).flatMap(type -> type.getEnumConstants().stream()) //
 				.filter(m -> hasAPiAnnotation(m) || (classHasApiAnnotation(m) && isDeprecated(m)));
 	}
 
