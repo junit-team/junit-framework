@@ -11,6 +11,7 @@
 package org.junit.api.tools;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 
@@ -34,6 +35,8 @@ import java.util.stream.Stream;
 
 import io.github.classgraph.ClassGraph;
 import io.github.classgraph.ClassInfo;
+import io.github.classgraph.ClassMemberInfo;
+import io.github.classgraph.FieldInfo;
 import io.github.classgraph.MethodInfo;
 import io.github.classgraph.ScanResult;
 
@@ -133,6 +136,15 @@ class ApiReportGenerator {
 					declarations.get(method.qualifiedStatus()).add(method);
 				});
 
+		collectFields(scanResult) //
+				.map(Declaration.Field::new) //
+				.filter(method -> !declarations.get(method.qualifiedStatus()) //
+						.contains(new Declaration.Type(method.classInfo()))) //
+				.forEach(method -> {
+					types.add(method.classInfo());
+					declarations.get(method.qualifiedStatus()).add(method);
+				});
+
 		return new ApiReport(types, declarations);
 	}
 
@@ -146,7 +158,8 @@ class ApiReportGenerator {
 				.disableNestedJarScanning() //
 				.enableClassInfo() //
 				.enableMethodInfo() //
-				.enableAnnotationInfo(); //
+				.enableAnnotationInfo() //
+				.enableFieldInfo();
 		var apiClasspath = System.getProperty("api.modulePath");
 		var apiModules = System.getProperty("api.moduleNames");
 		if (apiClasspath != null && apiModules != null) {
@@ -185,15 +198,22 @@ class ApiReportGenerator {
 				.filter(m -> hasAPiAnnotation(m) || (classHasApiAnnotation(m) && isDeprecated(m)));
 	}
 
-	private static boolean classHasApiAnnotation(MethodInfo m) {
-		return m.getClassInfo().getAllAnnotationInfo(API.class) != null;
+	private static Stream<FieldInfo> collectFields(ScanResult scanResult) {
+		return scanResult.getClassesWithFieldAnnotation(API.class).stream() //
+				.flatMap(type -> type.getFieldInfo().stream()) //
+				.filter(m -> hasAPiAnnotation(m) || (classHasApiAnnotation(m) && isDeprecated(m)));
 	}
 
-	private static boolean isDeprecated(MethodInfo m) {
+	private static boolean classHasApiAnnotation(ClassMemberInfo m) {
+		var classInfo = requireNonNull(m.getClassInfo());
+		return classInfo.getAllAnnotationInfo(API.class) != null;
+	}
+
+	private static boolean isDeprecated(ClassMemberInfo m) {
 		return m.getAllAnnotationInfo(Deprecated.class) != null;
 	}
 
-	private static boolean hasAPiAnnotation(MethodInfo m) {
+	private static boolean hasAPiAnnotation(ClassMemberInfo m) {
 		return m.getAllAnnotationInfo(API.class) != null;
 	}
 
