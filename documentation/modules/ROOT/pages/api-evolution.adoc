@@ -31,8 +31,8 @@ following values.
                      notice in the next minor release.
 | `MAINTAINED`     | Intended for features that will not be changed in a backwards-
                      incompatible way for *at least* the next minor release of the
-                     current major version. If scheduled for removal, it will be
-                     deprecated first.
+                     current major version. It might be promoted to `STABLE` or scheduled
+                     for removal. If scheduled for removal, it will be deprecated first.
 | `STABLE`         | Intended for features that will not be changed in a backwards-
                      incompatible way in the current major version (`6.*`). If scheduled
                      for removal, it will be deprecated first.
@@ -42,7 +42,7 @@ If the `@API` annotation is present on a type, it is considered to be applicable
 public members of that type as well. A member is allowed to declare a different `status`
 value of lower stability.
 
-Additionally, each element may also be annotated with `@Deprecated` to signal that it is
+Additionally, each member may also be annotated with `@Deprecated` to signal that it is
 deprecated and will be removed in the future.
 
 [[experimental-apis]]
