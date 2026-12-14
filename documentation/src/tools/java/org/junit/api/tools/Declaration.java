@@ -13,7 +13,10 @@ package org.junit.api.tools;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.joining;
 
+import java.util.Optional;
+
 import io.github.classgraph.AnnotationEnumValue;
+import io.github.classgraph.AnnotationInfo;
 import io.github.classgraph.AnnotationParameterValueList;
 import io.github.classgraph.ClassInfo;
 import io.github.classgraph.MethodInfo;
@@ -37,10 +40,14 @@ sealed interface Declaration extends Comparable<Declaration> {
 
 	String since();
 
+	Optional<String> deprecatedSince();
+
 	@Override
 	default int compareTo(Declaration o) {
 		return fullName().compareTo(o.fullName());
 	}
+
+	boolean deprecated();
 
 	record Type(ClassInfo classInfo) implements Declaration {
 
@@ -82,12 +89,27 @@ sealed interface Declaration extends Comparable<Declaration> {
 		}
 
 		@Override
+		public boolean deprecated() {
+			return classInfo.getAllAnnotationInfo(Deprecated.class) != null;
+		}
+
+		@Override
 		public String since() {
 			return readSince(getParameterValues());
 		}
 
+		@Override
+		public Optional<String> deprecatedSince() {
+			return getDeprecatedParameterValues().map(Declaration::readSince);
+		}
+
 		private AnnotationParameterValueList getParameterValues() {
 			return requireNonNull(classInfo.getAllAnnotationInfo(API.class)).getParameterValues();
+		}
+
+		private Optional<AnnotationParameterValueList> getDeprecatedParameterValues() {
+			return Optional.ofNullable(classInfo.getAllAnnotationInfo(Deprecated.class)) //
+					.map(AnnotationInfo::getParameterValues);
 		}
 	}
 
@@ -147,12 +169,27 @@ sealed interface Declaration extends Comparable<Declaration> {
 		}
 
 		@Override
+		public boolean deprecated() {
+			return methodInfo.getAllAnnotationInfo(Deprecated.class) != null;
+		}
+
+		@Override
 		public String since() {
 			return readSince(getParameterValues());
 		}
 
+		@Override
+		public Optional<String> deprecatedSince() {
+			return getDeprecatedParameterValues().map(Declaration::readSince);
+		}
+
 		private AnnotationParameterValueList getParameterValues() {
 			return requireNonNull(methodInfo.getAllAnnotationInfo(API.class)).getParameterValues();
+		}
+
+		private Optional<AnnotationParameterValueList> getDeprecatedParameterValues() {
+			return Optional.ofNullable(methodInfo.getAllAnnotationInfo(Deprecated.class)) //
+					.map(AnnotationInfo::getParameterValues);
 		}
 
 		public ClassInfo classInfo() {

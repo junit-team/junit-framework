@@ -16,10 +16,7 @@ import static java.util.stream.Collectors.toList;
 import java.io.PrintWriter;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
-
-import org.apiguardian.api.API.Status;
 
 /**
  * @since 1.0
@@ -35,17 +32,26 @@ abstract class AbstractApiReportWriter implements ApiReportWriter {
 	}
 
 	@Override
-	public void printDeclarationInfo(PrintWriter out, Status status) {
-		printDeclarationSection(status, this.apiReport.declarations().get(status), out);
+	public void printDeclarationInfo(PrintWriter out, StatusDeprecated status) {
+		var selectedDeclarations = this.apiReport.declarations() //
+				.get(status.status()) //
+				.stream() //
+				.filter(declaration -> switch (status.deprecated()){
+					case ANY -> true;
+					case DEPRECATED -> declaration.deprecated();
+				}) //
+				.toList();
+		printDeclarationSection(status, selectedDeclarations, out);
 	}
 
-	protected void printDeclarationSection(Status status, List<Declaration> declarations,
-			PrintWriter out) {
+	protected void printDeclarationSection(StatusDeprecated status, List<Declaration> declarations, PrintWriter out) {
 		Map<String, List<Declaration>> declarationsByModule = declarations.stream() //
 				.collect(groupingBy(Declaration::moduleName, TreeMap::new, toList()));
 		if (declarationsByModule.isEmpty()) {
-			out.println(paragraph("NOTE: There are currently no APIs annotated with %s.".formatted(
-				code("@API(status = %s)".formatted(status.name())))));
+			out.println(paragraph("NOTE: There are currently no %sAPIs annotated with %s." //
+					.formatted( //
+						status.deprecated() == DeprecatedStatus.DEPRECATED ? "deprecated " : "", //
+						code("@API(status = %s)".formatted(status.status().name())))));
 			return;
 		}
 		declarationsByModule.forEach((moduleName, moduleDeclarations) -> {
