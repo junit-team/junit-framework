@@ -289,8 +289,8 @@ tasks {
 		argumentProviders += CommandLineArgumentProvider {
 			listOf(
 				"STABLE+DEPRECATED=${stableDeprecatedFile.get().asFile.absolutePath}",
-				"EXPERIMENTAL=${experimentalFile.get().asFile.absolutePath}",
-				"MAINTAINED=${maintainedFile.get().asFile.absolutePath}",
+				"EXPERIMENTAL+ANY=${experimentalFile.get().asFile.absolutePath}",
+				"MAINTAINED+ANY=${maintainedFile.get().asFile.absolutePath}",
 			)
 		}
 		outputs.cacheIf { true }

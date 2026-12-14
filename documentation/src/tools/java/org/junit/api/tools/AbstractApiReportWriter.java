@@ -14,6 +14,7 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
 import java.io.PrintWriter;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -33,15 +34,19 @@ abstract class AbstractApiReportWriter implements ApiReportWriter {
 
 	@Override
 	public void printDeclarationInfo(PrintWriter out, StatusDeprecated status) {
-		var selectedDeclarations = this.apiReport.declarations() //
-				.get(status.status()) //
-				.stream() //
-				.filter(declaration -> switch (status.deprecated()) {
-					case ANY -> true;
-					case DEPRECATED -> declaration.deprecated();
-				}) //
-				.toList();
-		printDeclarationSection(status, selectedDeclarations, out);
+		var declarations = switch (status.deprecated()) {
+			case ANY -> apiReport.declarations().entrySet().stream() //
+					.filter(entry -> entry.getKey().status() == status.status()) //
+					.map(Map.Entry::getValue) //
+					.flatMap(Collection::stream) //
+					.sorted() //
+					.distinct() //
+					.toList();
+			case DEPRECATED, NOT_DEPRECATED -> apiReport.declarations().get(status).stream() //
+					.sorted() //
+					.toList();
+		};
+		printDeclarationSection(status, declarations, out);
 	}
 
 	protected void printDeclarationSection(StatusDeprecated status, List<Declaration> declarations, PrintWriter out) {

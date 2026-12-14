@@ -25,7 +25,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -113,26 +112,26 @@ class ApiReportGenerator {
 	}
 
 	private static ApiReport generateReport(ScanResult scanResult) {
-		Map<Status, List<Declaration>> declarations = new EnumMap<>(Status.class);
-		for (var status : Status.values()) {
-			declarations.put(status, new ArrayList<>());
+		var declarations = new HashMap<StatusDeprecated, List<Declaration>>();
+		for (var apiStatus : Status.values()) {
+			for (DeprecatedStatus deprecatedStatus : DeprecatedStatus.values()) {
+				declarations.put(new StatusDeprecated(apiStatus, deprecatedStatus), new ArrayList<>());
+			}
 		}
 
 		var types = collectTypes(scanResult);
 		types.stream() //
 				.map(Declaration.Type::new) //
-				.forEach(type -> declarations.get(type.status()).add(type));
+				.forEach(type -> declarations.get(type.statusDeprecated()).add(type));
 
 		collectMethods(scanResult) //
 				.map(Declaration.Method::new) //
-				.filter(method -> !declarations.get(method.status()) //
+				.filter(method -> !declarations.get(method.statusDeprecated()) //
 						.contains(new Declaration.Type(method.classInfo()))) //
 				.forEach(method -> {
 					types.add(method.classInfo());
-					declarations.get(method.status()).add(method);
+					declarations.get(method.statusDeprecated()).add(method);
 				});
-
-		declarations.values().forEach(list -> list.sort(null));
 
 		return new ApiReport(types, declarations);
 	}

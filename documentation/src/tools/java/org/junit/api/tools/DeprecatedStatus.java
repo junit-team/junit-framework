@@ -11,5 +11,5 @@
 package org.junit.api.tools;
 
 public enum DeprecatedStatus {
-	ANY, DEPRECATED
+	ANY, DEPRECATED, NOT_DEPRECATED
 }
