@@ -91,12 +91,14 @@ class ApiReportGenerator {
 		else {
 			Arrays.stream(args) //
 					.map(arg -> arg.split("=", 2)) //
-					.forEach(parts -> outputByStatus.put(//
-						Status.valueOf(parts[0]), //
-						() -> parts.length < 2 //
-								? null //
-								: new BufferedOutputStream(Files.newOutputStream(Path.of(parts[1]))) //
-					));
+					.forEach(parts -> {
+						outputByStatus.put(//
+								Status.valueOf(parts[0]), //
+								() -> parts.length < 2 //
+										? null //
+										: new BufferedOutputStream(Files.newOutputStream(Path.of(parts[1]))) //
+						);
+					});
 		}
 		return outputByStatus;
 	}
