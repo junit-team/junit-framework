@@ -14,7 +14,7 @@ classes, and methods.
 == API Version and Status
 
 Every published artifact has a version number `<major>.<minor>.<patch>`, and all publicly
-available interfaces, classes, and methods are annotated with {API} from the
+available interfaces, classes, constants, and methods are annotated with {API} from the
 {API_Guardian} project. The annotation's `status` attribute can be assigned one of the
 following values.
 
