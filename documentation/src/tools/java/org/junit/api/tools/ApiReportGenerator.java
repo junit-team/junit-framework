@@ -12,6 +12,7 @@ package org.junit.api.tools;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNull;
+import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 
@@ -115,59 +116,28 @@ class ApiReportGenerator {
 	}
 
 	private static ApiReport generateReport(ScanResult scanResult) {
-		var declarations = new Declarations();
-		var types = collectTypes(scanResult);
-		types.stream() //
-				.map(Declaration.Type::new) //
-				.forEach(declarations::add);
-
-		collectMethods(scanResult) //
-				.map(Declaration.Method::new) //
-				.filter(declarations::containsSummarizingTypeDeclaration) //
-				.forEach(method -> {
-					types.add(method.classInfo());
-					declarations.add(method);
-				});
-
-		collectFields(scanResult) //
-				.map(Declaration.Field::new) //
-				.filter(declarations::containsSummarizingTypeDeclaration) //
-				.forEach(method -> {
-					types.add(method.classInfo());
-					declarations.add(method);
-				});
-
-		collectEnumValues(scanResult) //
-				.map(Declaration.Field::new) //
-				.filter(declarations::containsSummarizingTypeDeclaration) //
-				.forEach(method -> {
-					types.add(method.classInfo());
-					declarations.add(method);
-				});
-
-		return new ApiReport(types, declarations.byQualifiedStatus);
-	}
-
-	private static class Declarations {
-
-		private final Map<QualifiedStatus, List<Declaration>> byQualifiedStatus = new HashMap<>();
-
-		Declarations() {
-			for (var apiStatus : Status.values()) {
-				for (DeprecatedStatus deprecatedStatus : DeprecatedStatus.values()) {
-					byQualifiedStatus.put(new QualifiedStatus(apiStatus, deprecatedStatus), new ArrayList<>());
-				}
+		var declarations = new HashMap<QualifiedStatus, List<Declaration>>();
+		for (var apiStatus : Status.values()) {
+			for (DeprecatedStatus deprecatedStatus : DeprecatedStatus.values()) {
+				declarations.put(new QualifiedStatus(apiStatus, deprecatedStatus), new ArrayList<>());
 			}
 		}
 
-		boolean containsSummarizingTypeDeclaration(Declaration declaration) {
-			return byQualifiedStatus.get(declaration.qualifiedStatus()) //
-					.contains(new Declaration.Type(declaration.classInfo()));
-		}
+		var types = collectTypes(scanResult);
 
-		public void add(Declaration declaration) {
-			byQualifiedStatus.get(declaration.qualifiedStatus()).add(declaration);
-		}
+		types.stream() //
+				.map(Declaration.Type::new) //
+				.forEach(declaration -> declarations.get(declaration.qualifiedStatus()).add(declaration));
+
+		collectMembers(scanResult) //
+				.filter(declaration -> declarations.get(declaration.qualifiedStatus()) //
+						.contains(new Declaration.Type(declaration.classInfo()))) //
+				.forEach(member -> {
+					types.add(member.classInfo());
+					declarations.get(member.qualifiedStatus()).add(member);
+				});
+
+		return new ApiReport(types, declarations);
 	}
 
 	private static ScanResult scanClasspath() {
@@ -212,6 +182,17 @@ class ApiReportGenerator {
 		});
 
 		return types;
+	}
+
+	private static Stream<Declaration> collectMembers(ScanResult scanResult) {
+		return Stream.of( //
+			collectMethods(scanResult) //
+					.map(Declaration.Method::new), //
+			collectFields(scanResult) //
+					.map(Declaration.Field::new), //
+			collectEnumValues(scanResult) //
+					.map(Declaration.Field::new) //
+		).flatMap(identity());
 	}
 
 	private static Stream<MethodInfo> collectMethods(ScanResult scanResult) {
