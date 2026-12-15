@@ -18,6 +18,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * @since 1.0
@@ -34,31 +37,20 @@ abstract class AbstractApiReportWriter implements ApiReportWriter {
 
 	@Override
 	public void printDeclarationInfo(PrintWriter out, QualifiedStatus status) {
-		var declarations = switch (status.deprecatedStatus()) {
-			case ANY -> apiReport.declarations().entrySet().stream() //
-					.filter(entry -> entry.getKey().apiStatus() == status.apiStatus()) //
-					.map(Map.Entry::getValue) //
-					.flatMap(Collection::stream) //
-					.sorted() //
-					.distinct() //
-					.toList();
-			case DEPRECATED, NOT_DEPRECATED -> apiReport.declarations().get(status).stream() //
-					.sorted() //
-					.toList();
-		};
-		printDeclarationSection(status, declarations, out);
-	}
-
-	protected void printDeclarationSection(QualifiedStatus status, List<Declaration> declarations, PrintWriter out) {
-		Map<String, List<Declaration>> declarationsByModule = declarations.stream() //
+		var declarationsByModule = declarationsMatching(status) //
+				.sorted() //
 				.collect(groupingBy(Declaration::moduleName, TreeMap::new, toList()));
+
 		if (declarationsByModule.isEmpty()) {
+			var deprecatedStatusText = switch (status.deprecatedStatus()) {
+				case ANY, NOT_DEPRECATED -> "";
+				case DEPRECATED -> "deprecated ";
+			};
 			out.println(paragraph("NOTE: There are currently no %sAPIs annotated with %s." //
-					.formatted( //
-						status.deprecatedStatus() == DeprecatedStatus.DEPRECATED ? "deprecated " : "", //
-						code("@API(status = %s)".formatted(status.apiStatus().name())))));
+					.formatted(deprecatedStatusText, code("@API(status = %s)".formatted(status.apiStatus().name())))));
 			return;
 		}
+
 		declarationsByModule.forEach((moduleName, moduleDeclarations) -> {
 			out.println(h3("Module " + moduleName));
 			out.println();
@@ -73,6 +65,16 @@ abstract class AbstractApiReportWriter implements ApiReportWriter {
 						out.println();
 					});
 		});
+	}
+
+	private Stream<Declaration> declarationsMatching(QualifiedStatus status) {
+		return switch (status.deprecatedStatus()) {
+			case ANY -> apiReport.declarations().entrySet().stream() //
+					.filter(entry -> entry.getKey().apiStatus() == status.apiStatus()) //
+					.map(Map.Entry::getValue) //
+					.flatMap(Collection::stream);
+			case DEPRECATED, NOT_DEPRECATED -> apiReport.declarations().get(status).stream();
+		};
 	}
 
 	protected abstract String h1(String header);
