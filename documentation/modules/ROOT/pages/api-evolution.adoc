@@ -76,7 +76,7 @@ include::partial$stable-deprecated-apis-table.adoc[][[deprecated-apis]]
 [[semantic-versioning]]
 == Semantic Versioning
 
-Since version 6.2, JUnit uses {SemanticVersioning} in addition to the lifecycle defined
+Since version 6.2, JUnit uses {SemanticVersioning} in addition to the lifecycles defined
 above. For the purposes of Semantic Versioning the public API is defined as all publicly
 available `STABLE` interfaces, classes, constants, and methods.
 
