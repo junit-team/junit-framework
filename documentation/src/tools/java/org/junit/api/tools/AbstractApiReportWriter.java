@@ -15,12 +15,9 @@ import static java.util.stream.Collectors.toList;
 
 import java.io.PrintWriter;
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Stream;
-
-import org.jspecify.annotations.NonNull;
 
 /**
  * @since 1.0
