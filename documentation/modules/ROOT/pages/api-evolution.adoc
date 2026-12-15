@@ -8,7 +8,7 @@ extension writers and tool builders. That made changing JUnit 4 especially diffi
 sometimes impossible.
 
 That's why JUnit now uses a defined lifecycle for all publicly available interfaces,
-classes, and methods.
+classes, constants, and methods.
 
 [[version-and-status]]
 == API Version and Status
