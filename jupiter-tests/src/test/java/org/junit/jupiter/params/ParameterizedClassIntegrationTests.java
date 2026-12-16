@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -800,6 +801,15 @@ public class ParameterizedClassIntegrationTests extends AbstractJupiterTestEngin
 			var results = executeTestsForClass(classTemplateClass);
 
 			results.allEvents().assertStatistics(stats -> stats.started(5).succeeded(5));
+		}
+
+		@Test
+		void supportsInjectingNullIntoLifecycleMethods() {
+
+			var results = executeTestsForClass(NullLifecycleMethodArgumentTestCase.class);
+
+			results.allEvents().assertStatistics(stats -> stats.started(4).succeeded(4));
+			assertThat(allReportEntries(results).map(it -> it.get("value"))).containsExactly("before", "after");
 		}
 
 		@ParameterizedTest
@@ -2218,6 +2228,32 @@ public class ParameterizedClassIntegrationTests extends AbstractJupiterTestEngin
 		@Test
 		void test2() {
 			this.counter.incrementAndGet();
+		}
+	}
+
+	@ParameterizedClass
+	@NullSource
+	static class NullLifecycleMethodArgumentTestCase {
+
+		@Parameter
+		@Nullable
+		String value = "not injected";
+
+		@BeforeParameterizedClassInvocation
+		static void before(@Nullable String value, TestReporter reporter) {
+			assertNull(value);
+			reporter.publishEntry("before");
+		}
+
+		@Test
+		void test() {
+			assertNull(value);
+		}
+
+		@AfterParameterizedClassInvocation
+		static void after(@Nullable String value, TestReporter reporter) {
+			assertNull(value);
+			reporter.publishEntry("after");
 		}
 	}
 
