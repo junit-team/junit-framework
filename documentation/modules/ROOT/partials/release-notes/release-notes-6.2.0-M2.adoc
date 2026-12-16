@@ -70,6 +70,8 @@ repository on GitHub.
 * `@CsvSource` and `@CsvFileSource` now preserve unquoted fields containing only
   whitespace instead of converting them to `null` when `ignoreLeadingAndTrailingWhitespace`
   is set to `false`.
+* Restore support for injecting `null` arguments into reference type parameters of
+  `@BeforeParameterizedClassInvocation` and `@AfterParameterizedClassInvocation` methods.
 
 [[v6.2.0-M2-junit-jupiter-deprecations-and-breaking-changes]]
 ==== Deprecations and Breaking Changes
