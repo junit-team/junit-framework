@@ -99,7 +99,7 @@ class CsvReaderFactory {
 			if (quoted && field.isEmpty() && !emptyValue.isEmpty()) {
 				return emptyValue;
 			}
-			if (!quoted && field.isBlank()) {
+			if (!quoted && (ignoreLeadingAndTrailingWhitespaces ? field.isBlank() : field.isEmpty())) {
 				return NULL_MARKER;
 			}
 			String modifiedField = (!quoted && ignoreLeadingAndTrailingWhitespaces) ? field.trim() : field;

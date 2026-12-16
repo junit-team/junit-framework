@@ -67,6 +67,9 @@ repository on GitHub.
   published for an enclosing container in the meantime. If the container or test is
   skipped, they are discarded and a warning is logged instead. The same applies to
   entries and files published after the container or test has finished.
+* `@CsvSource` and `@CsvFileSource` now preserve unquoted fields containing only
+  whitespace instead of converting them to `null` when `ignoreLeadingAndTrailingWhitespace`
+  is set to `false`.
 
 [[v6.2.0-M2-junit-jupiter-deprecations-and-breaking-changes]]
 ==== Deprecations and Breaking Changes
