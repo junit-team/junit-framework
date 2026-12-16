@@ -311,6 +311,15 @@ class CsvArgumentsProviderTests {
 	}
 
 	@Test
+	void distinguishesWhitespaceOnlyFieldsFromEmptyFieldsWhenTrimmingIsDisabled() {
+		var annotation = csvSource().lines("a,   ,b", "a,,b").ignoreLeadingAndTrailingWhitespace(false).build();
+
+		var arguments = provideArguments(annotation);
+
+		assertThat(arguments).containsExactly(array("a", "   ", "b"), array("a", null, "b"));
+	}
+
+	@Test
 	void defaultEmptyValueAndDefaultNullValue() {
 		var annotation = csvSource("'', null, ,, apple");
 
