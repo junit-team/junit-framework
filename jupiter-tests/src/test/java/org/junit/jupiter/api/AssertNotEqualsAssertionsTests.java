@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.AssertionTestUtils.expectAssertionFailedErro
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import org.junit.jupiter.params.shadow.de.siegmar.fastcsv.util.Nullable;
 import org.opentest4j.AssertionFailedError;
 
 /**
@@ -761,7 +762,7 @@ class AssertNotEqualsAssertionsTests {
 	private static class EqualsThrowsExceptionClass {
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			throw new NumberFormatException();
 		}
 	}

@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.concurrent.locks.ReadWriteLock;
 
 import org.apiguardian.api.API;
+import org.jspecify.annotations.Nullable;
 import org.junit.platform.commons.util.Preconditions;
 import org.junit.platform.commons.util.ToStringBuilder;
 import org.junit.platform.engine.support.hierarchical.Node.ExecutionMode;
@@ -98,7 +99,7 @@ public class ExclusiveResource {
 
 	@Override
 	@SuppressWarnings("EqualsGetClass")
-	public boolean equals(Object o) {
+	public boolean equals(@Nullable Object o) {
 		if (this == o) {
 			return true;
 		}

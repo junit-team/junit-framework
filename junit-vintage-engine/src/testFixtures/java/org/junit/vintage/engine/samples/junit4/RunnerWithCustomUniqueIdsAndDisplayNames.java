@@ -17,6 +17,7 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.runner.Description;
 import org.junit.runners.BlockJUnit4ClassRunner;
 import org.junit.runners.model.Annotatable;
@@ -59,7 +60,7 @@ public class RunnerWithCustomUniqueIdsAndDisplayNames extends BlockJUnit4ClassRu
 		private static final long serialVersionUID = 1L;
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			if (obj instanceof CustomUniqueId(String name)) {
 				return Objects.equals(this.testName, name);
 			}
