@@ -10,8 +10,7 @@
 
 package org.junit.jupiter.params;
 
-import static java.util.Objects.requireNonNull;
-
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.ExecutableInvoker;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
@@ -52,11 +51,11 @@ abstract class AbstractParameterizedClassInvocationLifecycleMethodInvoker implem
 	}
 
 	@Override
-	public Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext)
+	public @Nullable Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext)
 			throws ParameterResolutionException {
-		return requireNonNull(this.lifecycleMethod.parameterResolver //
+		return this.lifecycleMethod.parameterResolver //
 				.resolve(parameterContext, extensionContext, this.arguments, this.invocationIndex,
-					this.resolutionCache));
+					this.resolutionCache);
 	}
 
 	protected void invoke(ExtensionContext context) {
