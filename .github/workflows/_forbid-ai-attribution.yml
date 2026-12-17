@@ -12,7 +12,11 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - uses: commit-check/commit-check-action@e2c84788bce53cc2a2cc758ef23f023c8b4a3ba4 # v2.27.0
+      # commit-check-action >= 2.28.0 always probes for a PR size cap, which fails without a git repository
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: commit-check/commit-check-action@15adc23891163b25e861e05966fdbe20366a3067 # v2.28.0
         env:
           CCHK_AI_ATTRIBUTION: forbid
         with:

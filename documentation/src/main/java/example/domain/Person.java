@@ -12,6 +12,8 @@ package example.domain;
 
 import java.time.LocalDate;
 
+import org.jspecify.annotations.Nullable;
+
 public final class Person {
 
 	public enum Gender {
@@ -60,7 +62,7 @@ public final class Person {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(@Nullable Object obj) {
 		if (this == obj) {
 			return true;
 		}
