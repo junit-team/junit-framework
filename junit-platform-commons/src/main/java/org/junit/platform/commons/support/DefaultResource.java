@@ -13,6 +13,7 @@ package org.junit.platform.commons.support;
 import java.net.URI;
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.platform.commons.util.Preconditions;
 import org.junit.platform.commons.util.ToStringBuilder;
 
@@ -40,7 +41,7 @@ record DefaultResource(String name, URI uri) implements Resource {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(@Nullable Object obj) {
 		if (obj == this) {
 			return true;
 		}

@@ -20,6 +20,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.platform.commons.support.conversion.FallbackStringToObjectConverter.IsFactoryConstructor;
@@ -324,7 +325,7 @@ class FallbackStringToObjectConverterTests {
 		}
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			return (this == obj) || (obj instanceof Book that && Objects.equals(this.title, that.title));
 		}
 
@@ -358,7 +359,7 @@ class FallbackStringToObjectConverterTests {
 		}
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			return (this == obj) || (obj instanceof Journal that && Objects.equals(this.title, that.title));
 		}
 
@@ -390,7 +391,7 @@ class FallbackStringToObjectConverterTests {
 		}
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			return (this == obj) || (obj instanceof Newspaper that && Objects.equals(this.title, that.title));
 		}
 
@@ -500,7 +501,7 @@ class FallbackStringToObjectConverterTests {
 		}
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			return (this == obj) || (obj instanceof Book2 that && Objects.equals(this.title, that.title));
 		}
 
@@ -537,7 +538,7 @@ class FallbackStringToObjectConverterTests {
 		}
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			return (this == obj) || (obj instanceof Newspaper1 that && Objects.equals(this.title, that.title));
 		}
 
@@ -577,7 +578,7 @@ class FallbackStringToObjectConverterTests {
 		}
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			return (this == obj) || (obj instanceof Newspaper2 that && Objects.equals(this.title, that.title));
 		}
 
@@ -617,7 +618,7 @@ class FallbackStringToObjectConverterTests {
 		}
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			return (this == obj) || (obj instanceof Newspaper3 that && Objects.equals(this.title, that.title));
 		}
 
@@ -663,7 +664,7 @@ class FallbackStringToObjectConverterTests {
 		}
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			return (this == obj) || (obj instanceof Newspaper4 that && Objects.equals(this.title, that.title));
 		}
 

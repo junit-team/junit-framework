@@ -108,7 +108,7 @@ public final class ClassSelector implements DiscoverySelector {
 	 */
 	@API(status = STABLE, since = "1.3")
 	@Override
-	public boolean equals(Object o) {
+	public boolean equals(@Nullable Object o) {
 		if (this == o) {
 			return true;
 		}

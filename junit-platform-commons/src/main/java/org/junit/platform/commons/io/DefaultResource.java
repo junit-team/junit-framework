@@ -40,7 +40,7 @@ record DefaultResource(String name, URI uri) implements Resource {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(@Nullable Object obj) {
 		if (obj == this) {
 			return true;
 		}

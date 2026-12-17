@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.shadow.de.siegmar.fastcsv.util.Nullable;
 import org.opentest4j.AssertionFailedError;
 
 /**
@@ -756,7 +757,7 @@ class AssertEqualsAssertionsTests {
 	private static class EqualsThrowsException {
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(@Nullable Object obj) {
 			throw new NumberFormatException();
 		}
 	}
