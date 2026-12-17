@@ -43,6 +43,7 @@ import org.junit.platform.commons.util.ReflectionUtils.HierarchyTraversalMode;
  */
 class FieldArgumentsProvider extends AnnotationBasedArgumentsProvider<FieldSource> {
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Override
 	protected Stream<? extends Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context,
 			FieldSource fieldSource) {

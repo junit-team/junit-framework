@@ -51,6 +51,7 @@ class JUnit4VersionCheck {
 		}
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static BigDecimal parseVersion(String versionString) {
 		try {
 			Matcher matcher = versionPattern.matcher(versionString);

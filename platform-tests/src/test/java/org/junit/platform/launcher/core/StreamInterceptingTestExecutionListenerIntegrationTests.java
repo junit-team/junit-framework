@@ -144,6 +144,7 @@ class StreamInterceptingTestExecutionListenerIntegrationTests {
 			System.setErr(new PrintStream(new ByteArrayOutputStream()));
 		}
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		@Override
 		public void afterTestExecution(ExtensionContext context) {
 			var store = context.getStore(NAMESPACE);

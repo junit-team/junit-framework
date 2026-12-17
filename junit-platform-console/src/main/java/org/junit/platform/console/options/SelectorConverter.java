@@ -57,6 +57,7 @@ class SelectorConverter {
 	}
 
 	static class File implements ITypeConverter<FileSelector> {
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		@Override
 		public FileSelector convert(String value) {
 			URI uri = URI.create(value);
@@ -97,6 +98,7 @@ class SelectorConverter {
 	}
 
 	static class ClasspathResource implements ITypeConverter<ClasspathResourceSelector> {
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		@Override
 		public ClasspathResourceSelector convert(String value) {
 			URI uri = URI.create(value);

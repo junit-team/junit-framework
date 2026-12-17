@@ -29,6 +29,7 @@ class CustomClassLoader extends ClassLoader {
 		super(parent);
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	void close() throws Exception {
 		((URLClassLoader) getParent()).close();
 	}

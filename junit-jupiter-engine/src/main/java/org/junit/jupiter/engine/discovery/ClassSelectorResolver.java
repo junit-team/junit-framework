@@ -79,6 +79,7 @@ class ClassSelectorResolver implements SelectorResolver {
 		this.issueReporter = issueReporter;
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Override
 	public Resolution resolve(ClassSelector selector, Context context) {
 		Class<?> testClass = selector.getJavaClass();
@@ -199,6 +200,7 @@ class ClassSelectorResolver implements SelectorResolver {
 				.orElse(unresolved());
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private Resolution resolveNestedClassUniqueId(Context context, UniqueId uniqueId,
 			Predicate<? super Class<?>> condition,
 			BiFunction<TestDescriptor, Class<?>, ClassBasedTestDescriptor> factory) {

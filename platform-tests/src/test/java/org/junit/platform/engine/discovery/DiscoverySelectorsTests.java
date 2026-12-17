@@ -527,12 +527,14 @@ class DiscoverySelectorsTests {
 
 		@Test
 		void selectPackageByName() {
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			var selector = selectPackage(getClass().getPackage().getName());
 			assertEquals(getClass().getPackage().getName(), selector.getPackageName());
 		}
 
 		@Test
 		void parsePackageSelector() {
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			var selector = parseIdentifier(selectPackage(getClass().getPackage().getName()));
 			assertThat(selector) //
 					.asInstanceOf(type(PackageSelector.class)) //

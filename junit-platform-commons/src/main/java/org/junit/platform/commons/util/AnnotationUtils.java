@@ -381,6 +381,7 @@ public final class AnnotationUtils {
 	private static boolean isRepeatableAnnotationContainer(Class<? extends Annotation> candidateContainerType) {
 		return repeatableAnnotationContainerCache.computeIfAbsent(candidateContainerType, candidate -> {
 			// @formatter:off
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			Repeatable repeatable = Arrays.stream(candidate.getMethods())
 					.filter(attribute -> "value".equals(attribute.getName()) && attribute.getReturnType().isArray())
 					.findFirst()

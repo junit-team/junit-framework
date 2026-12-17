@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.platform.commons.logging.Logger;
 import org.junit.platform.commons.logging.LoggerFactory;
 import org.junit.platform.engine.DiscoveryIssue;
@@ -50,6 +51,7 @@ final class LoggingLauncherDiscoveryListener implements LauncherDiscoveryListene
 		logger.trace(() -> "Engine " + engineId + " has started discovering tests");
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Override
 	public void engineDiscoveryFinished(UniqueId engineId, EngineDiscoveryResult result) {
 		if (result.getStatus() == FAILED) {
@@ -91,7 +93,7 @@ final class LoggingLauncherDiscoveryListener implements LauncherDiscoveryListene
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(@Nullable Object obj) {
 		if (this == obj) {
 			return true;
 		}

@@ -54,6 +54,7 @@ class ClasspathAlignmentChecker {
 	}
 
 	// VisibleForTesting
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static Optional<JUnitException> check(LinkageError error, Function<String, @Nullable Package> packageLookup) {
 		Map<String, List<Package>> packagesByVersions = new HashMap<>();
 		WELL_KNOWN_PACKAGES.stream() //

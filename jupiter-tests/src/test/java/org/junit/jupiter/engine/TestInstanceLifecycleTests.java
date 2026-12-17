@@ -98,8 +98,8 @@ import org.junit.platform.testkit.engine.EngineExecutionResults;
  */
 class TestInstanceLifecycleTests extends AbstractJupiterTestEngineTests {
 
-	private static final Map<Class<?>, List<Lifecycle>> lifecyclesMap = new LinkedHashMap<>();
-	private static final Map<String, TestInstances> instanceMap = new LinkedHashMap<>();
+	private static final Map<Class<?>, List<@Nullable Lifecycle>> lifecyclesMap = new LinkedHashMap<>();
+	private static final Map<String, @Nullable TestInstances> instanceMap = new LinkedHashMap<>();
 	private static final List<String> testsInvoked = new ArrayList<>();
 	private static final Map<Class<?>, Integer> instanceCount = new LinkedHashMap<>();
 

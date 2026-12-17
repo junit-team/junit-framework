@@ -253,11 +253,13 @@ class DefaultClasspathScanner implements ClasspathScanner {
 		// @formatter:on
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private String determineSimpleResourceName(Path resourceFile) {
 		return resourceFile.getFileName().toString();
 	}
 
 	private String determineSubpackageName(Path baseDir, Path file) {
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		Path relativePath = baseDir.relativize(file.getParent());
 		String pathSeparator = baseDir.getFileSystem().getSeparator();
 		return relativePath.toString().replace(pathSeparator, PACKAGE_SEPARATOR_STRING);

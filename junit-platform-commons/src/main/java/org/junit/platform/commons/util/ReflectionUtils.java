@@ -55,6 +55,7 @@ import java.util.stream.Stream;
 import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
 import org.junit.platform.commons.JUnitException;
+import org.junit.platform.commons.annotation.Contract;
 import org.junit.platform.commons.function.Try;
 import org.junit.platform.commons.io.Resource;
 import org.junit.platform.commons.io.ResourceFilter;
@@ -133,7 +134,7 @@ public final class ReflectionUtils {
 	/**
 	 * Internal cache of common class names mapped to their types.
 	 */
-	private static final Map<String, Class<?>> classNameToTypeMap;
+	private static final Map<@Nullable String, Class<?>> classNameToTypeMap;
 
 	/**
 	 * Internal cache of primitive types mapped to their wrapper types.
@@ -204,7 +205,7 @@ public final class ReflectionUtils {
 		);
 		// @formatter:on
 
-		Map<String, Class<?>> classNamesToTypes = new HashMap<>(64);
+		Map<@Nullable String, Class<?>> classNamesToTypes = new HashMap<>(64);
 
 		commonTypes.forEach(type -> {
 			classNamesToTypes.put(type.getName(), type);
@@ -744,6 +745,7 @@ public final class ReflectionUtils {
 	 * @since 1.4
 	 * @see #tryToLoadClass(String)
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@API(status = INTERNAL, since = "1.4")
 	public static Try<Class<?>> tryToLoadClass(String name, ClassLoader classLoader) {
 		Preconditions.notBlank(name, "Class name must not be null or blank");
@@ -947,6 +949,7 @@ public final class ReflectionUtils {
 		return fullyQualifiedFieldName.split("#");
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static Set<Path> getAllClasspathRootDirectories() {
 		// This is quite a hack, since sometimes the classpath is quite different
 		String fullClassPath = System.getProperty("java.class.path");
@@ -1196,7 +1199,7 @@ public final class ReflectionUtils {
 	 * Visit <em>all</em> nested classes without support for short-circuiting
 	 * in order to ensure all of them are checked for class cycles.
 	 */
-	private static void visitAllNestedClasses(Class<?> clazz, Predicate<Class<?>> predicate,
+	private static void visitAllNestedClasses(@Nullable Class<?> clazz, Predicate<Class<?>> predicate,
 			Consumer<Class<?>> consumer, CycleErrorHandling errorHandling) {
 
 		if (!isSearchable(clazz)) {
@@ -1990,6 +1993,7 @@ public final class ReflectionUtils {
 	 * searched but may be applicable for other use cases as well.
 	 * @since 1.6
 	 */
+	@Contract("null -> false")
 	private static boolean isSearchable(@Nullable Class<?> clazz) {
 		return (clazz != null && clazz != Object.class);
 	}
@@ -2003,6 +2007,7 @@ public final class ReflectionUtils {
 	 * {@linkplain InvocationTargetException#getTargetException() target
 	 * exception}; otherwise, this method returns the supplied {@code Throwable}.
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static Throwable getUnderlyingCause(Throwable t) {
 		if (t instanceof InvocationTargetException ite) {
 			return getUnderlyingCause(ite.getTargetException());

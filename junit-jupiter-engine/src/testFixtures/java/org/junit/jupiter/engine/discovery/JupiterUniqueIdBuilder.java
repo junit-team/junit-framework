@@ -35,6 +35,7 @@ import org.junit.platform.engine.UniqueId;
  */
 public class JupiterUniqueIdBuilder {
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static UniqueId uniqueIdForClass(Class<?> clazz) {
 		if (isInnerClass(clazz)) {
 			var segmentType = classSegmentType(clazz, NestedClassTestDescriptor.SIMPLE_NAME_SEGMENT_TYPE,

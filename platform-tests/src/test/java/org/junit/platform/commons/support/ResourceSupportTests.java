@@ -213,6 +213,7 @@ class ResourceSupportTests {
 			() -> ResourceSupport.streamAllResourcesInModule("org.junit.platform.commons", null));
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static String createDisplayName(URI root) {
 		var displayName = root.getPath();
 		if (displayName.length() > 42) {

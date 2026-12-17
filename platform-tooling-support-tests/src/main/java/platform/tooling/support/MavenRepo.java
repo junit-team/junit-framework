@@ -43,6 +43,7 @@ public class MavenRepo {
 		return artifact(artifactId, fileName -> fileName.endsWith(".pom"));
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static Path artifact(String artifactId, Predicate<String> fileNamePredicate) {
 		var parentDir = dir() //
 				.resolve(groupId(artifactId).replace('.', File.separatorChar)) //

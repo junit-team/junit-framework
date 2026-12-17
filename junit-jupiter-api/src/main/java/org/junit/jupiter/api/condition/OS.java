@@ -126,6 +126,7 @@ public enum OS {
 		return CURRENT_OS;
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static @Nullable OS determineCurrentOs() {
 		return parse(System.getProperty("os.name"));
 	}

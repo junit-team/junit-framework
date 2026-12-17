@@ -107,6 +107,7 @@ class LauncherFactoryTests {
 
 			launcher.execute(request().forExecution().build());
 
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			var logMessage = listener.stream(ServiceLoaderRegistry.class) //
 					.map(LogRecord::getMessage) //
 					.filter(it -> it.startsWith("Loaded TestExecutionListener instances")) //

@@ -325,7 +325,8 @@ public final class WorkerThreadPoolHierarchicalTestExecutorService implements Hi
 			}
 		}
 
-		<T> T runBlocking(BooleanSupplier doneCondition, BlockingAction<T> blockingAction) throws InterruptedException {
+		<T extends @Nullable Object> T runBlocking(BooleanSupplier doneCondition, BlockingAction<T> blockingAction)
+				throws InterruptedException {
 			var workerLease = requireNonNull(this.workerLease);
 			workerLease.release(doneCondition);
 			try {
@@ -626,7 +627,7 @@ public final class WorkerThreadPoolHierarchicalTestExecutorService implements Hi
 			}
 		}
 
-		private interface BlockingAction<T> {
+		private interface BlockingAction<T extends @Nullable Object> {
 			T run() throws InterruptedException;
 		}
 
@@ -762,7 +763,7 @@ public final class WorkerThreadPoolHierarchicalTestExecutorService implements Hi
 			}
 
 			@Override
-			public boolean equals(Object obj) {
+			public boolean equals(@Nullable Object obj) {
 				if (obj == this) {
 					return true;
 				}

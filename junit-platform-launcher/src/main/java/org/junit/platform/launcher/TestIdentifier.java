@@ -241,7 +241,7 @@ public final class TestIdentifier implements Serializable {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(@Nullable Object obj) {
 		return (obj instanceof TestIdentifier that && Objects.equals(this.uniqueId, that.uniqueId));
 	}
 

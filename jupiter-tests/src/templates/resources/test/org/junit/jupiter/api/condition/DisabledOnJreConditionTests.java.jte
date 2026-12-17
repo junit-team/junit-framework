@@ -27,6 +27,7 @@ import org.junit.jupiter.api.extension.ExecutionCondition;
  */
 class DisabledOnJreConditionTests extends AbstractExecutionConditionTests {
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static final String JAVA_VERSION = System.getProperty("java.version");
 
 	@Override

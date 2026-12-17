@@ -93,6 +93,7 @@ public class TestClassLoader extends URLClassLoader {
 	/**
 	 * Get the {@link CodeSource} {@link URL} of the supplied class.
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static URL getCodeSourceUrl(Class<?> clazz) {
 		return clazz.getProtectionDomain().getCodeSource().getLocation();
 	}

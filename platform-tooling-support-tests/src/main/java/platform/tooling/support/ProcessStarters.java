@@ -52,6 +52,7 @@ public class ProcessStarters {
 				.addArguments("-PjunitVersion=" + Helper.version());
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static ProcessStarter maven(Path javaHome) {
 		return new ProcessStarter() //
 				.executable(Path.of(System.getProperty("mavenDistribution")).resolve("bin").resolve(
@@ -68,6 +69,7 @@ public class ProcessStarters {
 		return Helper.getJavaHome(getGradleJavaVersion());
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static int getGradleJavaVersion() {
 		return Integer.parseInt(System.getProperty("gradle.java.version"));
 	}

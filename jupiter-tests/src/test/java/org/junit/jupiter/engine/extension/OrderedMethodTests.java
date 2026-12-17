@@ -97,6 +97,7 @@ record OrderedMethodTests(ParallelExecutorServiceType executorServiceType) {
 		threadNames.clear();
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void methodName() {
 		Class<?> testClass = AMethodNameTestCase.class;
@@ -835,7 +836,7 @@ record OrderedMethodTests(ParallelExecutorServiceType executorServiceType) {
 
 				@SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
 				@Override
-				public boolean equals(Object obj) {
+				public boolean equals(@Nullable Object obj) {
 					return method.equals(obj);
 				}
 

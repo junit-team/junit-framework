@@ -64,6 +64,7 @@ public class JUnitContributor implements Contributor {
 				.orElse(emptyList());
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static Optional<Node> findChild(Node parent, Namespace namespace, String localName) {
 		NodeList children = parent.getChildNodes();
 		for (int i = 0; i < children.getLength(); i++) {

@@ -51,6 +51,7 @@ import kotlin.reflect.jvm.ReflectJvmMapping;
  */
 class KotlinReflectJvmUtils {
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static Class<?> getReturnType(Method method) {
 		var returnType = getJavaClass(getJvmErasure(getKotlinFunction(method).getReturnType()));
 		if (Unit.class.equals(returnType)) {
@@ -63,6 +64,7 @@ class KotlinReflectJvmUtils {
 		return getJavaType(getKotlinFunction(method).getReturnType());
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static Parameter[] getParameters(Method method) {
 		var parameterCount = method.getParameterCount();
 		if (parameterCount == 1) {

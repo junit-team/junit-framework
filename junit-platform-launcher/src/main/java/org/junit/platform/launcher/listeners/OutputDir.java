@@ -126,6 +126,7 @@ public class OutputDir {
 	 * supplied extensions.
 	 */
 	private static boolean containsFilesWithExtensions(Path dir, String... extensions) throws IOException {
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		BiPredicate<Path, BasicFileAttributes> matcher = (path, basicFileAttributes) -> {
 			if (basicFileAttributes.isRegularFile()) {
 				for (String extension : extensions) {

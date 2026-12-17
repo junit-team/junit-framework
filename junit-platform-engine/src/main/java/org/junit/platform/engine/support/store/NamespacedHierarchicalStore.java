@@ -209,6 +209,7 @@ public final class NamespacedHierarchicalStore<N> implements AutoCloseable {
 	 * closed
 	 * @deprecated Please use {@link #computeIfAbsent(Object, Object, Function)} instead.
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Deprecated(since = "6.0")
 	@API(status = DEPRECATED, since = "6.0")
 	public <K, V extends @Nullable Object> @Nullable Object getOrComputeIfAbsent(N namespace, K key,
@@ -273,6 +274,7 @@ public final class NamespacedHierarchicalStore<N> implements AutoCloseable {
 	 * closed
 	 * @since 6.0
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@API(status = MAINTAINED, since = "6.0")
 	public <K, V> Object computeIfAbsent(N namespace, K key, Function<? super K, ? extends V> defaultCreator) {
 		Preconditions.notNull(defaultCreator, "defaultCreator must not be null");

@@ -280,7 +280,7 @@ public class ForkJoinPoolHierarchicalTestExecutorService implements Hierarchical
 
 	static class WorkerThreadFactory implements ForkJoinPool.ForkJoinWorkerThreadFactory {
 
-		private final ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+		private final @Nullable ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
 
 		@Override
 		public ForkJoinWorkerThread newThread(ForkJoinPool pool) {
@@ -291,7 +291,7 @@ public class ForkJoinPoolHierarchicalTestExecutorService implements Hierarchical
 
 	static class WorkerThread extends ForkJoinWorkerThread {
 
-		WorkerThread(ForkJoinPool pool, ClassLoader contextClassLoader) {
+		WorkerThread(ForkJoinPool pool, @Nullable ClassLoader contextClassLoader) {
 			super(pool);
 			setContextClassLoader(contextClassLoader);
 		}

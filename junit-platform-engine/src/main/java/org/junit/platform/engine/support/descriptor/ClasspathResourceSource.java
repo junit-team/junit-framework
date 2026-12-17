@@ -101,6 +101,7 @@ public final class ClasspathResourceSource implements TestSource {
 	 * @since 1.3
 	 * @see #CLASSPATH_SCHEME
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@API(status = STABLE, since = "1.3")
 	public static ClasspathResourceSource from(URI uri) {
 		Preconditions.notNull(uri, "URI must not be null");
@@ -149,7 +150,7 @@ public final class ClasspathResourceSource implements TestSource {
 	}
 
 	@Override
-	public boolean equals(Object o) {
+	public boolean equals(@Nullable Object o) {
 		if (this == o) {
 			return true;
 		}

@@ -182,6 +182,7 @@ abstract class AbstractOrderingVisitor implements TestDescriptor.Visitor {
 			wrappers.sort(comparing(wrapper -> distinctWrappersToIndex.getOrDefault(wrapper, -1)));
 		}
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		private Map<Object, Integer> distinctWrappersToIndex(List<?> wrappers) {
 			Map<Object, Integer> toIndex = new HashMap<>();
 			for (int i = 0; i < wrappers.size(); i++) {

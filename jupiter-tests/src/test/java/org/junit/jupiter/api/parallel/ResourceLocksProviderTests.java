@@ -135,6 +135,7 @@ class ResourceLocksProviderTests extends AbstractJupiterTestEngineTests {
 				return emptySet();
 			}
 
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			@Override
 			public Set<Lock> provideForMethod(List<Class<?>> enclosingInstanceTypes, Class<?> testClass,
 					Method testMethod) {

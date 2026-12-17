@@ -271,6 +271,7 @@ class VintageTestEngineDiscoveryTests {
 	@Test
 	void resolvesClasspathSelectorForJarFile() throws Exception {
 		var jarUrl = getClass().getResource("/vintage-testjar.jar");
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		var jarFile = Path.of(jarUrl.toURI());
 
 		var originalClassLoader = Thread.currentThread().getContextClassLoader();
@@ -329,6 +330,7 @@ class VintageTestEngineDiscoveryTests {
 	void resolvesPackageSelectorForJUnit4SamplesPackage() {
 		Class<?> testClass = PlainJUnit4TestCaseWithSingleTestWhichFails.class;
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		var discoveryRequest = request().selectors(selectPackage(testClass.getPackage().getName())).build();
 
 		var engineDescriptor = discoverTests(discoveryRequest);
@@ -345,6 +347,7 @@ class VintageTestEngineDiscoveryTests {
 	void resolvesPackageSelectorForJUnit3SamplesPackage() {
 		Class<?> testClass = PlainJUnit3TestCaseWithSingleTestWhichFails.class;
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		var discoveryRequest = request().selectors(selectPackage(testClass.getPackage().getName())).build();
 
 		var engineDescriptor = discoverTests(discoveryRequest);
@@ -758,6 +761,7 @@ class VintageTestEngineDiscoveryTests {
 		return EngineTestKit.discover(new VintageTestEngine(), discoveryRequest);
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private Path getClasspathRoot(Class<?> testClass) throws Exception {
 		var location = testClass.getProtectionDomain().getCodeSource().getLocation();
 		return Path.of(location.toURI());

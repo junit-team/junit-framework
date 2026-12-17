@@ -10,6 +10,7 @@
 
 package org.junit.platform.launcher.listeners.discovery;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.platform.commons.util.ExceptionUtils;
 import org.junit.platform.engine.UniqueId;
 import org.junit.platform.launcher.EngineDiscoveryResult;
@@ -27,7 +28,7 @@ final class AbortOnFailureLauncherDiscoveryListener implements LauncherDiscovery
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(@Nullable Object obj) {
 		if (this == obj) {
 			return true;
 		}

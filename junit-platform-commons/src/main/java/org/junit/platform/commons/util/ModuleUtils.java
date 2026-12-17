@@ -81,6 +81,7 @@ public class ModuleUtils {
 		return Optional.ofNullable(type.getModule().getName());
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static Optional<String> getModuleVersion(Class<?> type) {
 		Preconditions.notNull(type, "Class type must not be null");
 
@@ -97,6 +98,7 @@ public class ModuleUtils {
 	 * @return an immutable list of all such classes found; never {@code null}
 	 * but potentially empty
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static List<Class<?>> findAllClassesInModule(String moduleName, ClassFilter filter) {
 		Preconditions.notBlank(moduleName, "Module name must not be null or empty");
 		Preconditions.notNull(filter, "Class filter must not be null");
@@ -119,6 +121,7 @@ public class ModuleUtils {
 	 * but potentially empty
 	 * @since 6.1
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@API(status = INTERNAL, since = "6.1")
 	public static List<Class<?>> findAllClassesInModule(Module module, ClassFilter filter) {
 		Preconditions.notNull(module, "Module must not be null");
@@ -141,6 +144,7 @@ public class ModuleUtils {
 	 * but potentially empty
 	 * @since 1.11
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@API(status = INTERNAL, since = "1.11")
 	public static List<Resource> findAllResourcesInModule(String moduleName, ResourceFilter filter) {
 		Preconditions.notBlank(moduleName, "Module name must not be null or empty");
@@ -164,6 +168,7 @@ public class ModuleUtils {
 	 * but potentially empty
 	 * @since 6.1
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@API(status = INTERNAL, since = "6.1")
 	public static List<Resource> findAllResourcesInModule(Module module, ResourceFilter filter) {
 		Preconditions.notNull(module, "Module must not be null");
@@ -179,6 +184,7 @@ public class ModuleUtils {
 	/**
 	 * Stream resolved modules from current (or boot) module layer.
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static Stream<ResolvedModule> streamResolvedModules(Predicate<String> moduleNamePredicate) {
 		Module module = ModuleUtils.class.getModule();
 		ModuleLayer layer = module.getLayer();

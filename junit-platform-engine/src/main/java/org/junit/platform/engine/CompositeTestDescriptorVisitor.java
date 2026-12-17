@@ -28,6 +28,7 @@ final class CompositeTestDescriptorVisitor implements TestDescriptor.Visitor {
 		return visitors.length == 1 ? visitors[0] : new CompositeTestDescriptorVisitor(visitors);
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private CompositeTestDescriptorVisitor(TestDescriptor.Visitor[] visitors) {
 		this.visitors = Arrays.copyOf(visitors, visitors.length);
 	}

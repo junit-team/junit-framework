@@ -22,11 +22,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 
+import org.jspecify.annotations.NonNull;
 import org.junit.platform.commons.util.Preconditions;
 
 class StringToCommonJavaTypesConverter implements StringToObjectConverter {
 
-	private static final Map<Class<?>, Function<String, ?>> CONVERTERS = Map.of( //
+	private static final Map<Class<?>, Function<String, ? extends @NonNull Object>> CONVERTERS = Map.of( //
 		// java.io and java.nio
 		File.class, File::new, //
 		Charset.class, Charset::forName, //
@@ -47,7 +48,7 @@ class StringToCommonJavaTypesConverter implements StringToObjectConverter {
 
 	@Override
 	public Object convert(String source, Class<?> targetType) throws Exception {
-		Function<String, ?> converter = Preconditions.notNull(CONVERTERS.get(targetType),
+		Function<String, ? extends @NonNull Object> converter = Preconditions.notNull(CONVERTERS.get(targetType),
 			() -> "No registered converter for %s".formatted(targetType.getName()));
 		return converter.apply(source);
 	}

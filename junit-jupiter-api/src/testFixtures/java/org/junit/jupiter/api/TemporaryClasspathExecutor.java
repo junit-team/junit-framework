@@ -39,7 +39,8 @@ public class TemporaryClasspathExecutor {
 	 */
 	public static void withAdditionalClasspathRoot(String classpathRoot, Runnable runnable) {
 		var current = Thread.currentThread().getContextClassLoader();
-		try (var classLoader = new URLClassLoader(new URL[] { current.getResource(classpathRoot) }, current)) {
+		try (@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
+		var classLoader = new URLClassLoader(new URL[] { current.getResource(classpathRoot) }, current)) {
 			Thread.currentThread().setContextClassLoader(classLoader);
 			runnable.run();
 		}

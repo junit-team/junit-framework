@@ -95,6 +95,7 @@ public class ColorPalette {
 		this.disableAnsiColors = disableAnsiColors;
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static Map<Style, String> toOverrideMap(Properties properties) {
 		Map<String, String> upperCaseProperties = properties.entrySet().stream().collect(toUnmodifiableMap( //
 			entry -> ((String) entry.getKey()).toUpperCase(Locale.ROOT), //
