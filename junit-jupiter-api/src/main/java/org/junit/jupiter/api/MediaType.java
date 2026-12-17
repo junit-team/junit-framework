@@ -141,7 +141,7 @@ public sealed class MediaType permits org.junit.jupiter.api.extension.MediaType 
 	}
 
 	@Override
-	public final boolean equals(Object obj) {
+	public final boolean equals(@Nullable Object obj) {
 		return this == obj || (obj instanceof MediaType that && this.value.equals(that.value));
 	}
 
