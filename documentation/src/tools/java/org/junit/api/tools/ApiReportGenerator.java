@@ -26,7 +26,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
@@ -73,7 +72,7 @@ class ApiReportGenerator {
 			parseArgs(args).forEach((status, opener) -> {
 				try (var stream = opener.openStream()) {
 					var writer = new PrintWriter(stream == null ? System.out : stream, true, UTF_8);
-					reportWriter.printDeclarationInfo(writer, EnumSet.of(status));
+					reportWriter.printDeclarationInfo(writer, status);
 				}
 				catch (IOException e) {
 					throw new UncheckedIOException("Failed to write report", e);
