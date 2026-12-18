@@ -23,7 +23,9 @@ repository on GitHub.
 [[v6.2.0-M2-junit-platform-bug-fixes]]
 ==== Bug Fixes
 
-* ❓
+* The `Condition` returned by `TestExecutionResultConditions.message(Predicate)` in the
+  Test Kit no longer calls the supplied `Predicate` with `null` for a `Throwable` without
+  a message. Instead, the condition does not match.
 
 [[v6.2.0-M2-junit-platform-deprecations-and-breaking-changes]]
 ==== Deprecations and Breaking Changes

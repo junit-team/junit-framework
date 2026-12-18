@@ -10,6 +10,7 @@
 
 package org.junit.platform.engine.support.hierarchical;
 
+import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -1095,7 +1096,7 @@ record ParallelExecutionIntegrationTests(ParallelExecutorServiceType executorSer
 					.map(event -> event.getPayload(ReportEntry.class).orElseThrow())
 					.map(ReportEntry::getKeyValuePairs)
 					.filter(keyValuePairs -> keyValuePairs.containsKey(key))
-					.map(keyValuePairs -> keyValuePairs.get(key))
+					.<String> map(keyValuePairs -> requireNonNull(keyValuePairs.get(key)))
 					.distinct();
 			// @formatter:on
 		}

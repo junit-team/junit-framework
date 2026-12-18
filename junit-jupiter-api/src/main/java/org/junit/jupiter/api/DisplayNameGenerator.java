@@ -542,7 +542,7 @@ public interface DisplayNameGenerator {
 		if (generatorClass == IndicativeSentences.class) {
 			return IndicativeSentences.INSTANCE;
 		}
-		return (DisplayNameGenerator) ReflectionSupport.newInstance(generatorClass);
+		return ReflectionSupport.newInstance(generatorClass.asSubclass(DisplayNameGenerator.class));
 	}
 
 }
