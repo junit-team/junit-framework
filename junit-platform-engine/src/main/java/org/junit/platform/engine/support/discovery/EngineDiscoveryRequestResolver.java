@@ -229,6 +229,7 @@ public class EngineDiscoveryRequestResolver<T extends TestDescriptor> {
 		 * @since 1.12
 		 * @deprecated Please use {@link #addResourceContainerSelectorResolver(ResourceFilter)} instead.
 		 */
+		@API(status = MAINTAINED, since = "1.13.3")
 		@Deprecated(since = "1.14", forRemoval = true)
 		@SuppressWarnings("removal")
 		public Builder<T> addResourceContainerSelectorResolver(
