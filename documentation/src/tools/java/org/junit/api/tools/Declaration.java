@@ -13,13 +13,18 @@ package org.junit.api.tools;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.joining;
 
+import java.util.Optional;
+
 import io.github.classgraph.AnnotationEnumValue;
+import io.github.classgraph.AnnotationInfo;
 import io.github.classgraph.AnnotationParameterValueList;
 import io.github.classgraph.ClassInfo;
+import io.github.classgraph.HasAnnotations;
 import io.github.classgraph.MethodInfo;
 
 import org.apiguardian.api.API;
 import org.apiguardian.api.API.Status;
+import org.jspecify.annotations.NonNull;
 
 sealed interface Declaration extends Comparable<Declaration> {
 
@@ -35,12 +40,21 @@ sealed interface Declaration extends Comparable<Declaration> {
 
 	Status status();
 
+	default QualifiedStatus qualifiedStatus() {
+		return new QualifiedStatus(status(),
+			deprecated() ? DeprecatedStatus.DEPRECATED : DeprecatedStatus.NOT_DEPRECATED);
+	}
+
 	String since();
+
+	Optional<String> deprecatedSince();
 
 	@Override
 	default int compareTo(Declaration o) {
 		return fullName().compareTo(o.fullName());
 	}
+
+	boolean deprecated();
 
 	record Type(ClassInfo classInfo) implements Declaration {
 
@@ -82,12 +96,27 @@ sealed interface Declaration extends Comparable<Declaration> {
 		}
 
 		@Override
+		public boolean deprecated() {
+			return classInfo.getAllAnnotationInfo(Deprecated.class) != null;
+		}
+
+		@Override
 		public String since() {
 			return readSince(getParameterValues());
 		}
 
+		@Override
+		public Optional<String> deprecatedSince() {
+			return getDeprecatedParameterValues().map(Declaration::readSince);
+		}
+
 		private AnnotationParameterValueList getParameterValues() {
 			return requireNonNull(classInfo.getAllAnnotationInfo(API.class)).getParameterValues();
+		}
+
+		private Optional<AnnotationParameterValueList> getDeprecatedParameterValues() {
+			return Optional.ofNullable(classInfo.getAllAnnotationInfo(Deprecated.class)) //
+					.map(AnnotationInfo::getParameterValues);
 		}
 	}
 
@@ -143,16 +172,39 @@ sealed interface Declaration extends Comparable<Declaration> {
 
 		@Override
 		public Status status() {
-			return readStatus(getParameterValues());
+			return Declaration.readStatus(getApiParameterValues());
+		}
+
+		@Override
+		public boolean deprecated() {
+			return methodInfo.getAllAnnotationInfo(Deprecated.class) != null;
 		}
 
 		@Override
 		public String since() {
-			return readSince(getParameterValues());
+			return Declaration.readSince(getApiParameterValues());
 		}
 
-		private AnnotationParameterValueList getParameterValues() {
-			return requireNonNull(methodInfo.getAllAnnotationInfo(API.class)).getParameterValues();
+		@Override
+		public Optional<String> deprecatedSince() {
+			return getDeprecatedParameterValues(methodInfo) //
+					.map(Declaration::readSince);
+		}
+
+		private @NonNull AnnotationParameterValueList getApiParameterValues() {
+			return getApiParameterValues(methodInfo) //
+					.orElseGet(() -> getApiParameterValues(requireNonNull(methodInfo.getClassInfo())) //
+							.orElseThrow());
+		}
+
+		private Optional<AnnotationParameterValueList> getApiParameterValues(HasAnnotations hasAnnotations) {
+			return Optional.ofNullable(hasAnnotations.getAllAnnotationInfo(API.class)) //
+					.map(AnnotationInfo::getDeclaredParameterValues);
+		}
+
+		private Optional<AnnotationParameterValueList> getDeprecatedParameterValues(HasAnnotations hasAnnotations) {
+			return Optional.ofNullable(hasAnnotations.getAllAnnotationInfo(Deprecated.class)) //
+					.map(AnnotationInfo::getParameterValues);
 		}
 
 		public ClassInfo classInfo() {

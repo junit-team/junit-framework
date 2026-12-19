@@ -12,13 +12,11 @@ package org.junit.api.tools;
 
 import java.io.PrintWriter;
 
-import org.apiguardian.api.API.Status;
-
 /**
  * @since 1.0
  */
 interface ApiReportWriter {
 
-	void printDeclarationInfo(PrintWriter out, Status status);
+	void printDeclarationInfo(PrintWriter out, QualifiedStatus status);
 
 }

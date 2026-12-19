@@ -22,46 +22,56 @@ following values.
 |===
 | Status           | Description
 
-| `INTERNAL`       | Must not be used by any code other than JUnit itself. Might be removed without prior notice.
-| `DEPRECATED`     | Should no longer be used; might disappear in the next minor release.
-| `EXPERIMENTAL`   | Intended for new, experimental features where we are looking for feedback. +
-                     Use this element with caution; it might be promoted to `MAINTAINED` or
-                     `STABLE` in the future, but might also be removed without prior notice, even in a patch.
+| `INTERNAL`       | Must not be used by any code other than JUnit itself. Might be
+                     removed without prior notice.
+| `EXPERIMENTAL`   | Intended for new, experimental features where we are looking for
+                     feedback. +
+                     Use this element with caution; it might be promoted to `MAINTAINED`
+                     or `STABLE` in the future, but might also be removed without prior
+                     notice in the next minor release.
 | `MAINTAINED`     | Intended for features that will not be changed in a backwards-
-                     incompatible way for *at least* the next minor release of the current
-                     major version. If scheduled for removal, it will be demoted to `DEPRECATED` first.
+                     incompatible way for *at least* the next minor release of the
+                     current major version. It might be promoted to `STABLE` or scheduled
+                     for removal. If scheduled for removal, it will be deprecated first.
 | `STABLE`         | Intended for features that will not be changed in a backwards-
-                     incompatible way in the current major version (`6.*`).
+                     incompatible way in the current major version (`6.*`). If scheduled
+                     for removal, it will be deprecated first.
 |===
 
 If the `@API` annotation is present on a type, it is considered to be applicable for all
 public members of that type as well. A member is allowed to declare a different `status`
 value of lower stability.
 
+Additionally, each element may also be annotated with `@Deprecated` to signal that it is
+deprecated and will be removed in the future.
+
 [[experimental-apis]]
 == Experimental APIs
 
 The following tables list which APIs are currently designated as _experimental_ via
-`@API(status = EXPERIMENTAL)`. Caution should be taken when relying on such APIs.
+`@API(status = EXPERIMENTAL)`. Caution should be taken when relying on such APIs. They
+may be removed in an upcoming minor release without prior notice.
 
 include::partial$experimental-apis-table.adoc[]
-
-[[deprecated-apis]]
-== Deprecated APIs
-
-The following tables list which APIs are currently designated as _deprecated_ via
-`@API(status = DEPRECATED)`. You should avoid using deprecated APIs whenever possible,
-since such APIs will likely be removed in an upcoming release.
-
-include::partial$deprecated-apis-table.adoc[][[deprecated-apis]]
 
 == Maintained APIs
 
 The following tables list which APIs are currently designated as _maintained_ via
 `@API(status = MAINTAINED)`. You should avoid using maintained APIs if you need long-term
-compatibility.
+compatibility. Additionally, APIs with a deprecated version are deprecated. You should
+avoid using deprecated APIs whenever possible, since such APIs will likely be removed in
+an upcoming minor release.
 
 include::partial$maintained-apis-table.adoc[]
+
+[[deprecated-apis]]
+== Deprecated Stable APIs
+
+The following tables list which _stable_ APIs are currently designated as _deprecated_ via
+`@Deprecated`. You should avoid using deprecated APIs whenever possible, since such APIs
+will likely be removed in an upcoming major release.
+
+include::partial$stable-deprecated-apis-table.adoc[][[deprecated-apis]]
 
 [[tooling]]
 == @API Tooling Support

@@ -155,7 +155,7 @@ val consoleLauncherDiscoverOptionsFile = generatedAsciiDocPath.map { it.file("co
 val consoleLauncherExecuteOptionsFile = generatedAsciiDocPath.map { it.file("console-launcher-execute-options.txt") }
 val consoleLauncherEnginesOptionsFile = generatedAsciiDocPath.map { it.file("console-launcher-engines-options.txt") }
 val experimentalApisTableFile = generatedAsciiDocPath.map { it.file("experimental-apis-table.adoc") }
-val deprecatedApisTableFile = generatedAsciiDocPath.map { it.file("deprecated-apis-table.adoc") }
+val stableDeprecatedApisTableFile = generatedAsciiDocPath.map { it.file("stable-deprecated-apis-table.adoc") }
 val maintainedApisTableFile = generatedAsciiDocPath.map { it.file("maintained-apis-table.adoc") }
 val standaloneConsoleLauncherShadowedArtifactsFile = generatedAsciiDocPath.map { it.file("console-launcher-standalone-shadowed-artifacts.adoc") }
 
@@ -283,18 +283,18 @@ tasks {
 		mainClass = "org.junit.api.tools.ApiReportGenerator"
 		systemProperty("api.moduleNames", modularProjects.map { it.javaModuleName }.sorted().joinToString(","))
 		jvmArgumentProviders += ClasspathSystemPropertyProvider("api.modulePath", apiReportClasspath.get())
-		val deprecationFile = deprecatedApisTableFile
+		val stableDeprecatedFile = stableDeprecatedApisTableFile
 		val experimentalFile = experimentalApisTableFile
 		val maintainedFile = maintainedApisTableFile
 		argumentProviders += CommandLineArgumentProvider {
 			listOf(
-				"DEPRECATED=${deprecationFile.get().asFile.absolutePath}",
-				"EXPERIMENTAL=${experimentalFile.get().asFile.absolutePath}",
-				"MAINTAINED=${maintainedFile.get().asFile.absolutePath}",
+				"STABLE+DEPRECATED=${stableDeprecatedFile.get().asFile.absolutePath}",
+				"EXPERIMENTAL+ANY=${experimentalFile.get().asFile.absolutePath}",
+				"MAINTAINED+ANY=${maintainedFile.get().asFile.absolutePath}",
 			)
 		}
 		outputs.cacheIf { true }
-		outputs.file(deprecationFile)
+		outputs.file(stableDeprecatedFile)
 		outputs.file(experimentalFile)
 		outputs.file(maintainedFile)
 	}

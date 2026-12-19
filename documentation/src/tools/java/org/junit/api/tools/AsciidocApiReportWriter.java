@@ -17,7 +17,7 @@ import java.io.PrintWriter;
  */
 class AsciidocApiReportWriter extends AbstractApiReportWriter {
 
-	private static final String ASCIIDOC_FORMAT = "|%-" + NAME_COLUMN_WIDTH + "s | %-12s%n";
+	private static final String ASCIIDOC_FORMAT = "|%-" + NAME_COLUMN_WIDTH + "s | %-12s | %-12s%n";
 
 	AsciidocApiReportWriter(ApiReport apiReport) {
 		super(apiReport);
@@ -55,9 +55,9 @@ class AsciidocApiReportWriter extends AbstractApiReportWriter {
 
 	@Override
 	protected void printDeclarationTableHeader(PrintWriter out) {
-		out.println("[cols=\"99,1\"]");
+		out.println("[cols=\"98,1,1\"]");
 		out.println("|===");
-		out.printf(ASCIIDOC_FORMAT, "Name", "Since");
+		out.printf(ASCIIDOC_FORMAT, "Name", "Since", "Deprecated");
 		out.println();
 	}
 
@@ -65,7 +65,8 @@ class AsciidocApiReportWriter extends AbstractApiReportWriter {
 	protected void printDeclarationTableRow(Declaration declaration, PrintWriter out) {
 		out.printf(ASCIIDOC_FORMAT, //
 			code(declaration.name().replace(".", ".&ZeroWidthSpace;")) + " " + italic("(" + declaration.kind() + ")"), //
-			code(declaration.since()) //
+			code(declaration.since()), //
+			code(declaration.deprecatedSince().orElse("-")) //
 		);
 	}
 

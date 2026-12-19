@@ -16,10 +16,8 @@ import java.util.SortedSet;
 
 import io.github.classgraph.ClassInfo;
 
-import org.apiguardian.api.API.Status;
-
 /**
  * @since 1.0
  */
-record ApiReport(SortedSet<ClassInfo> types, Map<Status, List<Declaration>> declarations) {
+record ApiReport(SortedSet<ClassInfo> types, Map<QualifiedStatus, List<Declaration>> declarations) {
 }

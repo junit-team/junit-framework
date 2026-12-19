@@ -25,7 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
@@ -83,20 +83,26 @@ class ApiReportGenerator {
 
 	// -------------------------------------------------------------------------
 
-	private static Map<Status, StreamOpener> parseArgs(String[] args) {
-		Map<Status, StreamOpener> outputByStatus = new EnumMap<>(Status.class);
+	private static Map<QualifiedStatus, StreamOpener> parseArgs(String[] args) {
+		var outputByStatus = new HashMap<QualifiedStatus, StreamOpener>();
 		if (args.length == 0) {
-			outputByStatus.put(Status.EXPERIMENTAL, () -> null);
+			outputByStatus.put(new QualifiedStatus(Status.EXPERIMENTAL, DeprecatedStatus.ANY), () -> null);
 		}
 		else {
 			Arrays.stream(args) //
 					.map(arg -> arg.split("=", 2)) //
-					.forEach(parts -> outputByStatus.put(//
-						Status.valueOf(parts[0]), //
-						() -> parts.length < 2 //
-								? null //
-								: new BufferedOutputStream(Files.newOutputStream(Path.of(parts[1]))) //
-					));
+					.forEach(parts -> {
+						var statusParts = parts[0].split("\\+", 2);
+						var status = Status.valueOf(statusParts[0]);
+						var deprecated = statusParts.length < 2 ? DeprecatedStatus.ANY
+								: DeprecatedStatus.valueOf(statusParts[1]);
+						var statusDeprecated = new QualifiedStatus(status, deprecated);
+						outputByStatus.put(statusDeprecated, //
+							() -> parts.length < 2 //
+									? null //
+									: new BufferedOutputStream(Files.newOutputStream(Path.of(parts[1]))) //
+						);
+					});
 		}
 		return outputByStatus;
 	}
@@ -106,26 +112,26 @@ class ApiReportGenerator {
 	}
 
 	private static ApiReport generateReport(ScanResult scanResult) {
-		Map<Status, List<Declaration>> declarations = new EnumMap<>(Status.class);
-		for (var status : Status.values()) {
-			declarations.put(status, new ArrayList<>());
+		var declarations = new HashMap<QualifiedStatus, List<Declaration>>();
+		for (var apiStatus : Status.values()) {
+			for (DeprecatedStatus deprecatedStatus : DeprecatedStatus.values()) {
+				declarations.put(new QualifiedStatus(apiStatus, deprecatedStatus), new ArrayList<>());
+			}
 		}
 
 		var types = collectTypes(scanResult);
 		types.stream() //
 				.map(Declaration.Type::new) //
-				.forEach(type -> declarations.get(type.status()).add(type));
+				.forEach(type -> declarations.get(type.qualifiedStatus()).add(type));
 
 		collectMethods(scanResult) //
 				.map(Declaration.Method::new) //
-				.filter(method -> !declarations.get(method.status()) //
+				.filter(method -> !declarations.get(method.qualifiedStatus()) //
 						.contains(new Declaration.Type(method.classInfo()))) //
 				.forEach(method -> {
 					types.add(method.classInfo());
-					declarations.get(method.status()).add(method);
+					declarations.get(method.qualifiedStatus()).add(method);
 				});
-
-		declarations.values().forEach(list -> list.sort(null));
 
 		return new ApiReport(types, declarations);
 	}
@@ -176,7 +182,19 @@ class ApiReportGenerator {
 	private static Stream<MethodInfo> collectMethods(ScanResult scanResult) {
 		return scanResult.getClassesWithMethodAnnotation(API.class).stream() //
 				.flatMap(type -> type.getDeclaredMethodAndConstructorInfo().stream()) //
-				.filter(m -> m.getAllAnnotationInfo(API.class) != null);
+				.filter(m -> hasAPiAnnotation(m) || (classHasApiAnnotation(m) && isDeprecated(m)));
+	}
+
+	private static boolean classHasApiAnnotation(MethodInfo m) {
+		return m.getClassInfo().getAllAnnotationInfo(API.class) != null;
+	}
+
+	private static boolean isDeprecated(MethodInfo m) {
+		return m.getAllAnnotationInfo(Deprecated.class) != null;
+	}
+
+	private static boolean hasAPiAnnotation(MethodInfo m) {
+		return m.getAllAnnotationInfo(API.class) != null;
 	}
 
 	private ApiReportGenerator() {
