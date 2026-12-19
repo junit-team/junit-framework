@@ -297,6 +297,7 @@ asciidoc:
     # Third-party Links
     API: 'https://apiguardian-team.github.io/apiguardian/docs/current/api/[@API]'
     API_Guardian: 'https://github.com/apiguardian-team/apiguardian[@API Guardian]'
+    SemanticVersioning: 'https://semver.org/[Semantic Versioning 2.0.0]'
     AssertJ: 'https://assertj.github.io/doc/[AssertJ]'
     Checkstyle: 'https://checkstyle.sourceforge.io[Checkstyle]'
     DiscussionsQA: 'https://github.com/junit-team/junit-framework/discussions/categories/q-a'
