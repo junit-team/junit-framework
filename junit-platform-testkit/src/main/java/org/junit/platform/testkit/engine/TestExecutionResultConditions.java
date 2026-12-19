@@ -150,6 +150,7 @@ public final class TestExecutionResultConditions {
 	 * {@link Throwable}'s {@linkplain Throwable#getMessage() message} matches
 	 * the supplied {@link Predicate}.
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static Condition<Throwable> message(Predicate<String> expectedMessagePredicate) {
 		return new Condition<>(
 			FunctionUtils.<Throwable, @Nullable String> where(Throwable::getMessage, expectedMessagePredicate),

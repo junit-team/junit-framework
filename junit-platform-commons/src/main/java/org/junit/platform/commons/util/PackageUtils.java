@@ -21,6 +21,7 @@ import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 
 import org.apiguardian.api.API;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Collection of utilities for working with {@linkplain Package packages}.
@@ -62,7 +63,7 @@ public final class PackageUtils {
 	 * @see Package#getImplementationTitle()
 	 * @see Package#getImplementationVersion()
 	 */
-	public static Optional<String> getAttribute(Class<?> type, Function<Package, String> function) {
+	public static Optional<String> getAttribute(Class<?> type, Function<Package, @Nullable String> function) {
 		Preconditions.notNull(type, "type must not be null");
 		Preconditions.notNull(function, "function must not be null");
 		return Optional.ofNullable(type.getPackage()).map(function);
@@ -89,8 +90,11 @@ public final class PackageUtils {
 		Preconditions.notNull(type, "type must not be null");
 		Preconditions.notBlank(name, "name must not be blank");
 		try {
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			URL jarUrl = type.getProtectionDomain().getCodeSource().getLocation();
-			try (JarFile jarFile = new JarFile(new File(jarUrl.toURI()))) {
+			try (@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
+			JarFile jarFile = new JarFile(new File(jarUrl.toURI()))) {
+				@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 				Attributes mainAttributes = jarFile.getManifest().getMainAttributes();
 				return Optional.ofNullable(mainAttributes.getValue(name));
 			}

@@ -101,7 +101,7 @@ public class LogRecordListener {
 	 * @see #stream(Level)
 	 * @see #stream(Class, Level)
 	 */
-	@SuppressWarnings("ConstantValue")
+	@SuppressWarnings({ "ConstantValue", "NullAway" }) // From enabling JSpecifyExperimental
 	public Stream<LogRecord> stream(Class<?> clazz) {
 		// NOTE: we cannot use org.junit.platform.commons.util.Preconditions here
 		// since that would introduce a package cycle.

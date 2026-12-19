@@ -123,6 +123,7 @@ class PreconditionsTests {
 		assertSame(input, output);
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void containsNoBlankElementsThrowsForCollectionContainingNullElements() {
 		var message = "collection contains blank elements";

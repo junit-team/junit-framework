@@ -59,6 +59,7 @@ public class LoggingListener implements TestExecutionListener {
 	 * @see #forJavaUtilLogging()
 	 * @see #forBiConsumer(BiConsumer)
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static LoggingListener forJavaUtilLogging(Level logLevel) {
 		Preconditions.notNull(logLevel, "logLevel must not be null");
 		Logger logger = Logger.getLogger(LoggingListener.class.getName());

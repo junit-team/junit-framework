@@ -47,6 +47,7 @@ class MethodSegmentResolver {
 		return "%s(%s)".formatted(method.getName(), parameterTypes);
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	Optional<Method> findMethod(String methodSpecPart, Class<?> testClass) {
 		Matcher matcher = METHOD_PATTERN.matcher(methodSpecPart);
 

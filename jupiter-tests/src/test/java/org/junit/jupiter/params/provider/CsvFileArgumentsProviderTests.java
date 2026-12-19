@@ -243,6 +243,7 @@ class CsvFileArgumentsProviderTests {
 	void readsFromSingleFileWithRelativePath() throws Exception {
 		var csvFile = writeClasspathResourceToFile("single-column.csv", Path.of("single-column.csv"));
 		try {
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			var annotation = csvFileSource()//
 					.encoding("ISO-8859-1")//
 					.files(csvFile.getFileName().toString())//
@@ -595,6 +596,7 @@ class CsvFileArgumentsProviderTests {
 		return elements;
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static Path writeClasspathResourceToFile(String name, Path target) throws Exception {
 		try (var in = CsvFileArgumentsProviderTests.class.getResourceAsStream(name)) {
 			Files.copy(in, target);

@@ -119,6 +119,7 @@ public interface TestReporter {
 	 * {@link MediaType#APPLICATION_OCTET_STREAM} if unknown
 	 * @since 5.14
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@API(status = MAINTAINED, since = "5.14")
 	default void publishFile(Path file, MediaType mediaType) {
 		Preconditions.notNull(file, "file must not be null");
@@ -138,6 +139,7 @@ public interface TestReporter {
 	 * @param directory the directory to be published; never {@code null}
 	 * @since 5.12
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@API(status = MAINTAINED, since = "5.13.3")
 	default void publishDirectory(Path directory) {
 		Preconditions.notNull(directory, "directory must not be null");

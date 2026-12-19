@@ -533,6 +533,7 @@ public interface ExtensionContext {
 		return getStore(scope, toExtensionContextNamespace(namespace));
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static Namespace toExtensionContextNamespace(org.junit.jupiter.api.store.Namespace namespace) {
 		Preconditions.notNull(namespace, "Namespace must not be null");
 		return namespace instanceof Namespace extensionContextNamespace //

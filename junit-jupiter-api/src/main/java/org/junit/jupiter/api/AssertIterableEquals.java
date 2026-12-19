@@ -90,8 +90,8 @@ class AssertIterableEquals {
 		assertIteratorsAreEmpty(expectedIterator, actualIterator, processed, indexes, messageOrSupplier);
 	}
 
-	private static void assertIterableElementsEqual(Object expected, Object actual, Deque<Integer> indexes,
-			@Nullable Object messageOrSupplier, Map<Pair, Status> investigatedElements) {
+	private static void assertIterableElementsEqual(@Nullable Object expected, @Nullable Object actual,
+			Deque<Integer> indexes, @Nullable Object messageOrSupplier, Map<Pair, Status> investigatedElements) {
 
 		// If both are equal, we don't need to check recursively.
 		if (Objects.equals(expected, actual)) {
@@ -190,8 +190,8 @@ class AssertIterableEquals {
 		}
 	}
 
-	private static void failIterablesNotEqual(Object expected, Object actual, Deque<Integer> indexes,
-			@Nullable Object messageOrSupplier) {
+	private static void failIterablesNotEqual(@Nullable Object expected, @Nullable Object actual,
+			Deque<Integer> indexes, @Nullable Object messageOrSupplier) {
 
 		assertionFailure() //
 				.message(messageOrSupplier) //

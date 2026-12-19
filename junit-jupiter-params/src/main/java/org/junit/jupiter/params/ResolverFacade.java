@@ -562,6 +562,7 @@ class ResolverFacade {
 			return this.sourceElement;
 		}
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		@Override
 		public Optional<ParameterDeclaration> getFirst() {
 			return this.declarationsByIndex.isEmpty() //

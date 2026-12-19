@@ -62,7 +62,7 @@ class PreInterruptCallbackTests extends AbstractJupiterTestEngineTests {
 	private static final String TC = "test";
 	private static final String TIMEOUT_ERROR_MSG = TC + "() timed out after 1 microsecond";
 	private static final AtomicBoolean interruptedTest = new AtomicBoolean();
-	private static final CompletableFuture<?> testThreadExecutionDone = new CompletableFuture<>();
+	private static final CompletableFuture<@Nullable Void> testThreadExecutionDone = new CompletableFuture<>();
 	private static final AtomicReference<@Nullable Thread> interruptedTestThread = new AtomicReference<>();
 	private static final AtomicBoolean interruptCallbackShallThrowException = new AtomicBoolean();
 	private static final AtomicReference<@Nullable PreInterruptContext> calledPreInterruptContext = new AtomicReference<>();

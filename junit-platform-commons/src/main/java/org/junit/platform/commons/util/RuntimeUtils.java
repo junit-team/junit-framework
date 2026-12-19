@@ -49,6 +49,7 @@ public final class RuntimeUtils {
 	/**
 	 * Try to get the input arguments the VM was started with.
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static Optional<List<String>> getInputArguments() {
 		Optional<Class<?>> managementFactoryClass = ReflectionUtils.tryToLoadClass(
 			"java.lang.management.ManagementFactory").toOptional();

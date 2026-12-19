@@ -26,7 +26,9 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  */
 abstract class AbstractOsBasedExecutionCondition<A extends Annotation> implements ExecutionCondition {
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static final String CURRENT_ARCHITECTURE = System.getProperty("os.arch");
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static final String CURRENT_OS = System.getProperty("os.name");
 
 	private final Class<A> annotationType;

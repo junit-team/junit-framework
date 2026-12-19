@@ -31,6 +31,7 @@ import java.util.concurrent.Future;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.platform.engine.TestDescriptor;
@@ -357,7 +358,7 @@ class VerboseTreePrintingListenerTests {
 		var barrier = new CyclicBarrier(threadCount);
 		try (var executor = Executors.newFixedThreadPool(threadCount)) {
 			var futures = IntStream.range(0, threadCount) //
-					.mapToObj(thread -> executor.submit((Callable<Void>) () -> {
+					.mapToObj(thread -> executor.submit((Callable<@Nullable Void>) () -> {
 						barrier.await();
 						identifiers.subList(thread * testsPerThread, (thread + 1) * testsPerThread) //
 								.forEach(identifier -> {

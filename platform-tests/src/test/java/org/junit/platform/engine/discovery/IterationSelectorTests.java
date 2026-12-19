@@ -62,6 +62,7 @@ class IterationSelectorTests {
 	}
 
 	private static class VarargsAggregator extends SimpleArgumentsAggregator {
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		@Override
 		protected Object aggregateArguments(ArgumentsAccessor accessor, Class<?> targetType,
 				AnnotatedElementContext context, int parameterIndex) throws ArgumentsAggregationException {

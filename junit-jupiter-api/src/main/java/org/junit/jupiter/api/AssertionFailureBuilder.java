@@ -215,6 +215,7 @@ public class AssertionFailureBuilder {
 		return assertionFailedError;
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private void maybeTrimStackTrace(Throwable throwable) {
 		if (trimStackTraceTarget == null) {
 			return;

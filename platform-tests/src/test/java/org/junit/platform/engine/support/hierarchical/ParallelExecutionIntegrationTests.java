@@ -1088,6 +1088,7 @@ record ParallelExecutionIntegrationTests(ParallelExecutorServiceType executorSer
 			return getValues(events, "thread");
 		}
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		private static Stream<String> getValues(List<Event> events, String key) {
 			// @formatter:off
 			return events.stream()
@@ -1117,6 +1118,7 @@ record ParallelExecutionIntegrationTests(ParallelExecutorServiceType executorSer
 			}
 		}
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		private static void publishReportEntries(ExtensionContext context) {
 			context.publishReportEntry("thread", Thread.currentThread().getName());
 			context.publishReportEntry("loader", Thread.currentThread().getContextClassLoader().getName());

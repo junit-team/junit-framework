@@ -96,7 +96,9 @@ class UniqueIdFormat implements Serializable {
 		if (!segmentMatcher.matches()) {
 			throw new JUnitException("'%s' is not a well-formed UniqueId segment".formatted(segmentString));
 		}
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		String type = decode(checkAllowed(segmentMatcher.group(1)));
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		String value = decode(checkAllowed(segmentMatcher.group(2)));
 		return new Segment(type, value);
 	}

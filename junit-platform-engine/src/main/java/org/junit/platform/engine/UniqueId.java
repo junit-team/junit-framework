@@ -47,7 +47,7 @@ public final class UniqueId implements Cloneable, Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Serial
-	@SuppressWarnings("UnusedVariable")
+	@SuppressWarnings({ "UnusedVariable", "NullAway" }) // From enabling JSpecifyExperimental
 	private static final ObjectStreamField[] serialPersistentFields = ObjectStreamClass.lookup(
 		SerializedForm.class).getFields();
 
@@ -414,7 +414,7 @@ public final class UniqueId implements Cloneable, Serializable {
 			this.uniqueIdFormat = UniqueIdFormat.getDefault();
 		}
 
-		@SuppressWarnings("unchecked")
+		@SuppressWarnings({ "unchecked", "NullAway" }) // From enabling JSpecifyExperimental
 		private SerializedForm(ObjectInputStream.GetField fields) throws IOException, ClassNotFoundException {
 			this.segments = (List<Segment>) fields.get("segments", null);
 			this.uniqueIdFormat = UniqueIdFormat.getDefault();

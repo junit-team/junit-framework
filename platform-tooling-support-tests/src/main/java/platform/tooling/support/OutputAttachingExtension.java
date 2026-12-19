@@ -88,6 +88,7 @@ class OutputAttachingExtension implements ParameterResolver, AfterTestExecutionC
 		if (outputDir != null) {
 			try (var stream = Files.list(outputDir.root()).filter(Files::isRegularFile).sorted()) {
 				stream.filter(OutputAttachingExtension::notEmpty).forEach(file -> {
+					@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 					var fileName = file.getFileName().toString();
 					context.publishFile(fileName, MEDIA_TYPE,
 						target -> Files.copy(file, target, StandardCopyOption.REPLACE_EXISTING));
@@ -96,6 +97,7 @@ class OutputAttachingExtension implements ParameterResolver, AfterTestExecutionC
 		}
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static @Nullable HeadContent readHeadOfLargestStderrFile(Path root) {
 		try (var stream = Files.list(root).filter(Files::isRegularFile).sorted()) {
 			return stream.filter(file -> file.getFileName().toString().endsWith(STDERR_SUFFIX)).max(

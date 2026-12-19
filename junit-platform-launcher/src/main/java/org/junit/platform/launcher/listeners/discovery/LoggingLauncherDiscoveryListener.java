@@ -51,6 +51,7 @@ final class LoggingLauncherDiscoveryListener implements LauncherDiscoveryListene
 		logger.trace(() -> "Engine " + engineId + " has started discovering tests");
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Override
 	public void engineDiscoveryFinished(UniqueId engineId, EngineDiscoveryResult result) {
 		if (result.getStatus() == FAILED) {

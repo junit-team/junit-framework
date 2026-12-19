@@ -39,6 +39,7 @@ public final class ModuleSelector implements DiscoverySelector {
 	private final Module module;
 	private final String moduleName;
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	ModuleSelector(Module module) {
 		this.module = module;
 		this.moduleName = module.getName();

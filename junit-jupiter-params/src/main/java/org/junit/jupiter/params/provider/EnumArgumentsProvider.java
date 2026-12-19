@@ -44,6 +44,7 @@ class EnumArgumentsProvider extends AnnotationBasedArgumentsProvider<EnumSource>
 		return constants.stream().map(Arguments::of);
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private <E extends Enum<E>> Set<? extends E> getEnumConstants(ParameterDeclarations parameters,
 			EnumSource enumSource) {
 		Class<E> enumClass = determineEnumClass(parameters, enumSource);

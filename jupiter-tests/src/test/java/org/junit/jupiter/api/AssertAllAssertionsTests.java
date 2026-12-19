@@ -60,6 +60,7 @@ class AssertAllAssertionsTests {
 		assertPreconditionViolationNotNullFor("individual executables", () -> assertAll((Executable) null));
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void assertAllWithNullInExecutableCollection() {
 		assertPreconditionViolationNotNullFor("individual executables", () -> assertAll(asList((Executable) null)));

@@ -183,6 +183,7 @@ class XmlReportWriter {
 			writeAttributeSafely("errors", counts.getOrDefault(ERROR, 0L).toString());
 		}
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		private void writeSystemProperties() throws XMLStreamException {
 			xml.writeStartElement("properties");
 			newLine();
@@ -536,7 +537,7 @@ class XmlReportWriter {
 		}
 
 		@Override
-		public Writer append(CharSequence csq) throws IOException {
+		public Writer append(@Nullable CharSequence csq) throws IOException {
 			if (whitespaceReplacingEnabled) {
 				return super.append(csq);
 			}
@@ -546,7 +547,7 @@ class XmlReportWriter {
 		}
 
 		@Override
-		public Writer append(CharSequence csq, int start, int end) throws IOException {
+		public Writer append(@Nullable CharSequence csq, int start, int end) throws IOException {
 			if (whitespaceReplacingEnabled) {
 				return super.append(csq, start, end);
 			}

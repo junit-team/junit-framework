@@ -205,6 +205,7 @@ class ConsoleDetailsTests {
 			if (optionalUri.isEmpty()) {
 				if (Boolean.getBoolean("org.junit.platform.console.ConsoleDetailsTests.writeResultOut")) {
 					// do not use Files.createTempDirectory(prefix) as we want one folder for one container
+					@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 					var temp = Path.of(System.getProperty("java.io.tmpdir"), dirName.replace('/', '-'));
 					Files.createDirectories(temp);
 					var path = Files.writeString(temp.resolve(outName), result.out);
@@ -227,6 +228,7 @@ class ConsoleDetailsTests {
 
 	static Optional<URI> toUri(String dirName, String outName) {
 		var resourceName = dirName + "/" + outName;
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		var url = ConsoleDetailsTests.class.getClassLoader().getResource(resourceName);
 		if (url == null) {
 			return Optional.empty();

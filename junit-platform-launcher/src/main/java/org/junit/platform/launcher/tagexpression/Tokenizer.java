@@ -27,6 +27,7 @@ class Tokenizer {
 	private static final Pattern PATTERN = Pattern.compile("\\s*(?:(?:any|none)\\(\\)|[()!|&]|[^\\s()!|&]+)",
 		CASE_INSENSITIVE);
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	List<Token> tokenize(@Nullable String infixTagExpression) {
 		if (infixTagExpression == null) {
 			return List.of();

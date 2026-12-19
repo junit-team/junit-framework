@@ -19,6 +19,7 @@ import static org.junit.platform.commons.test.PreconditionAssertions.assertPreco
 import java.util.List;
 import java.util.function.Function;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
@@ -42,7 +43,7 @@ class PackageUtilsTests {
 	@Test
 	void getAttributeWithNullFunction() {
 		assertPreconditionViolationNotNullFor("function",
-			() -> PackageUtils.getAttribute(getClass(), (Function<Package, String>) null));
+			() -> PackageUtils.getAttribute(getClass(), (Function<Package, @Nullable String>) null));
 	}
 
 	@SuppressWarnings("DataFlowIssue")
@@ -70,7 +71,7 @@ class PackageUtilsTests {
 		);
 	}
 
-	private Executable isPresent(Function<Package, String> function) {
+	private Executable isPresent(Function<Package, @Nullable String> function) {
 		return () -> assertTrue(PackageUtils.getAttribute(ValueWrapper.class, function).isPresent());
 	}
 

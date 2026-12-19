@@ -79,6 +79,7 @@ class EngineDiscoveryRequestResolution {
 		this.resolvedUniqueIds.put(engineDescriptor.getUniqueId(), Match.exact(engineDescriptor));
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	void run() {
 		remainingSelectors.addAll(request.getSelectorsByType(DiscoverySelector.class));
 		while (!remainingSelectors.isEmpty()) {

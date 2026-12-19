@@ -73,6 +73,7 @@ class ReflectionSupportTests {
 	/**
 	 * @since 1.10
 	 */
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void tryToLoadClassWithExplicitClassLoaderDelegates() {
 		ClassLoader classLoader = getClass().getClassLoader();
@@ -512,6 +513,7 @@ class ReflectionSupportTests {
 		return roots;
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static String createDisplayName(URI root) {
 		var displayName = root.getPath();
 		if (displayName.length() > 42) {

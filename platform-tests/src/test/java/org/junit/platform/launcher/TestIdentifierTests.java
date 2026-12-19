@@ -67,6 +67,7 @@ class TestIdentifierTests {
 		assertTrue(identifier.isContainer());
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@ParameterizedTest
 	@ValueSource(ints = { 0, 1, 2 })
 	void currentVersionCanBeSerializedAndDeserialized(int tagCount) throws Exception {
@@ -100,6 +101,7 @@ class TestIdentifierTests {
 		return wrapper;
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void identifierWithNoParentCanBeSerializedAndDeserialized() throws Exception {
 		TestIdentifier originalIdentifier = TestIdentifier.from(

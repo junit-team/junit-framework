@@ -42,6 +42,7 @@ final class CloseablePath implements Closeable {
 		return create(uri, FileSystemProvider.DEFAULT);
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static CloseablePath create(URI uri, FileSystemProvider fileSystemProvider) {
 		if (JAR_URI_SCHEME.equals(uri.getScheme())) {
 			return createForJarScheme(uri, fileSystemProvider);
@@ -61,6 +62,7 @@ final class CloseablePath implements Closeable {
 	}
 
 	record JarUri(URI nestedUri, String entry) {
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		static JarUri parse(URI uri) {
 			// Parsing: jar:<url>!/[<entry>], see java.net.JarURLConnection
 			Preconditions.condition(JAR_URI_SCHEME.equals(uri.getScheme()),

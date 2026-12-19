@@ -179,6 +179,7 @@ final class ConfigurationParameterHandler {
 		var type = field.type();
 		if (type != null) {
 			var typeElement = (TypeElement) typeUtils.asElement(type);
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			var typeElementKind = typeElement.getKind();
 			var typeElementName = typeElement.getQualifiedName().toString();
 			if (typeElementKind == ElementKind.ENUM) {

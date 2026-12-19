@@ -56,6 +56,7 @@ class DefaultParallelExecutionConfigurationStrategyTests {
 		assertThat(exception).hasRootCauseMessage("max pool size factor must be greater than or equal to one");
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void fixedStrategyCreatesValidConfiguration() {
 		when(configParams.get("fixed.parallelism")).thenReturn(Optional.of("42"));
@@ -72,6 +73,7 @@ class DefaultParallelExecutionConfigurationStrategyTests {
 		assertThat(configuration.getSaturatePredicate().test(null)).isTrue();
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void fixedSaturateStrategyCreatesValidConfiguration() {
 		when(configParams.get("fixed.parallelism")).thenReturn(Optional.of("42"));
@@ -86,6 +88,7 @@ class DefaultParallelExecutionConfigurationStrategyTests {
 		assertThat(configuration.getSaturatePredicate().test(null)).isFalse();
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void dynamicStrategyCreatesValidConfiguration() {
 		when(configParams.get("dynamic.factor")).thenReturn(Optional.of("2.0"));
@@ -103,6 +106,7 @@ class DefaultParallelExecutionConfigurationStrategyTests {
 		assertThat(configuration.getSaturatePredicate().test(null)).isTrue();
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void dynamicSaturateStrategyCreatesValidConfiguration() {
 		when(configParams.get("dynamic.factor")).thenReturn(Optional.of("2.0"));
@@ -122,6 +126,7 @@ class DefaultParallelExecutionConfigurationStrategyTests {
 		assertThat(configuration.getSaturatePredicate().test(null)).isFalse();
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Test
 	void customStrategyCreatesValidConfiguration() {
 		when(configParams.get("custom.class")).thenReturn(

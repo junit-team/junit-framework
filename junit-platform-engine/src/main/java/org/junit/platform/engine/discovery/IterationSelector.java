@@ -168,6 +168,7 @@ public final class IterationSelector implements DiscoverySelector {
 			return PREFIX;
 		}
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		@Override
 		public Optional<IterationSelector> parse(DiscoverySelectorIdentifier identifier, Context context) {
 			Matcher matcher = PATTERN.matcher(identifier.getValue());

@@ -23,6 +23,7 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.platform.engine.TestSource;
@@ -54,6 +55,7 @@ abstract class AbstractTestSourceTests {
 				.map(instance -> dynamicTest(instance.toString(), () -> assertSerializable(instance)));
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private <T extends Serializable> void assertSerializable(T instance) {
 		try {
 			Class<?> type = instance.getClass();
@@ -75,7 +77,7 @@ abstract class AbstractTestSourceTests {
 		return b.toByteArray();
 	}
 
-	private Object deserialize(byte[] bytes) throws Exception {
+	private @Nullable Object deserialize(byte[] bytes) throws Exception {
 		var b = new ByteArrayInputStream(bytes);
 		var o = new ObjectInputStream(b);
 		return o.readObject();

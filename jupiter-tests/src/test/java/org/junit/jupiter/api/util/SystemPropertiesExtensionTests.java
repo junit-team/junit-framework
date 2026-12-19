@@ -355,6 +355,7 @@ class SystemPropertiesExtensionTests extends AbstractJupiterTestEngineTests {
 				assertThat(RestoreSystemProperties.class).hasAnnotations(Inherited.class, WritesSystemProperty.class);
 			}
 
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			@Test
 			@DisplayName("Restore annotation has correct retention")
 			void restoreHasCorrectRetention() {
@@ -362,6 +363,7 @@ class SystemPropertiesExtensionTests extends AbstractJupiterTestEngineTests {
 					RetentionPolicy.RUNTIME);
 			}
 
+			@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 			@Test
 			@DisplayName("Restore annotation has correct targets")
 			void restoreHasCorrectTargets() {

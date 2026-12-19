@@ -283,6 +283,7 @@ class TempDirectoryTests extends AbstractJupiterTestEngineTests {
 		);
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static Path determineTempDirFromReportEntries(EngineExecutionResults results, String key) {
 		return results.testEvents().reportingEntryPublished().stream() //
 				.map(it -> it.getPayload(ReportEntry.class).orElseThrow()) //
@@ -713,6 +714,7 @@ class TempDirectoryTests extends AbstractJupiterTestEngineTests {
 	// https://github.com/junit-team/junit-framework/issues/2171
 	static class ReadOnlyFileInDirInReadOnlyDirDoesNotCauseFailureTestCase {
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		@Test
 		void createReadOnlyFileInReadOnlyDir(@TempDir File tempDir) throws IOException {
 			File file = tempDir.toPath().resolve("dir").resolve("file").toFile();

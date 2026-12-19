@@ -38,10 +38,12 @@ public class Helper {
 		}
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static String version() {
 		return gradleProperties.getProperty("version");
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	public static List<String> loadModuleDirectoryNames() {
 		return Stream.of(System.getProperty("junit.moduleDirectories").split(",")).sorted().toList();
 	}

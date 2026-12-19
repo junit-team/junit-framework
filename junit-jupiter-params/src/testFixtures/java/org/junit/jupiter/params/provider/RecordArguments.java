@@ -17,6 +17,7 @@ import org.junit.platform.commons.support.ReflectionSupport;
 
 public interface RecordArguments extends Arguments {
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	@Override
 	default @Nullable Object[] get() {
 		return Arrays.stream(getClass().getRecordComponents()) //

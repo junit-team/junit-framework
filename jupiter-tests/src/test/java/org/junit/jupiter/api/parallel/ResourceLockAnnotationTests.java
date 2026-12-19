@@ -349,6 +349,7 @@ class ResourceLockAnnotationTests extends AbstractJupiterTestEngineTests {
 		}
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private Set<ExclusiveResource> getNestedClassResources(Class<?> testClass) {
 		var descriptor = new NestedClassTestDescriptor(uniqueId, testClass, List::of, configuration);
 		descriptor.setParent(getClassTestDescriptor(testClass.getEnclosingClass()));

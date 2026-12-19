@@ -40,6 +40,7 @@ class SearchPathUtils {
 	}
 
 	static boolean isClassOrSourceFile(Path file) {
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		var fileName = file.getFileName().toString();
 		return isClassOrSourceFile(fileName) && !isModuleInfoOrPackageInfo(fileName);
 	}
@@ -62,6 +63,7 @@ class SearchPathUtils {
 				.collect(joining(PACKAGE_SEPARATOR_STRING));
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	static String determineSimpleClassName(Path file) {
 		return removeExtension(file.getFileName().toString());
 	}
@@ -78,6 +80,7 @@ class SearchPathUtils {
 		return name.endsWith(CLASS_FILE_SUFFIX) || (SOURCE_MODE && name.endsWith(SOURCE_FILE_SUFFIX));
 	}
 
+	@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 	private static boolean isClassFile(Path file) {
 		return file.getFileName().toString().endsWith(CLASS_FILE_SUFFIX);
 	}

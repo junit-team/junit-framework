@@ -104,6 +104,7 @@ class TempDirectoryDemo {
 	// tag::user_guide_factory_name_prefix[]
 	class TempDirFactoryDemo {
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		@Test
 		void factoryTest(@TempDir(factory = Factory.class) Path tempDir) {
 			assertTrue(tempDir.getFileName().toString().startsWith("factoryTest"));

@@ -119,6 +119,7 @@ class AssertLinesMatch {
 			return true;
 		}
 
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		void assertLinesMatchWithFastForward() {
 			Deque<String> expectedDeque = new ArrayDeque<>(expectedLines);
 			Deque<String> actualDeque = new ArrayDeque<>(actualLines);

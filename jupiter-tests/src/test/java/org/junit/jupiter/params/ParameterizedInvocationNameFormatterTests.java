@@ -426,6 +426,7 @@ class ParameterizedInvocationNameFormatterTests {
 	}
 
 	private static ParameterizedInvocationNameFormatter formatter(String pattern, String displayName, Method method) {
+		@SuppressWarnings("NullAway") // From enabling JSpecifyExperimental
 		var context = new ParameterizedTestContext(method.getDeclaringClass(), method,
 			method.getAnnotation(ParameterizedTest.class));
 		return new ParameterizedInvocationNameFormatter(pattern, displayName, context, 512);
