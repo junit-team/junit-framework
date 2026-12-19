@@ -12,7 +12,6 @@ package org.junit.platform.engine.discovery;
 
 import static java.util.Collections.unmodifiableSet;
 import static java.util.stream.Collectors.toCollection;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
@@ -102,7 +101,7 @@ public final class ClasspathResourceSelector implements DiscoverySelector {
 	 * @since 1.12
 	 * @deprecated Please use {{@link #getResources()}} instead.
 	 */
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	@SuppressWarnings("removal")
 	public Set<org.junit.platform.commons.support.Resource> getClasspathResources() {

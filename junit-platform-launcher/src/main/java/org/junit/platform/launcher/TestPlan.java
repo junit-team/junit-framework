@@ -13,7 +13,6 @@ package org.junit.platform.launcher;
 import static java.util.Collections.emptySet;
 import static java.util.Collections.synchronizedSet;
 import static java.util.Collections.unmodifiableSet;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
@@ -206,7 +205,7 @@ public class TestPlan {
 	 * with the supplied unique ID is present in this test plan
 	 * @deprecated Use {@link #getTestIdentifier(UniqueId)} instead.
 	 */
-	@API(status = DEPRECATED, since = "1.10", consumers = "Gradle")
+	@API(status = STABLE, since = "1.0", consumers = "Gradle")
 	@Deprecated(since = "1.10")
 	public TestIdentifier getTestIdentifier(String uniqueId) throws PreconditionViolationException {
 		Preconditions.notBlank(uniqueId, "unique ID must not be null or blank");
@@ -295,7 +294,7 @@ public class TestPlan {
 	 * @deprecated Please use {@link #getOutputDirectoryCreator()} instead
 	 */
 	@SuppressWarnings("removal")
-	@API(status = DEPRECATED, since = "1.14")
+	@API(status = MAINTAINED, since = "1.13.3")
 	@Deprecated(since = "1.14", forRemoval = true)
 	public org.junit.platform.engine.reporting.OutputDirectoryProvider getOutputDirectoryProvider() {
 		return org.junit.platform.engine.reporting.OutputDirectoryProvider.castOrAdapt(getOutputDirectoryCreator());

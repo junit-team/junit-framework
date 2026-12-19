@@ -10,8 +10,8 @@
 
 package org.junit.vintage.engine;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import org.apiguardian.api.API;
 import org.junit.platform.configuration.api.ConfigurationParameter;
@@ -21,11 +21,12 @@ import org.junit.platform.configuration.api.ConfigurationParameterGroup;
 /**
  * Collection of constants related to the {@link VintageTestEngine}.
  *
+ * @since 5.12
  * @deprecated Should only be used temporarily while migrating tests to JUnit
  * Jupiter or another testing framework with native JUnit Platform support
  */
 @Deprecated(since = "6.0")
-@API(status = DEPRECATED, since = "6.0")
+@API(status = STABLE, since = "5.12")
 @ConfigurationParameterGroup("junit.vintage")
 public final class Constants {
 

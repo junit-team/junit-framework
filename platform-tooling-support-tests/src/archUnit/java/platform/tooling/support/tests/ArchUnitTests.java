@@ -10,7 +10,6 @@
 
 package platform.tooling.support.tests;
 
-import static com.tngtech.archunit.base.DescribedPredicate.and;
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.ANONYMOUS_CLASSES;
@@ -31,7 +30,6 @@ import static com.tngtech.archunit.lang.conditions.ArchPredicates.have;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.members;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,7 +38,6 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 import java.util.Arrays;
-import java.util.Objects;
 import java.util.function.BiPredicate;
 import java.util.stream.Stream;
 
@@ -105,19 +102,17 @@ class ArchUnitTests {
 
 	@SuppressWarnings("unused")
 	@ArchTest
-	private final ArchRule deprecatedAnnotationOnMembersShouldBeDeclaredConsistently = members() //
+	private final ArchRule deprecatedAnnotationOnMembersShouldHaveSince = members() //
 			.that(annotatedWith(Deprecated.class)) //
-			.or(haveApiAnnotationWithDeprecatedStatus()) //
 			.and(declaredIn(notShadowed())) //
-			.should(haveBothAnnotationsWithMatchingSinceAttributes());
+			.should(haveDeprecatedWithSinceAttributes());
 
 	@SuppressWarnings("unused")
 	@ArchTest
-	private final ArchRule deprecatedAnnotationOnClassesShouldBeDeclaredConsistently = classes() //
+	private final ArchRule deprecatedAnnotationOnClassesShouldHaveSince = classes() //
 			.that(annotatedWith(Deprecated.class)) //
-			.or(haveApiAnnotationWithDeprecatedStatus()) //
 			.and(notShadowed()) //
-			.should(haveBothAnnotationsWithMatchingSinceAttributes());
+			.should(haveDeprecatedWithSinceAttributes());
 
 	@ArchTest
 	void packagesShouldBeNullMarked(JavaClasses classes) {
@@ -221,25 +216,11 @@ class ArchUnitTests {
 			(expectedTarget, actualTarget) -> Arrays.equals(expectedTarget.value(), actualTarget.value())));
 	}
 
-	private static <T extends HasAnnotations<?> & HasSourceCodeLocation> ArchCondition<T> haveBothAnnotationsWithMatchingSinceAttributes() {
-		return ArchCondition.from( //
-			DescribedPredicate.and( //
-				annotatedWith(Deprecated.class), haveApiAnnotationWithDeprecatedStatus(), //
-				haveSinceAttributeMatchingApiAnnotation()));
-	}
-
-	private static <T extends HasAnnotations<?> & HasSourceCodeLocation> DescribedPredicate<T> haveApiAnnotationWithDeprecatedStatus() {
-		return and(annotatedWith(API.class), describe("status() is DEPRECATED",
-			element -> element.getAnnotationOfType(API.class).status() == DEPRECATED));
-	}
-
-	private static <T extends HasAnnotations<?> & HasSourceCodeLocation> DescribedPredicate<T> haveSinceAttributeMatchingApiAnnotation() {
-		return describe("@API(since) equals @Deprecated(since)", element -> {
+	private static <T extends HasAnnotations<?> & HasSourceCodeLocation> ArchCondition<T> haveDeprecatedWithSinceAttributes() {
+		return ArchCondition.from(DescribedPredicate.describe("@Deprecated(since) should not be blank", element -> {
 			var deprecatedAnnotation = element.getAnnotationOfType(Deprecated.class);
-			var apiAnnotation = element.getAnnotationOfType(API.class);
-			return deprecatedAnnotation.since() != null //
-					&& Objects.equals(deprecatedAnnotation.since(), apiAnnotation.since());
-		});
+			return !deprecatedAnnotation.since().isBlank();
+		}));
 	}
 
 	private static DescribedPredicate<JavaClass> notShadowed() {

@@ -10,8 +10,9 @@
 
 package org.junit.jupiter.engine;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
+import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
+import static org.apiguardian.api.API.Status.STABLE;
 
 import org.apiguardian.api.API;
 import org.junit.jupiter.api.AfterAll;
@@ -36,7 +37,7 @@ import org.junit.jupiter.api.parallel.Execution;
  * @see org.junit.platform.engine.ConfigurationParameters
  * @deprecated Please use {@link org.junit.jupiter.api.Constants} instead.
  */
-@API(status = DEPRECATED, since = "6.1")
+@API(status = STABLE, since = "5.0")
 @Deprecated(forRemoval = true, since = "6.1")
 public final class Constants {
 
@@ -76,7 +77,6 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME = org.junit.jupiter.api.Constants.EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME;
 
@@ -116,7 +116,6 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME = org.junit.jupiter.api.Constants.EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME;
 
@@ -157,7 +156,6 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEACTIVATE_CONDITIONS_PATTERN_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEACTIVATE_CONDITIONS_PATTERN_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEACTIVATE_CONDITIONS_PATTERN_PROPERTY_NAME;
 
@@ -170,7 +168,6 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEACTIVATE_ALL_CONDITIONS_PATTERN}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEACTIVATE_ALL_CONDITIONS_PATTERN = org.junit.jupiter.api.Constants.DEACTIVATE_ALL_CONDITIONS_PATTERN;
 
@@ -182,7 +179,6 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_DISPLAY_NAME_GENERATOR_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_DISPLAY_NAME_GENERATOR_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_DISPLAY_NAME_GENERATOR_PROPERTY_NAME;
 
@@ -195,7 +191,6 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#EXTENSIONS_AUTODETECTION_ENABLED_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String EXTENSIONS_AUTODETECTION_ENABLED_PROPERTY_NAME = org.junit.jupiter.api.Constants.EXTENSIONS_AUTODETECTION_ENABLED_PROPERTY_NAME;
 
@@ -218,7 +213,6 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME;
 
@@ -232,7 +226,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#PARALLEL_EXECUTION_ENABLED_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String PARALLEL_EXECUTION_ENABLED_PROPERTY_NAME = org.junit.jupiter.api.Constants.PARALLEL_EXECUTION_ENABLED_PROPERTY_NAME;
 
@@ -246,7 +240,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#CLOSING_STORED_AUTO_CLOSEABLE_ENABLED_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = EXPERIMENTAL, since = "6.0")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String CLOSING_STORED_AUTO_CLOSEABLE_ENABLED_PROPERTY_NAME = org.junit.jupiter.api.Constants.CLOSING_STORED_AUTO_CLOSEABLE_ENABLED_PROPERTY_NAME;
 
@@ -258,7 +252,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_EXECUTION_MODE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_PARALLEL_EXECUTION_MODE = org.junit.jupiter.api.Constants.DEFAULT_EXECUTION_MODE_PROPERTY_NAME;
 
@@ -271,7 +265,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_CLASSES_EXECUTION_MODE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_CLASSES_EXECUTION_MODE_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_CLASSES_EXECUTION_MODE_PROPERTY_NAME;
 
@@ -287,7 +281,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#PARALLEL_CONFIG_EXECUTOR_SERVICE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = EXPERIMENTAL, since = "6.1")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String PARALLEL_CONFIG_EXECUTOR_SERVICE_PROPERTY_NAME = org.junit.jupiter.api.Constants.PARALLEL_CONFIG_EXECUTOR_SERVICE_PROPERTY_NAME;
 
@@ -303,7 +297,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#PARALLEL_CONFIG_STRATEGY_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String PARALLEL_CONFIG_STRATEGY_PROPERTY_NAME = org.junit.jupiter.api.Constants.PARALLEL_CONFIG_STRATEGY_PROPERTY_NAME;
 
@@ -318,7 +312,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#PARALLEL_CONFIG_FIXED_PARALLELISM_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String PARALLEL_CONFIG_FIXED_PARALLELISM_PROPERTY_NAME = org.junit.jupiter.api.Constants.PARALLEL_CONFIG_FIXED_PARALLELISM_PROPERTY_NAME;
 
@@ -335,7 +329,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#PARALLEL_CONFIG_FIXED_MAX_POOL_SIZE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = MAINTAINED, since = "5.13.3")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String PARALLEL_CONFIG_FIXED_MAX_POOL_SIZE_PROPERTY_NAME = org.junit.jupiter.api.Constants.PARALLEL_CONFIG_FIXED_MAX_POOL_SIZE_PROPERTY_NAME;
 
@@ -354,7 +348,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#PARALLEL_CONFIG_FIXED_SATURATE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = MAINTAINED, since = "5.13.3")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String PARALLEL_CONFIG_FIXED_SATURATE_PROPERTY_NAME = org.junit.jupiter.api.Constants.PARALLEL_CONFIG_FIXED_SATURATE_PROPERTY_NAME;
 
@@ -370,7 +364,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#PARALLEL_CONFIG_DYNAMIC_FACTOR_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String PARALLEL_CONFIG_DYNAMIC_FACTOR_PROPERTY_NAME = org.junit.jupiter.api.Constants.PARALLEL_CONFIG_DYNAMIC_FACTOR_PROPERTY_NAME;
 
@@ -384,7 +378,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#PARALLEL_CONFIG_CUSTOM_CLASS_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String PARALLEL_CONFIG_CUSTOM_CLASS_PROPERTY_NAME = org.junit.jupiter.api.Constants.PARALLEL_CONFIG_CUSTOM_CLASS_PROPERTY_NAME;
 
@@ -397,7 +391,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TIMEOUT_PROPERTY_NAME;
 
@@ -409,7 +403,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TESTABLE_METHOD_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TESTABLE_METHOD_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TESTABLE_METHOD_TIMEOUT_PROPERTY_NAME;
 
@@ -422,7 +416,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TEST_METHOD_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TEST_METHOD_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TEST_METHOD_TIMEOUT_PROPERTY_NAME;
 
@@ -435,7 +429,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TEST_TEMPLATE_METHOD_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TEST_TEMPLATE_METHOD_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TEST_TEMPLATE_METHOD_TIMEOUT_PROPERTY_NAME;
 
@@ -448,7 +442,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TEST_FACTORY_METHOD_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TEST_FACTORY_METHOD_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TEST_FACTORY_METHOD_TIMEOUT_PROPERTY_NAME;
 
@@ -460,7 +454,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_LIFECYCLE_METHOD_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_LIFECYCLE_METHOD_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_LIFECYCLE_METHOD_TIMEOUT_PROPERTY_NAME;
 
@@ -473,7 +467,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_BEFORE_ALL_METHOD_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_BEFORE_ALL_METHOD_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_BEFORE_ALL_METHOD_TIMEOUT_PROPERTY_NAME;
 
@@ -486,7 +480,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_BEFORE_EACH_METHOD_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_BEFORE_EACH_METHOD_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_BEFORE_EACH_METHOD_TIMEOUT_PROPERTY_NAME;
 
@@ -499,7 +493,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_AFTER_EACH_METHOD_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_AFTER_EACH_METHOD_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_AFTER_EACH_METHOD_TIMEOUT_PROPERTY_NAME;
 
@@ -512,7 +506,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_AFTER_ALL_METHOD_TIMEOUT_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_AFTER_ALL_METHOD_TIMEOUT_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_AFTER_ALL_METHOD_TIMEOUT_PROPERTY_NAME;
 
@@ -524,7 +518,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#TIMEOUT_MODE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.10")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String TIMEOUT_MODE_PROPERTY_NAME = org.junit.jupiter.api.Constants.TIMEOUT_MODE_PROPERTY_NAME;
 
@@ -536,7 +530,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TEST_METHOD_ORDER_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.9")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TEST_METHOD_ORDER_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TEST_METHOD_ORDER_PROPERTY_NAME;
 
@@ -548,7 +542,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TEST_CLASS_ORDER_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = STABLE, since = "5.9")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TEST_CLASS_ORDER_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TEST_CLASS_ORDER_PROPERTY_NAME;
 
@@ -562,7 +556,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TIMEOUT_THREAD_MODE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = MAINTAINED, since = "5.13.3")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TIMEOUT_THREAD_MODE_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TIMEOUT_THREAD_MODE_PROPERTY_NAME;
 
@@ -576,7 +570,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TEMP_DIR_FACTORY_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = MAINTAINED, since = "5.13.3")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TEMP_DIR_FACTORY_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TEMP_DIR_FACTORY_PROPERTY_NAME;
 
@@ -590,7 +584,7 @@ public final class Constants {
 	 * {@link org.junit.jupiter.api.Constants#DEFAULT_TEST_CLASS_INSTANCE_CONSTRUCTION_EXTENSION_CONTEXT_SCOPE_PROPERTY_NAME}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = MAINTAINED, since = "5.13.3")
 	@Deprecated(forRemoval = true, since = "6.1")
 	public static final String DEFAULT_TEST_CLASS_INSTANCE_CONSTRUCTION_EXTENSION_CONTEXT_SCOPE_PROPERTY_NAME = org.junit.jupiter.api.Constants.DEFAULT_TEST_CLASS_INSTANCE_CONSTRUCTION_EXTENSION_CONTEXT_SCOPE_PROPERTY_NAME;
 

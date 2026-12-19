@@ -11,7 +11,6 @@
 package org.junit.jupiter.api;
 
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
 
@@ -102,7 +101,7 @@ public interface TestReporter {
 	 * @deprecated Use {@link #publishFile(Path, MediaType)} instead.
 	 */
 	@Deprecated(since = "5.14", forRemoval = true)
-	@API(status = DEPRECATED, since = "5.14")
+	@API(status = MAINTAINED, since = "5.13.3")
 	@SuppressWarnings("removal")
 	default void publishFile(Path file, org.junit.jupiter.api.extension.MediaType mediaType) {
 		Preconditions.notNull(mediaType, "mediaType must not be null");
@@ -181,7 +180,7 @@ public interface TestReporter {
 	 * @deprecated Use {@link #publishFile(String, MediaType, ThrowingConsumer)} instead.
 	 */
 	@Deprecated(since = "5.14", forRemoval = true)
-	@API(status = DEPRECATED, since = "5.14")
+	@API(status = MAINTAINED, since = "5.13.3")
 	@SuppressWarnings("removal")
 	default void publishFile(String name, org.junit.jupiter.api.extension.MediaType mediaType,
 			ThrowingConsumer<Path> action) {

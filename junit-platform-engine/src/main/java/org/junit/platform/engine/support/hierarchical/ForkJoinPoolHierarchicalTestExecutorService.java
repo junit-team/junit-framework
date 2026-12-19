@@ -11,7 +11,6 @@
 package org.junit.platform.engine.support.hierarchical;
 
 import static java.util.concurrent.CompletableFuture.completedFuture;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.junit.platform.engine.support.hierarchical.ExclusiveResource.GLOBAL_READ_WRITE;
 import static org.junit.platform.engine.support.hierarchical.Node.ExecutionMode.CONCURRENT;
@@ -70,7 +69,7 @@ public class ForkJoinPoolHierarchicalTestExecutorService implements Hierarchical
 	 * {@link ParallelExecutorServiceType#FORK_JOIN_POOL FORK_JOIN_POOL}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = MAINTAINED, since = "1.10")
 	@Deprecated(since = "6.1")
 	public ForkJoinPoolHierarchicalTestExecutorService(ConfigurationParameters configurationParameters) {
 		this(DefaultParallelExecutionConfigurationStrategy.toConfiguration(configurationParameters));
@@ -87,7 +86,7 @@ public class ForkJoinPoolHierarchicalTestExecutorService implements Hierarchical
 	 * {@link ParallelExecutorServiceType#FORK_JOIN_POOL ParallelExecutorServiceType.FORK_JOIN_POOL}
 	 * instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = MAINTAINED, since = "1.10")
 	@Deprecated(since = "6.1")
 	public ForkJoinPoolHierarchicalTestExecutorService(ParallelExecutionConfiguration configuration) {
 		this(configuration, TaskEventListener.NOOP);

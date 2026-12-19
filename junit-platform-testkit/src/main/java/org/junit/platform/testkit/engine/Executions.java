@@ -10,7 +10,7 @@
 
 package org.junit.platform.testkit.engine;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
+import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
 
 import java.io.OutputStream;
@@ -144,7 +144,7 @@ public final class Executions {
 	 * @deprecated by definition, all started executions are also finished executions.
 	 * Use {@link #finished()} instead.
 	 */
-	@API(status = DEPRECATED, since = "6.1")
+	@API(status = MAINTAINED, since = "1.7")
 	@Deprecated(since = "6.1", forRemoval = true)
 	public Executions started() {
 		return new Executions(executionsByTerminationInfo(TerminationInfo::notSkipped), this.category + " Started");

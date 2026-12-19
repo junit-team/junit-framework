@@ -10,7 +10,6 @@
 
 package org.junit.platform.commons.support;
 
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
 
@@ -177,8 +176,7 @@ public final class AnnotationSupport {
 	 * {@code SearchOption.INCLUDE_ENCLOSING_CLASSES}) instead
 	 */
 	@Deprecated(since = "1.12")
-	@API(status = DEPRECATED, since = "1.12")
-	@SuppressWarnings("deprecation")
+	@API(status = STABLE, since = "1.10")
 	public static <A extends Annotation> Optional<A> findAnnotation(@Nullable Class<?> clazz, Class<A> annotationType,
 			SearchOption searchOption) {
 

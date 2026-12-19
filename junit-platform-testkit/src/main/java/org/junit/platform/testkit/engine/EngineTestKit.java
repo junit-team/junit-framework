@@ -13,7 +13,6 @@ package org.junit.platform.testkit.engine;
 import static java.util.Collections.emptySet;
 import static java.util.Collections.singleton;
 import static java.util.Objects.requireNonNullElseGet;
-import static org.apiguardian.api.API.Status.DEPRECATED;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
@@ -469,7 +468,7 @@ public final class EngineTestKit {
 		 */
 		@SuppressWarnings("removal")
 		@Deprecated(since = "1.14", forRemoval = true)
-		@API(status = DEPRECATED, since = "1.14")
+		@API(status = MAINTAINED, since = "1.13.3")
 		public Builder outputDirectoryProvider(
 				org.junit.platform.engine.reporting.OutputDirectoryProvider outputDirectoryProvider) {
 			return outputDirectoryCreator(outputDirectoryProvider);
