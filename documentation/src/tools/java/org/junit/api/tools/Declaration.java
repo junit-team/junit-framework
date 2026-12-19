@@ -19,6 +19,7 @@ import io.github.classgraph.AnnotationEnumValue;
 import io.github.classgraph.AnnotationInfo;
 import io.github.classgraph.AnnotationParameterValueList;
 import io.github.classgraph.ClassInfo;
+import io.github.classgraph.FieldInfo;
 import io.github.classgraph.HasAnnotations;
 import io.github.classgraph.MethodInfo;
 
@@ -55,6 +56,8 @@ sealed interface Declaration extends Comparable<Declaration> {
 	}
 
 	boolean deprecated();
+
+	ClassInfo classInfo();
 
 	record Type(ClassInfo classInfo) implements Declaration {
 
@@ -212,6 +215,69 @@ sealed interface Declaration extends Comparable<Declaration> {
 		}
 	}
 
+	record Field(FieldInfo fieldInfo) implements Declaration {
+
+		@Override
+		public String moduleName() {
+			return requireNonNull(classInfo().getModuleReference()).descriptor().name();
+		}
+
+		@Override
+		public String packageName() {
+			return classInfo().getPackageName();
+		}
+
+		@Override
+		public String fullName() {
+			return "%s.%s".formatted(classInfo().getName(), fieldName());
+		}
+
+		@Override
+		public String name() {
+			return "%s.%s".formatted(getShortClassName(classInfo()), fieldName());
+		}
+
+		private String fieldName() {
+			return fieldInfo.getName();
+		}
+
+		@Override
+		public String kind() {
+			return "field";
+		}
+
+		@Override
+		public Status status() {
+			return Declaration.readStatus(apiParameterValues());
+		}
+
+		@Override
+		public boolean deprecated() {
+			return fieldInfo.getAllAnnotationInfo(Deprecated.class) != null;
+		}
+
+		@Override
+		public String since() {
+			return Declaration.readSince(apiParameterValues());
+		}
+
+		@Override
+		public Optional<String> deprecatedSince() {
+			return getDeprecatedParameterValues(fieldInfo) //
+					.map(Declaration::readSince);
+		}
+
+		private AnnotationParameterValueList apiParameterValues() {
+			return Declaration.getApiParameterValues(fieldInfo) //
+					.orElseGet(() -> Declaration.getApiParameterValues(requireNonNull(fieldInfo.getClassInfo())) //
+							.orElseThrow());
+		}
+
+		public ClassInfo classInfo() {
+			return fieldInfo.getClassInfo();
+		}
+	}
+
 	private static Status readStatus(AnnotationParameterValueList parameterValues) {
 		return Status.valueOf(
 			((AnnotationEnumValue) requireNonNull(parameterValues.getValue("status"))).getValueName());
@@ -229,4 +295,15 @@ sealed interface Declaration extends Comparable<Declaration> {
 		}
 		return typeName.replace('$', '.');
 	}
+
+	private static Optional<AnnotationParameterValueList> getApiParameterValues(HasAnnotations hasAnnotations) {
+		return Optional.ofNullable(hasAnnotations.getAllAnnotationInfo(API.class)) //
+				.map(AnnotationInfo::getDeclaredParameterValues);
+	}
+
+	private static Optional<AnnotationParameterValueList> getDeprecatedParameterValues(HasAnnotations hasAnnotations) {
+		return Optional.ofNullable(hasAnnotations.getAllAnnotationInfo(Deprecated.class)) //
+				.map(AnnotationInfo::getParameterValues);
+	}
+
 }

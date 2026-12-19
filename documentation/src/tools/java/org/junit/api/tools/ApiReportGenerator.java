@@ -11,6 +11,8 @@
 package org.junit.api.tools;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.Objects.requireNonNull;
+import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 
@@ -34,6 +36,8 @@ import java.util.stream.Stream;
 
 import io.github.classgraph.ClassGraph;
 import io.github.classgraph.ClassInfo;
+import io.github.classgraph.ClassMemberInfo;
+import io.github.classgraph.FieldInfo;
 import io.github.classgraph.MethodInfo;
 import io.github.classgraph.ScanResult;
 
@@ -120,17 +124,17 @@ class ApiReportGenerator {
 		}
 
 		var types = collectTypes(scanResult);
+
 		types.stream() //
 				.map(Declaration.Type::new) //
-				.forEach(type -> declarations.get(type.qualifiedStatus()).add(type));
+				.forEach(declaration -> declarations.get(declaration.qualifiedStatus()).add(declaration));
 
-		collectMethods(scanResult) //
-				.map(Declaration.Method::new) //
-				.filter(method -> !declarations.get(method.qualifiedStatus()) //
-						.contains(new Declaration.Type(method.classInfo()))) //
-				.forEach(method -> {
-					types.add(method.classInfo());
-					declarations.get(method.qualifiedStatus()).add(method);
+		collectMembers(scanResult) //
+				.filter(declaration -> declarations.get(declaration.qualifiedStatus()) //
+						.contains(new Declaration.Type(declaration.classInfo()))) //
+				.forEach(member -> {
+					types.add(member.classInfo());
+					declarations.get(member.qualifiedStatus()).add(member);
 				});
 
 		return new ApiReport(types, declarations);
@@ -146,7 +150,8 @@ class ApiReportGenerator {
 				.disableNestedJarScanning() //
 				.enableClassInfo() //
 				.enableMethodInfo() //
-				.enableAnnotationInfo(); //
+				.enableAnnotationInfo() //
+				.enableFieldInfo();
 		var apiClasspath = System.getProperty("api.modulePath");
 		var apiModules = System.getProperty("api.moduleNames");
 		if (apiClasspath != null && apiModules != null) {
@@ -179,21 +184,45 @@ class ApiReportGenerator {
 		return types;
 	}
 
+	private static Stream<Declaration> collectMembers(ScanResult scanResult) {
+		return Stream.of( //
+			collectMethods(scanResult) //
+					.map(Declaration.Method::new), //
+			collectFields(scanResult) //
+					.map(Declaration.Field::new), //
+			collectEnumValues(scanResult) //
+					.map(Declaration.Field::new) //
+		).flatMap(identity());
+	}
+
 	private static Stream<MethodInfo> collectMethods(ScanResult scanResult) {
 		return scanResult.getClassesWithMethodAnnotation(API.class).stream() //
 				.flatMap(type -> type.getDeclaredMethodAndConstructorInfo().stream()) //
 				.filter(m -> hasAPiAnnotation(m) || (classHasApiAnnotation(m) && isDeprecated(m)));
 	}
 
-	private static boolean classHasApiAnnotation(MethodInfo m) {
-		return m.getClassInfo().getAllAnnotationInfo(API.class) != null;
+	private static Stream<FieldInfo> collectFields(ScanResult scanResult) {
+		return scanResult.getClassesWithFieldAnnotation(API.class).stream() //
+				.flatMap(type -> type.getFieldInfo().stream()) //
+				.filter(m -> hasAPiAnnotation(m) || (classHasApiAnnotation(m) && isDeprecated(m)));
 	}
 
-	private static boolean isDeprecated(MethodInfo m) {
+	private static Stream<FieldInfo> collectEnumValues(ScanResult scanResult) {
+		return scanResult.getClassesWithFieldAnnotation(API.class).stream() //
+				.filter(ClassInfo::isEnum).flatMap(type -> type.getEnumConstants().stream()) //
+				.filter(m -> hasAPiAnnotation(m) || (classHasApiAnnotation(m) && isDeprecated(m)));
+	}
+
+	private static boolean classHasApiAnnotation(ClassMemberInfo m) {
+		var classInfo = requireNonNull(m.getClassInfo());
+		return classInfo.getAllAnnotationInfo(API.class) != null;
+	}
+
+	private static boolean isDeprecated(ClassMemberInfo m) {
 		return m.getAllAnnotationInfo(Deprecated.class) != null;
 	}
 
-	private static boolean hasAPiAnnotation(MethodInfo m) {
+	private static boolean hasAPiAnnotation(ClassMemberInfo m) {
 		return m.getAllAnnotationInfo(API.class) != null;
 	}
 
