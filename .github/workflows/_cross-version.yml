@@ -20,6 +20,8 @@ jobs:
           type: ga
         - version: 28
           type: ea
+        - version: 29
+          type: ea
     name: "OpenJDK ${{ matrix.jdk.version }} (${{ matrix.jdk.release || matrix.jdk.type }})"
     runs-on: ubuntu-latest
     steps:
