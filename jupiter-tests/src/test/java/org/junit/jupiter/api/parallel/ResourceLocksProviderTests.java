@@ -145,7 +145,7 @@ class ResourceLocksProviderTests extends AbstractJupiterTestEngineTests {
 					return emptySet();
 				}
 				if (testClass == ClassLevelProviderTestCase.NestedClass.class) {
-					assertEquals(List.of(this.testClass), enclosingInstanceTypes);
+					assertEquals(List.of(requireNonNull(this.testClass)), enclosingInstanceTypes);
 					assertEquals("nestedTest", testMethod.getName());
 					isProvideForNestedTestMethodCalled = true;
 					return emptySet();
