@@ -90,6 +90,11 @@ public @interface DisabledOnOs {
 	 * Operating systems on which the annotated class or method should be
 	 * disabled.
 	 *
+	 * <p>If an operating system is not enumerated by {@link OS} the
+	 * {@link DisabledIfSystemProperty @DisabledIfSystemProperty} annotation
+	 * can be used instead:
+	 * {@code @DisabledIfSystemProperty(named = "os.name", matches = "(?i)among-os")}.
+	 *
 	 * @see OS
 	 */
 	OS[] value() default {};
