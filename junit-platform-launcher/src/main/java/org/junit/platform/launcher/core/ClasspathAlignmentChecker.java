@@ -11,6 +11,7 @@
 package org.junit.platform.launcher.core;
 
 import static java.util.Comparator.comparing;
+import static java.util.Objects.requireNonNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -73,7 +74,7 @@ class ClasspathAlignmentChecker {
 					.append("not being properly aligned. ") //
 					.append(lineBreak) //
 					.append("Please ensure consistent versions are used (see https://docs.junit.org/") //
-					.append(ClasspathAlignmentChecker.class.getPackage().getImplementationVersion()) //
+					.append(requireNonNull(ClasspathAlignmentChecker.class.getPackage()).getImplementationVersion()) //
 					.append("/appendix.html#dependency-metadata).") //
 					.append(lineBreak) //
 					.append("The following conflicting versions were detected:").append(lineBreak);

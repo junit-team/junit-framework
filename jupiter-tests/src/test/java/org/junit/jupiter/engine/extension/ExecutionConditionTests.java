@@ -90,6 +90,7 @@ class ExecutionConditionTests extends AbstractJupiterTestEngineTests {
 	@Test
 	void overrideConditionsUsingPackageNamePlusDotStar() {
 		// DisabledCondition should remain activated
+		@SuppressWarnings("NullAway")
 		String deactivatePattern = DEACTIVATE + ", " + SystemPropertyCondition.class.getPackage().getName() + ".*";
 		assertExecutionConditionOverride(deactivatePattern, 1, 1);
 		assertExecutionConditionOverride(deactivatePattern, 4, 2, 2);

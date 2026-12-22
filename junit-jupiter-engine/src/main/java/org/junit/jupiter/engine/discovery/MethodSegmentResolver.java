@@ -10,6 +10,7 @@
 
 package org.junit.jupiter.engine.discovery;
 
+import static java.util.Objects.requireNonNull;
 import static org.junit.platform.commons.util.ReflectionUtils.isDeclaredInSamePackage;
 import static org.junit.platform.commons.util.ReflectionUtils.isPackagePrivate;
 
@@ -60,7 +61,7 @@ class MethodSegmentResolver {
 				cause -> new PreconditionViolationException(
 					"Could not load declaring class with name: " + declaringClass, cause));
 		}
-		String methodName = matcher.group("method");
+		String methodName = requireNonNull(matcher.group("method"));
 		String parameterTypeNames = matcher.group("parameters");
 		return ReflectionSupport.findMethod(targetClass, methodName, parameterTypeNames);
 	}

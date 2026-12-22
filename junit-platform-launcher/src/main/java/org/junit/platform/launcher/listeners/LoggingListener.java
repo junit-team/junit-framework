@@ -62,7 +62,7 @@ public class LoggingListener implements TestExecutionListener {
 	public static LoggingListener forJavaUtilLogging(Level logLevel) {
 		Preconditions.notNull(logLevel, "logLevel must not be null");
 		Logger logger = Logger.getLogger(LoggingListener.class.getName());
-		return new LoggingListener((t, messageSupplier) -> logger.log(logLevel, t, messageSupplier));
+		return new LoggingListener((t, messageSupplier) -> logger.log(logLevel, t, () -> messageSupplier.get()));
 	}
 
 	/**

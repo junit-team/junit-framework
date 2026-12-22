@@ -10,6 +10,7 @@
 
 package org.junit.platform.launcher.listeners;
 
+import static java.util.Objects.requireNonNull;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.junit.platform.launcher.LauncherConstants.OUTPUT_DIR_UNIQUE_NUMBER_PLACEHOLDER;
 
@@ -129,7 +130,7 @@ public class OutputDir {
 		BiPredicate<Path, BasicFileAttributes> matcher = (path, basicFileAttributes) -> {
 			if (basicFileAttributes.isRegularFile()) {
 				for (String extension : extensions) {
-					if (path.getFileName().toString().endsWith(extension)) {
+					if (requireNonNull(path.getFileName()).toString().endsWith(extension)) {
 						return true;
 					}
 				}

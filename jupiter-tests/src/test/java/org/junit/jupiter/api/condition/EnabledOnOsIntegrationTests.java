@@ -39,7 +39,9 @@ import org.junit.jupiter.api.Test;
  */
 class EnabledOnOsIntegrationTests {
 
+	@SuppressWarnings("NullAway")
 	private static final String ARCH = System.getProperty("os.arch").toLowerCase(Locale.ENGLISH);
+	@SuppressWarnings("NullAway")
 	private static final String OS_NAME = System.getProperty("os.name").toLowerCase(Locale.ENGLISH);
 
 	@Test

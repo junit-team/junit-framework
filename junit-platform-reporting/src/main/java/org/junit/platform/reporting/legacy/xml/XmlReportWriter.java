@@ -14,6 +14,7 @@ import static java.text.MessageFormat.format;
 import static java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 import static java.util.Collections.emptyList;
 import static java.util.Comparator.naturalOrder;
+import static java.util.Objects.requireNonNull;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
@@ -190,7 +191,7 @@ class XmlReportWriter {
 			for (String propertyName : new TreeSet<>(systemProperties.stringPropertyNames())) {
 				xml.writeEmptyElement("property");
 				writeAttributeSafely("name", propertyName);
-				writeAttributeSafely("value", systemProperties.getProperty(propertyName));
+				writeAttributeSafely("value", requireNonNull(systemProperties.getProperty(propertyName)));
 				newLine();
 			}
 			xml.writeEndElement();
@@ -536,7 +537,7 @@ class XmlReportWriter {
 		}
 
 		@Override
-		public Writer append(CharSequence csq) throws IOException {
+		public Writer append(@Nullable CharSequence csq) throws IOException {
 			if (whitespaceReplacingEnabled) {
 				return super.append(csq);
 			}
@@ -546,7 +547,7 @@ class XmlReportWriter {
 		}
 
 		@Override
-		public Writer append(CharSequence csq, int start, int end) throws IOException {
+		public Writer append(@Nullable CharSequence csq, int start, int end) throws IOException {
 			if (whitespaceReplacingEnabled) {
 				return super.append(csq, start, end);
 			}

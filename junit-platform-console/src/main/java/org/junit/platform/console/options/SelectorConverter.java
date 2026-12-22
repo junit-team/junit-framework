@@ -23,6 +23,7 @@ import static org.junit.platform.engine.discovery.DiscoverySelectors.selectUri;
 import java.net.URI;
 
 import org.junit.platform.commons.PreconditionViolationException;
+import org.junit.platform.commons.util.Preconditions;
 import org.junit.platform.commons.util.ResourceUtils;
 import org.junit.platform.engine.DiscoverySelectorIdentifier;
 import org.junit.platform.engine.discovery.ClassSelector;
@@ -60,7 +61,8 @@ class SelectorConverter {
 		@Override
 		public FileSelector convert(String value) {
 			URI uri = URI.create(value);
-			String path = ResourceUtils.stripQueryComponent(uri).getPath();
+			String path = Preconditions.notNull(ResourceUtils.stripQueryComponent(uri).getPath(),
+				"URI must have a path");
 			FilePosition filePosition = FilePosition.fromQuery(uri.getQuery()).orElse(null);
 			return selectFile(path, filePosition);
 		}
@@ -100,7 +102,8 @@ class SelectorConverter {
 		@Override
 		public ClasspathResourceSelector convert(String value) {
 			URI uri = URI.create(value);
-			String path = ResourceUtils.stripQueryComponent(uri).getPath();
+			String path = Preconditions.notNull(ResourceUtils.stripQueryComponent(uri).getPath(),
+				"URI must have a path");
 			FilePosition filePosition = FilePosition.fromQuery(uri.getQuery()).orElse(null);
 			return selectClasspathResource(path, filePosition);
 		}

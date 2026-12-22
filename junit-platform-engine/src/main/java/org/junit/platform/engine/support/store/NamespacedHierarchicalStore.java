@@ -223,7 +223,7 @@ public final class NamespacedHierarchicalStore<N> implements AutoCloseable {
 		});
 
 		for (;;) {
-			var storedValue = storedValues.compute(compositeKey, //
+			var storedValue = requireNonNull(storedValues.compute(compositeKey, //
 				(__, oldStoredValue) -> {
 					// The old stored value remains if a) there is an old stored value and
 					// b) the old stored value has not yet been evaluated or c) the old
@@ -240,7 +240,7 @@ public final class NamespacedHierarchicalStore<N> implements AutoCloseable {
 					}
 					rejectIfClosed();
 					return candidateStoredValue;
-				});
+				}));
 
 			// Only the caller that created the candidateStoredValue may run it
 			if (candidateStoredValue.equals(storedValue)) {
@@ -286,7 +286,7 @@ public final class NamespacedHierarchicalStore<N> implements AutoCloseable {
 		});
 
 		for (;;) {
-			var storedValue = storedValues.compute(compositeKey, (__, oldStoredValue) -> {
+			var storedValue = requireNonNull(storedValues.compute(compositeKey, (__, oldStoredValue) -> {
 				// The old stored value remains if a) there is an old stored value and
 				// b) the old stored value has not yet been evaluated or c) the old
 				// stored value evaluated to null.
@@ -300,7 +300,7 @@ public final class NamespacedHierarchicalStore<N> implements AutoCloseable {
 				}
 				rejectIfClosed();
 				return candidateStoredValue;
-			});
+			}));
 
 			// Only the caller that created the candidateStoredValue may run it
 			// and see the exception.

@@ -221,6 +221,7 @@ class ExtensionRegistrationViaParametersAndFieldsTests extends AbstractJupiterTe
 		assertTestsSucceeded(results, 100);
 	}
 
+	@SuppressWarnings("NullAway")
 	private List<String> getRegisteredLocalExtensions(LogRecordListener listener) {
 		return listener.stream(MutableExtensionRegistry.class, Level.FINER) //
 				.map(LogRecord::getMessage) //
@@ -886,7 +887,7 @@ class BaseParameterExtension<T extends Annotation> implements ParameterResolver 
 
 	private final Class<T> annotationType;
 
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings({ "unchecked", "NullAway" })
 	BaseParameterExtension() {
 		Type genericSuperclass = getClass().getGenericSuperclass();
 		this.annotationType = (Class<T>) ((ParameterizedType) genericSuperclass).getActualTypeArguments()[0];
@@ -961,7 +962,7 @@ class BaseFieldExtension<T extends Annotation> implements BeforeAllCallback, Tes
 
 	private final Class<T> annotationType;
 
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings({ "unchecked", "NullAway" })
 	BaseFieldExtension() {
 		Type genericSuperclass = getClass().getGenericSuperclass();
 		this.annotationType = (Class<T>) ((ParameterizedType) genericSuperclass).getActualTypeArguments()[0];

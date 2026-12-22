@@ -10,8 +10,6 @@
 
 package org.junit.platform.engine;
 
-import java.util.Arrays;
-
 import org.junit.platform.commons.util.Preconditions;
 
 /**
@@ -29,7 +27,7 @@ final class CompositeTestDescriptorVisitor implements TestDescriptor.Visitor {
 	}
 
 	private CompositeTestDescriptorVisitor(TestDescriptor.Visitor[] visitors) {
-		this.visitors = Arrays.copyOf(visitors, visitors.length);
+		this.visitors = visitors.clone();
 	}
 
 	@Override

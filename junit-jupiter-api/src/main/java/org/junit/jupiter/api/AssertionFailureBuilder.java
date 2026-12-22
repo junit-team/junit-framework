@@ -234,7 +234,7 @@ public class AssertionFailureBuilder {
 
 		if (lastIndexOf != -1) {
 			int from = clamp0(lastIndexOf + 1 - retainStackTraceElements, stackTrace.length);
-			var trimmed = Arrays.copyOfRange(stackTrace, from, stackTrace.length);
+			var trimmed = Arrays.stream(stackTrace, from, stackTrace.length).toArray(StackTraceElement[]::new);
 			throwable.setStackTrace(trimmed);
 		}
 	}

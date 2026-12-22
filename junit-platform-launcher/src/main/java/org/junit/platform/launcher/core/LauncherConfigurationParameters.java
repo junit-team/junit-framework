@@ -212,7 +212,7 @@ class LauncherConfigurationParameters implements ConfigurationParameters {
 			Properties properties = loadClasspathResource(configFileName.strip());
 			return new ParameterProvider() {
 				@Override
-				public String getValue(String key) {
+				public @Nullable String getValue(String key) {
 					return properties.getProperty(key);
 				}
 

@@ -123,6 +123,7 @@ class PreconditionsTests {
 		assertSame(input, output);
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void containsNoBlankElementsThrowsForCollectionContainingNullElements() {
 		var message = "collection contains blank elements";

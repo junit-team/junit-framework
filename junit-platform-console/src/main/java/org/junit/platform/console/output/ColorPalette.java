@@ -10,6 +10,7 @@
 
 package org.junit.platform.console.output;
 
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toUnmodifiableMap;
 import static org.apiguardian.api.API.Status.INTERNAL;
 
@@ -101,7 +102,7 @@ public class ColorPalette {
 			entry -> (String) entry.getValue()));
 
 		return Arrays.stream(Style.values()).filter(style -> upperCaseProperties.containsKey(style.name())).collect(
-			toUnmodifiableMap(Function.identity(), style -> upperCaseProperties.get(style.name())));
+			toUnmodifiableMap(Function.identity(), style -> requireNonNull(upperCaseProperties.get(style.name()))));
 	}
 
 	private static Properties getProperties(Reader reader) {

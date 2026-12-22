@@ -82,7 +82,7 @@ class EngineDiscoveryRequestResolution {
 	void run() {
 		remainingSelectors.addAll(request.getSelectorsByType(DiscoverySelector.class));
 		while (!remainingSelectors.isEmpty()) {
-			resolveCompletely(remainingSelectors.poll());
+			resolveCompletely(remainingSelectors.remove());
 		}
 		visitors.forEach(engineDescriptor::accept);
 	}

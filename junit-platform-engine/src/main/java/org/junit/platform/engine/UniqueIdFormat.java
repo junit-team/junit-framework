@@ -10,6 +10,7 @@
 
 package org.junit.platform.engine;
 
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.joining;
 
 import java.io.Serial;
@@ -96,8 +97,8 @@ class UniqueIdFormat implements Serializable {
 		if (!segmentMatcher.matches()) {
 			throw new JUnitException("'%s' is not a well-formed UniqueId segment".formatted(segmentString));
 		}
-		String type = decode(checkAllowed(segmentMatcher.group(1)));
-		String value = decode(checkAllowed(segmentMatcher.group(2)));
+		String type = decode(checkAllowed(requireNonNull(segmentMatcher.group(1))));
+		String value = decode(checkAllowed(requireNonNull(segmentMatcher.group(2))));
 		return new Segment(type, value);
 	}
 

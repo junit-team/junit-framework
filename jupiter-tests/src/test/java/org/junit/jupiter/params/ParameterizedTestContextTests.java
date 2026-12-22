@@ -40,6 +40,7 @@ class ParameterizedTestContextTests {
 		assertPreconditionViolationFor(() -> createMethodContext(InvalidTestCase.class, methodName));
 	}
 
+	@SuppressWarnings("NullAway")
 	private ParameterizedTestContext createMethodContext(Class<?> testClass, String methodName) {
 		var method = ReflectionUtils.findMethods(testClass, m -> m.getName().equals(methodName)).getFirst();
 		return new ParameterizedTestContext(testClass, method, method.getAnnotation(ParameterizedTest.class));

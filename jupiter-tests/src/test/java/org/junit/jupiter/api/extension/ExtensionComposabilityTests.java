@@ -140,6 +140,7 @@ class ExtensionComposabilityTests {
 				));
 	}
 
+	@SuppressWarnings("NullAway")
 	private List<Class<?>> findExtensionApis() {
 		return ReflectionSupport.findAllClassesInPackage(Extension.class.getPackage().getName(), this::isExtensionApi,
 			name -> true);
