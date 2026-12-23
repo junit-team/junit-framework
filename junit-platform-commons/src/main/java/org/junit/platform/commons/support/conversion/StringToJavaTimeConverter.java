@@ -33,7 +33,7 @@ import org.junit.platform.commons.util.Preconditions;
 
 class StringToJavaTimeConverter implements StringToObjectConverter {
 
-	private static final Map<Class<?>, Function<String, ?>> CONVERTERS = Map.ofEntries( //
+	private static final Map<Class<?>, Function<String, ? extends Object>> CONVERTERS = Map.ofEntries( //
 		entry(Duration.class, Duration::parse), //
 		entry(Instant.class, Instant::parse), //
 		entry(LocalDate.class, LocalDate::parse), //
@@ -57,7 +57,7 @@ class StringToJavaTimeConverter implements StringToObjectConverter {
 
 	@Override
 	public Object convert(String source, Class<?> targetType) throws Exception {
-		Function<String, ?> converter = Preconditions.notNull(CONVERTERS.get(targetType),
+		Function<String, ? extends Object> converter = Preconditions.notNull(CONVERTERS.get(targetType),
 			() -> "No registered converter for %s".formatted(targetType.getName()));
 		return converter.apply(source);
 	}
