@@ -319,6 +319,7 @@ public class AggregatorIntegrationTests {
 	 */
 	static class MapAggregator extends SimpleArgumentsAggregator {
 
+		@SuppressWarnings("NullAway")
 		@Override
 		protected Map<String, Integer> aggregateArguments(ArgumentsAccessor arguments, Class<?> targetType,
 				AnnotatedElementContext context, int parameterIndex) {
