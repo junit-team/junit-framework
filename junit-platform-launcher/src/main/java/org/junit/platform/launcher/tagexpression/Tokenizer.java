@@ -10,6 +10,7 @@
 
 package org.junit.platform.launcher.tagexpression;
 
+import static java.util.Objects.requireNonNull;
 import static java.util.regex.Pattern.CASE_INSENSITIVE;
 
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ class Tokenizer {
 		List<Token> parts = new ArrayList<>();
 		Matcher matcher = PATTERN.matcher(infixTagExpression);
 		while (matcher.find()) {
-			parts.add(new Token(matcher.start(), matcher.group()));
+			parts.add(new Token(matcher.start(), requireNonNull(matcher.group())));
 		}
 		return List.copyOf(parts);
 	}

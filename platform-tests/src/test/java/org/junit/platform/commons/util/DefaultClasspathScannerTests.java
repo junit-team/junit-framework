@@ -152,6 +152,7 @@ class DefaultClasspathScannerTests {
 		assertThat(resources).hasSizeGreaterThanOrEqualTo(150);
 	}
 
+	@SuppressWarnings("NullAway")
 	private void assertDebugMessageLogged(LogRecordListener listener, String regex) {
 		// @formatter:off
 		assertThat(listener.stream(DefaultClasspathScanner.class, Level.FINE)
@@ -327,10 +328,12 @@ class DefaultClasspathScannerTests {
 		var root = "foo.bar";
 		var before = ModuleFinder.of();
 		var boot = ModuleLayer.boot();
+		@SuppressWarnings("NullAway")
 		var configuration = boot.configuration().resolve(before, finder, Set.of(root));
 		var parent = ClassLoader.getPlatformClassLoader();
 		var layer = ModuleLayer.defineModulesWithOneLoader(configuration, List.of(boot), parent).layer();
 
+		@SuppressWarnings("NullAway")
 		var classpathScanner = new DefaultClasspathScanner(() -> layer.findLoader(root),
 			ReflectionUtils::tryToLoadClass);
 		{
@@ -514,6 +517,7 @@ class DefaultClasspathScannerTests {
 		assertEquals("DefaultPackageTestCase", testClass.getName());
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void doesNotLoopInfinitelyWithCircularSymlinks(@TempDir Path tempDir) throws Exception {
 
@@ -529,6 +533,7 @@ class DefaultClasspathScannerTests {
 		assertThat(classes).isEmpty();
 	}
 
+	@SuppressWarnings("NullAway")
 	private boolean inDefaultPackage(Class<?> clazz) {
 		// OpenJDK returns NULL for the default package.
 		var pkg = clazz.getPackage();
@@ -588,6 +593,7 @@ class DefaultClasspathScannerTests {
 		}
 	}
 
+	@SuppressWarnings("NullAway")
 	private URI getTestClasspathRoot() throws Exception {
 		var location = getClass().getProtectionDomain().getCodeSource().getLocation();
 		return location.toURI();

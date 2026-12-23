@@ -107,7 +107,8 @@ public final class ClasspathResourceSource implements TestSource {
 		Preconditions.condition(CLASSPATH_SCHEME.equals(uri.getScheme()),
 			() -> "URI [" + uri + "] must have [" + CLASSPATH_SCHEME + "] scheme");
 
-		String classpathResource = ResourceUtils.stripQueryComponent(uri).getPath();
+		String classpathResource = Preconditions.notBlank(ResourceUtils.stripQueryComponent(uri).getPath(),
+			"Classpath resource name must not be null or blank");
 		FilePosition filePosition = FilePosition.fromQuery(uri.getQuery()).orElse(null);
 		return ClasspathResourceSource.from(classpathResource, filePosition);
 	}

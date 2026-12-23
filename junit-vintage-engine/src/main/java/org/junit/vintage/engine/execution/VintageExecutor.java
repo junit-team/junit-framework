@@ -24,6 +24,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import org.apiguardian.api.API;
+import org.jspecify.annotations.Nullable;
 import org.junit.platform.commons.logging.Logger;
 import org.junit.platform.commons.logging.LoggerFactory;
 import org.junit.platform.commons.util.ExceptionUtils;
@@ -154,14 +155,14 @@ public class VintageExecutor {
 
 	private boolean executeClassesInParallel(List<RunnerTestDescriptor> runnerTestDescriptors,
 			RunnerExecutor runnerExecutor, ExecutorService executorService) {
-		List<CompletableFuture<Void>> futures = new ArrayList<>();
+		List<CompletableFuture<@Nullable Void>> futures = new ArrayList<>();
 		for (RunnerTestDescriptor runnerTestDescriptor : runnerTestDescriptors) {
-			CompletableFuture<Void> future = CompletableFuture.runAsync(
+			CompletableFuture<@Nullable Void> future = CompletableFuture.runAsync(
 				() -> runnerExecutor.execute(runnerTestDescriptor), executorService);
 			futures.add(future);
 		}
 
-		CompletableFuture<Void> allOf = CompletableFuture.allOf(futures.toArray(new CompletableFuture<?>[0]));
+		CompletableFuture<@Nullable Void> allOf = CompletableFuture.allOf(futures.toArray(new CompletableFuture<?>[0]));
 		boolean wasInterrupted = false;
 		try {
 			allOf.get();

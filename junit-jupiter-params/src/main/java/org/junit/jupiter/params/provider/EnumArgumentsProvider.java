@@ -11,6 +11,7 @@
 package org.junit.jupiter.params.provider;
 
 import static java.util.Arrays.stream;
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 
 import java.util.EnumSet;
@@ -47,7 +48,7 @@ class EnumArgumentsProvider extends AnnotationBasedArgumentsProvider<EnumSource>
 	private <E extends Enum<E>> Set<? extends E> getEnumConstants(ParameterDeclarations parameters,
 			EnumSource enumSource) {
 		Class<E> enumClass = determineEnumClass(parameters, enumSource);
-		E[] constants = enumClass.getEnumConstants();
+		E[] constants = requireNonNull(enumClass.getEnumConstants());
 		if (constants.length == 0) {
 			Preconditions.condition(enumSource.from().isEmpty() && enumSource.to().isEmpty(),
 				"No enum constant in " + enumClass.getSimpleName() + ", but 'from' or 'to' is not empty.");

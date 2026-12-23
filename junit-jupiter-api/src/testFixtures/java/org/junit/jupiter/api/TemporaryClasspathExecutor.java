@@ -10,6 +10,8 @@
 
 package org.junit.jupiter.api;
 
+import static java.util.Objects.requireNonNull;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URL;
@@ -38,7 +40,7 @@ public class TemporaryClasspathExecutor {
 	 * @param runnable the {@code Runnable} to execute with the temporary classpath.
 	 */
 	public static void withAdditionalClasspathRoot(String classpathRoot, Runnable runnable) {
-		var current = Thread.currentThread().getContextClassLoader();
+		var current = requireNonNull(Thread.currentThread().getContextClassLoader());
 		try (var classLoader = new URLClassLoader(new URL[] { current.getResource(classpathRoot) }, current)) {
 			Thread.currentThread().setContextClassLoader(classLoader);
 			runnable.run();

@@ -11,6 +11,7 @@
 package org.junit.jupiter.engine.discovery;
 
 import static java.util.Collections.emptyList;
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 import static org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor.getEnclosingTestClasses;
@@ -87,9 +88,9 @@ class ClassSelectorResolver implements SelectorResolver {
 			// Class name filter is not applied to nested test classes
 			var invalidityReason = this.predicates.validateNestedTestClass(testClass);
 			if (invalidityReason == null) {
-				return toResolution(
-					context.addToParent(() -> DiscoverySelectors.selectClass(testClass.getEnclosingClass()),
-						parent -> Optional.of(newMemberClassTestDescriptor(parent, testClass))));
+				return toResolution(context.addToParent(
+					() -> DiscoverySelectors.selectClass(requireNonNull(testClass.getEnclosingClass())),
+					parent -> Optional.of(newMemberClassTestDescriptor(parent, testClass))));
 			}
 			if (invalidityReason == NOT_INNER) {
 				return resolveStandaloneTestClass(context, testClass);
@@ -213,7 +214,10 @@ class ClassSelectorResolver implements SelectorResolver {
 			}
 			return ReflectionSupport.tryToLoadClass(className) //
 					.toOptional() //
-					.filter(testClass -> testClass.getEnclosingClass().isAssignableFrom(parentTestClass)) //
+					.filter(testClass -> {
+						var enclosingClass = testClass.getEnclosingClass();
+						return enclosingClass != null && enclosingClass.isAssignableFrom(parentTestClass);
+					}) //
 					.filter(predicates.isAnnotatedWithNestedAndValid.and(condition)) //
 					.map(testClass -> factory.apply(parent, testClass));
 		}));

@@ -55,7 +55,8 @@ class EnabledOnOsCondition extends AbstractOsBasedExecutionCondition<EnabledOnOs
 		if (architectures.length == 0) {
 			return true;
 		}
-		return Arrays.stream(architectures).anyMatch(CURRENT_ARCHITECTURE::equalsIgnoreCase);
+		return Arrays.stream(architectures).anyMatch(
+			architecture -> architecture.equalsIgnoreCase(CURRENT_ARCHITECTURE));
 	}
 
 }

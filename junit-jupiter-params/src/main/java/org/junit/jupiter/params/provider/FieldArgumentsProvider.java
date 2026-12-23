@@ -62,7 +62,7 @@ class FieldArgumentsProvider extends AnnotationBasedArgumentsProvider<FieldSourc
 				.map(field -> readField(field, testInstance))
 				.flatMap(fieldValue -> {
 					if (fieldValue instanceof Supplier<?> supplier) {
-						fieldValue = supplier.get();
+						fieldValue = Preconditions.notNull(supplier.get(), "Supplier must not return null");
 					}
 					return CollectionUtils.toStream(fieldValue);
 				})

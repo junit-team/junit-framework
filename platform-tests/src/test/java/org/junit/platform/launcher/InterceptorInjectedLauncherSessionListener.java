@@ -17,6 +17,7 @@ public class InterceptorInjectedLauncherSessionListener implements LauncherSessi
 
 	public static int CALLS;
 
+	@SuppressWarnings("NullAway")
 	public InterceptorInjectedLauncherSessionListener() {
 		assertEquals(TestLauncherInterceptor1.CLASSLOADER_NAME,
 			Thread.currentThread().getContextClassLoader().getName());
@@ -28,6 +29,7 @@ public class InterceptorInjectedLauncherSessionListener implements LauncherSessi
 		CALLS++;
 	}
 
+	@SuppressWarnings("NullAway")
 	@Override
 	public void launcherSessionClosed(LauncherSession session) {
 		assertEquals(TestLauncherInterceptor1.CLASSLOADER_NAME,

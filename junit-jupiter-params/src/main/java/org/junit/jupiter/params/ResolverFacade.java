@@ -566,7 +566,7 @@ class ResolverFacade {
 		public Optional<ParameterDeclaration> getFirst() {
 			return this.declarationsByIndex.isEmpty() //
 					? Optional.empty() //
-					: Optional.of(this.declarationsByIndex.firstEntry().getValue());
+					: Optional.of(requireNonNull(this.declarationsByIndex.firstEntry()).getValue());
 		}
 
 		@Override

@@ -64,7 +64,7 @@ public final class RuntimeUtils {
 			Class<?> mx = ReflectionUtils.tryToLoadClass("java.lang.management.RuntimeMXBean").getNonNull();
 			@SuppressWarnings("unchecked")
 			List<String> args = (List<String>) mx.getMethod("getInputArguments").invoke(bean);
-			return Optional.of(args);
+			return Optional.ofNullable(args);
 		}
 		catch (Exception e) {
 			return Optional.empty();

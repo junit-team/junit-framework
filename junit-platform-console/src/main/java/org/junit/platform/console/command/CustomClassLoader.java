@@ -10,6 +10,8 @@
 
 package org.junit.platform.console.command;
 
+import static java.util.Objects.requireNonNull;
+
 import java.net.URLClassLoader;
 
 /**
@@ -30,6 +32,6 @@ class CustomClassLoader extends ClassLoader {
 	}
 
 	void close() throws Exception {
-		((URLClassLoader) getParent()).close();
+		((URLClassLoader) requireNonNull(getParent())).close();
 	}
 }

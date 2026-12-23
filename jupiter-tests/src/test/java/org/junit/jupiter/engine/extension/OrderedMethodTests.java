@@ -97,6 +97,7 @@ record OrderedMethodTests(ParallelExecutorServiceType executorServiceType) {
 		threadNames.clear();
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void methodName() {
 		Class<?> testClass = AMethodNameTestCase.class;

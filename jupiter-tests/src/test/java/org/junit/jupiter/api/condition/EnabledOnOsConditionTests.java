@@ -35,7 +35,9 @@ import org.junit.jupiter.api.extension.ExecutionCondition;
  */
 class EnabledOnOsConditionTests extends AbstractExecutionConditionTests {
 
+	@SuppressWarnings("NullAway")
 	private static final String OS_NAME = System.getProperty("os.name");
+	@SuppressWarnings("NullAway")
 	private static final String ARCH = System.getProperty("os.arch");
 
 	@Override

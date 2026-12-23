@@ -11,6 +11,7 @@
 package org.junit.jupiter.api;
 
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+import static java.util.Objects.requireNonNull;
 import static org.apiguardian.api.API.Status.MAINTAINED;
 import static org.apiguardian.api.API.Status.STABLE;
 
@@ -125,7 +126,8 @@ public interface TestReporter {
 		Preconditions.notNull(mediaType, "mediaType must not be null");
 		Preconditions.condition(Files.exists(file), () -> "file must exist: " + file);
 		Preconditions.condition(Files.isRegularFile(file), () -> "file must be a regular file: " + file);
-		publishFile(file.getFileName().toString(), mediaType, path -> Files.copy(file, path, REPLACE_EXISTING));
+		publishFile(requireNonNull(file.getFileName()).toString(), mediaType,
+			path -> Files.copy(file, path, REPLACE_EXISTING));
 	}
 
 	/**
@@ -143,7 +145,7 @@ public interface TestReporter {
 		Preconditions.notNull(directory, "directory must not be null");
 		Preconditions.condition(Files.exists(directory), () -> "directory must exist: " + directory);
 		Preconditions.condition(Files.isDirectory(directory), () -> "path must represent a directory: " + directory);
-		publishDirectory(directory.getFileName().toString(), path -> {
+		publishDirectory(requireNonNull(directory.getFileName()).toString(), path -> {
 			try (Stream<Path> stream = Files.walk(directory)) {
 				stream.forEach(source -> {
 					Path destination = path.resolve(directory.relativize(source));

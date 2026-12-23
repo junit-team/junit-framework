@@ -153,6 +153,7 @@ class OrderedClassTests {
 				.containsExactly("Inner2", "Inner1", "Inner0", "Inner3");
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void orderAnnotationOnNestedTestClassesWithLocalConfig(@TrackLogRecords LogRecordListener listener) {
 		executeTests(ClassOrderer.class, selectClass(OuterWithLocalConfig.class))//

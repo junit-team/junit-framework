@@ -33,6 +33,7 @@ public class ThirdPartyJars {
 		thirdPartyJars().forEach(path -> copy(path, targetDir));
 	}
 
+	@SuppressWarnings("NullAway")
 	private static void copy(Path source, Path targetDir) {
 		try {
 			Files.copy(source, targetDir.resolve(source.getFileName()), REPLACE_EXISTING);
@@ -50,6 +51,7 @@ public class ThirdPartyJars {
 				.orElseThrow(() -> new AssertionError("Failed to find JAR file for " + group + ":" + artifact));
 	}
 
+	@SuppressWarnings("NullAway")
 	private static Stream<Path> thirdPartyJars() {
 		return Stream.of(System.getProperty("thirdPartyJars").split(File.pathSeparator)) //
 				.map(Path::of);

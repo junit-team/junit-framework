@@ -55,7 +55,8 @@ class DisabledOnOsCondition extends AbstractOsBasedExecutionCondition<DisabledOn
 		if (architectures.length == 0) {
 			return false;
 		}
-		return Arrays.stream(architectures).noneMatch(CURRENT_ARCHITECTURE::equalsIgnoreCase);
+		return Arrays.stream(architectures).noneMatch(
+			architecture -> architecture.equalsIgnoreCase(CURRENT_ARCHITECTURE));
 	}
 
 }

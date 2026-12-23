@@ -10,6 +10,7 @@
 
 package org.junit.platform.engine.discovery;
 
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.collectingAndThen;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toCollection;
@@ -172,9 +173,9 @@ public final class IterationSelector implements DiscoverySelector {
 		public Optional<IterationSelector> parse(DiscoverySelectorIdentifier identifier, Context context) {
 			Matcher matcher = PATTERN.matcher(identifier.getValue());
 			Preconditions.condition(matcher.matches(), "Invalid format: must be IDENTIFIER[INDEX(,INDEX)*]");
-			return context.parse(matcher.group("parentIdentifier")) //
+			return context.parse(requireNonNull(matcher.group("parentIdentifier"))) //
 					.map(parent -> {
-						int[] iterationIndices = Arrays.stream(matcher.group("indices").split(",")) //
+						int[] iterationIndices = Arrays.stream(requireNonNull(matcher.group("indices")).split(",")) //
 								.flatMapToInt(this::parseIndexDefinition) //
 								.toArray();
 						return DiscoverySelectors.selectIteration(parent, iterationIndices);

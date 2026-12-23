@@ -15,6 +15,7 @@ import static org.junit.platform.commons.support.AnnotationSupport.findAnnotatio
 
 import java.lang.annotation.Annotation;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.ConditionEvaluationResult;
 import org.junit.jupiter.api.extension.ExecutionCondition;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -26,8 +27,8 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  */
 abstract class AbstractOsBasedExecutionCondition<A extends Annotation> implements ExecutionCondition {
 
-	static final String CURRENT_ARCHITECTURE = System.getProperty("os.arch");
-	static final String CURRENT_OS = System.getProperty("os.name");
+	static final @Nullable String CURRENT_ARCHITECTURE = System.getProperty("os.arch");
+	static final @Nullable String CURRENT_OS = System.getProperty("os.name");
 
 	private final Class<A> annotationType;
 

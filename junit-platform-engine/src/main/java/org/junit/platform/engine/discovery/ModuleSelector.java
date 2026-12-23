@@ -10,6 +10,7 @@
 
 package org.junit.platform.engine.discovery;
 
+import static java.util.Objects.requireNonNull;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.apiguardian.api.API.Status.STABLE;
@@ -41,7 +42,7 @@ public final class ModuleSelector implements DiscoverySelector {
 
 	ModuleSelector(Module module) {
 		this.module = module;
-		this.moduleName = module.getName();
+		this.moduleName = requireNonNull(module.getName());
 	}
 
 	ModuleSelector(String moduleName) {
