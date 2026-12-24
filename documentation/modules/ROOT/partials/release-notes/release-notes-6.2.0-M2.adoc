@@ -16,6 +16,9 @@ repository on GitHub.
 [[v6.2.0-M2-junit-platform-promoted-features]]
 ==== Promoted Features
 
+* `JAVA_29` has been added to the `JRE` enum for use with `JRE`-based execution
+  conditions.
+
 * Promoted maintained Suite API annotations introduced before v5.13 to stable.
 * Promoted maintained Platform APIs introduced before v5.13 to stable.
 * Promoted maintained Test Kit APIs introduced before v5.13 to stable.
