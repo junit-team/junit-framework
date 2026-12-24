@@ -725,6 +725,8 @@ public final class WorkerThreadPoolHierarchicalTestExecutorService implements Hi
 			private final TestTask task;
 			private final CompletableFuture<@Nullable Void> future;
 			private final int index;
+			private final UniqueId uniqueId;
+			private final boolean container;
 
 			@SuppressWarnings("FutureReturnValueIgnored")
 			Entry(TestTask task, int index) {
@@ -739,6 +741,8 @@ public final class WorkerThreadPoolHierarchicalTestExecutorService implements Hi
 				});
 				this.task = task;
 				this.index = index;
+				this.uniqueId = task.getTestDescriptor().getUniqueId();
+				this.container = task.getTestDescriptor().isContainer();
 			}
 
 			private int index() {
@@ -750,11 +754,11 @@ public final class WorkerThreadPoolHierarchicalTestExecutorService implements Hi
 			}
 
 			private boolean isContainer() {
-				return task.getTestDescriptor().isContainer();
+				return this.container;
 			}
 
 			private UniqueId uniqueId() {
-				return task.getTestDescriptor().getUniqueId();
+				return this.uniqueId;
 			}
 
 			CompletableFuture<@Nullable Void> future() {

@@ -23,7 +23,8 @@ repository on GitHub.
 [[v6.2.0-M2-junit-platform-bug-fixes]]
 ==== Bug Fixes
 
-* ❓
+* When memory cleanup is enabled, `HierarchicalTestEngine` implementations no longer keep
+  the test descriptors of finished tests reachable until the end of the execution.
 
 [[v6.2.0-M2-junit-platform-deprecations-and-breaking-changes]]
 ==== Deprecations and Breaking Changes
