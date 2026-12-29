@@ -61,6 +61,8 @@ public enum ${classNamePrefix}JRE {
 --%> */
 	@if(jre.getVersion() < minRuntimeVersion)<%--
 --%>@Deprecated(since = "6.0", forRemoval = true)
+	@elseif(jre.getSince() != null)<%--
+--%>@API(status = STABLE, since = "${jre.getSince()}")
 	@endif<%--
 --%>JAVA_${jre.getVersion()}(${jre.getVersion()}),
 @endfor
