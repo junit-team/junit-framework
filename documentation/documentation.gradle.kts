@@ -140,6 +140,12 @@ dependencies {
 			}
 			because("workaround for CVE-2026-102554")
 		}
+		plantuml("com.aayushatharva.brotli4j:brotli4j") {
+			version {
+				require("1.24.0")
+			}
+			because("workaround for CVE-2026-111497")
+		}
 	}
 }
 
