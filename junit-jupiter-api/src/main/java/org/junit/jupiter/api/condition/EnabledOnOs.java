@@ -92,9 +92,11 @@ public @interface EnabledOnOs {
 	 *
 	 * <p>If an operating system is not enumerated by {@link OS} the
 	 * {@link EnabledIfSystemProperty @EnabledIfSystemProperty} annotation
-	 * can be used instead. For example to match the {@code os.name} system
-	 * property case-insensitively use:
-	 * {@code @EnabledIfSystemProperty(named = "os.name", matches = "(?i)among-os")}.
+	 * can be used instead to match the {@code os.name} system property.
+	 *
+	 * <p>For example, to match the value {@code "AmogOs"} with a
+	 * case-insensitive regex use:
+	 * {@code @EnabledIfSystemProperty(named = "os.name", matches = "(?i)amogos")}.
 	 *
 	 * @see OS
 	 */
