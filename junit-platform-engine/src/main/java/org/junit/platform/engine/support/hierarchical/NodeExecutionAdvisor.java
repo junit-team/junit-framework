@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.junit.platform.engine.TestDescriptor;
+import org.junit.platform.engine.UniqueId;
 import org.junit.platform.engine.support.hierarchical.Node.ExecutionMode;
 
 /**
@@ -22,19 +23,19 @@ import org.junit.platform.engine.support.hierarchical.Node.ExecutionMode;
  */
 class NodeExecutionAdvisor {
 
-	private final Map<TestDescriptor, ExecutionMode> forcedDescendantExecutionModeByTestDescriptor = new HashMap<>();
-	private final Map<TestDescriptor, ResourceLock> resourceLocksByTestDescriptor = new HashMap<>();
+	private final Map<UniqueId, ExecutionMode> forcedDescendantExecutionModeByUniqueId = new HashMap<>();
+	private final Map<UniqueId, ResourceLock> resourceLocksByUniqueId = new HashMap<>();
 
 	void forceDescendantExecutionMode(TestDescriptor testDescriptor, ExecutionMode executionMode) {
-		forcedDescendantExecutionModeByTestDescriptor.put(testDescriptor, executionMode);
+		forcedDescendantExecutionModeByUniqueId.put(testDescriptor.getUniqueId(), executionMode);
 	}
 
 	void useResourceLock(TestDescriptor testDescriptor, ResourceLock resourceLock) {
-		resourceLocksByTestDescriptor.put(testDescriptor, resourceLock);
+		resourceLocksByUniqueId.put(testDescriptor.getUniqueId(), resourceLock);
 	}
 
 	void removeResourceLock(TestDescriptor testDescriptor) {
-		resourceLocksByTestDescriptor.remove(testDescriptor);
+		resourceLocksByUniqueId.remove(testDescriptor.getUniqueId());
 	}
 
 	Optional<ExecutionMode> getForcedExecutionMode(TestDescriptor testDescriptor) {
@@ -42,7 +43,7 @@ class NodeExecutionAdvisor {
 	}
 
 	private Optional<ExecutionMode> lookupExecutionModeForcedByAncestor(TestDescriptor testDescriptor) {
-		ExecutionMode value = forcedDescendantExecutionModeByTestDescriptor.get(testDescriptor);
+		ExecutionMode value = forcedDescendantExecutionModeByUniqueId.get(testDescriptor.getUniqueId());
 		if (value != null) {
 			return Optional.of(value);
 		}
@@ -50,6 +51,6 @@ class NodeExecutionAdvisor {
 	}
 
 	ResourceLock getResourceLock(TestDescriptor testDescriptor) {
-		return resourceLocksByTestDescriptor.getOrDefault(testDescriptor, NopLock.INSTANCE);
+		return resourceLocksByUniqueId.getOrDefault(testDescriptor.getUniqueId(), NopLock.INSTANCE);
 	}
 }

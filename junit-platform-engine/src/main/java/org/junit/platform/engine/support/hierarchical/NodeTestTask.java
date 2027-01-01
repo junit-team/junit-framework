@@ -52,9 +52,12 @@ class NodeTestTask<C extends EngineExecutionContext> implements TestTask {
 	static final SkipResult CANCELLED_SKIP_RESULT = SkipResult.skip("Execution cancelled");
 
 	private final NodeTestTaskContext taskContext;
-	private final TestDescriptor testDescriptor;
-	private final Node<C> node;
+	private final UniqueId uniqueId;
 	private final Runnable finalizer;
+
+	private @Nullable TestDescriptor testDescriptor;
+
+	private @Nullable Node<C> node;
 
 	private volatile @Nullable C parentContext;
 
@@ -72,6 +75,7 @@ class NodeTestTask<C extends EngineExecutionContext> implements TestTask {
 
 	NodeTestTask(NodeTestTaskContext taskContext, TestDescriptor testDescriptor, Runnable finalizer) {
 		this.taskContext = taskContext;
+		this.uniqueId = testDescriptor.getUniqueId();
 		this.testDescriptor = testDescriptor;
 		this.node = NodeUtils.asNode(testDescriptor);
 		this.finalizer = finalizer;
@@ -79,23 +83,23 @@ class NodeTestTask<C extends EngineExecutionContext> implements TestTask {
 
 	@Override
 	public ResourceLock getResourceLock() {
-		return taskContext.executionAdvisor().getResourceLock(testDescriptor);
+		return taskContext.executionAdvisor().getResourceLock(requiredTestDescriptor());
 	}
 
 	@Override
 	public ExecutionMode getExecutionMode() {
-		return taskContext.executionAdvisor().getForcedExecutionMode(testDescriptor) //
-				.orElseGet(node::getExecutionMode);
+		return taskContext.executionAdvisor().getForcedExecutionMode(requiredTestDescriptor()) //
+				.orElseGet(requiredNode()::getExecutionMode);
 	}
 
 	@Override
 	public TestDescriptor getTestDescriptor() {
-		return testDescriptor;
+		return requiredTestDescriptor();
 	}
 
 	@Override
 	public String toString() {
-		return "NodeTestTask [" + testDescriptor + "]";
+		return "NodeTestTask [" + uniqueId + "]";
 	}
 
 	void setParentContext(@Nullable C parentContext) {
@@ -129,8 +133,8 @@ class NodeTestTask<C extends EngineExecutionContext> implements TestTask {
 						Execution of TestDescriptor with display name [%s] \
 						and unique ID [%s] failed to clear the 'interrupted status' flag for the \
 						current thread. JUnit has cleared the flag, but you may wish to investigate \
-						why the flag was not cleared by user code.""".formatted(this.testDescriptor.getDisplayName(),
-					this.testDescriptor.getUniqueId()));
+						why the flag was not cleared by user code.""".formatted(
+					requiredTestDescriptor().getDisplayName(), uniqueId));
 			}
 			finalizer.run();
 		}
@@ -138,10 +142,15 @@ class NodeTestTask<C extends EngineExecutionContext> implements TestTask {
 		// Clear reference to context to allow it to be garbage collected.
 		// See https://github.com/junit-team/junit-framework/issues/1578
 		context = null;
+
+		// Clear references to the test descriptor as well since the parent's list
+		// of child tasks is reachable until all of its children have finished.
+		testDescriptor = null;
+		node = null;
 	}
 
 	private void prepare() {
-		requiredThrowableCollector().execute(() -> context = node.prepare(requireNonNull(parentContext)));
+		requiredThrowableCollector().execute(() -> context = requiredNode().prepare(requireNonNull(parentContext)));
 
 		// Clear reference to parent context to allow it to be garbage collected.
 		// See https://github.com/junit-team/junit-framework/issues/1578
@@ -151,29 +160,29 @@ class NodeTestTask<C extends EngineExecutionContext> implements TestTask {
 	private SkipResult checkWhetherSkipped() throws Exception {
 		return taskContext.cancellationToken().isCancellationRequested() //
 				? CANCELLED_SKIP_RESULT //
-				: node.shouldBeSkipped(requiredContext());
+				: requiredNode().shouldBeSkipped(requiredContext());
 	}
 
 	private void executeRecursively() {
-		taskContext.listener().executionStarted(testDescriptor);
+		taskContext.listener().executionStarted(requiredTestDescriptor());
 		started = true;
 
 		var throwableCollector = requiredThrowableCollector();
 
 		throwableCollector.execute(() -> {
-			node.around(requiredContext(), ctx -> {
+			requiredNode().around(requiredContext(), ctx -> {
 				context = ctx;
 				final DynamicTestExecutor dynamicTestExecutor = new DefaultDynamicTestExecutor();
 				throwableCollector.execute(() -> {
 					// @formatter:off
-					List<NodeTestTask<C>> children = testDescriptor.getChildren().stream()
+					List<NodeTestTask<C>> children = requiredTestDescriptor().getChildren().stream()
 							.map(descriptor -> new NodeTestTask<C>(taskContext, descriptor))
 							.collect(toCollection(ArrayList::new));
 					// @formatter:on
 
-					context = node.before(requiredContext());
+					context = requiredNode().before(requiredContext());
 
-					context = node.execute(requiredContext(), dynamicTestExecutor);
+					context = requiredNode().execute(requiredContext(), dynamicTestExecutor);
 
 					if (!children.isEmpty()) {
 						children.forEach(child -> child.setParentContext(context));
@@ -183,13 +192,13 @@ class NodeTestTask<C extends EngineExecutionContext> implements TestTask {
 
 				// Await submitted dynamic tests even if execute() threw an exception
 				throwableCollector.execute(dynamicTestExecutor::awaitFinished);
-				throwableCollector.execute(() -> node.after(requiredContext()));
+				throwableCollector.execute(() -> requiredNode().after(requiredContext()));
 			});
 		});
 	}
 
 	private void cleanUp() {
-		requiredThrowableCollector().execute(() -> node.cleanUp(requiredContext()));
+		requiredThrowableCollector().execute(() -> requiredNode().cleanUp(requiredContext()));
 	}
 
 	private void reportCompletion() {
@@ -199,30 +208,39 @@ class NodeTestTask<C extends EngineExecutionContext> implements TestTask {
 		if (throwableCollector.isEmpty() && requiredSkipResult().isSkipped()) {
 			var skipResult = requiredSkipResult();
 			try {
-				node.nodeSkipped(requireNonNullElse(context, parentContext), testDescriptor, skipResult);
+				requiredNode().nodeSkipped(requireNonNullElse(context, parentContext), requiredTestDescriptor(),
+					skipResult);
 			}
 			catch (Throwable throwable) {
 				UnrecoverableExceptions.rethrowIfUnrecoverable(throwable);
-				logger.debug(throwable,
-					() -> "Failed to invoke nodeSkipped() on Node %s".formatted(testDescriptor.getUniqueId()));
+				logger.debug(throwable, () -> "Failed to invoke nodeSkipped() on Node %s".formatted(uniqueId));
 			}
-			taskContext.listener().executionSkipped(testDescriptor, skipResult.getReason().orElse("<unknown>"));
+			taskContext.listener().executionSkipped(requiredTestDescriptor(),
+				skipResult.getReason().orElse("<unknown>"));
 			return;
 		}
 		if (!started) {
 			// Call executionStarted first to comply with the contract of EngineExecutionListener.
-			taskContext.listener().executionStarted(testDescriptor);
+			taskContext.listener().executionStarted(requiredTestDescriptor());
 		}
 		try {
-			node.nodeFinished(requiredContext(), testDescriptor, throwableCollector.toTestExecutionResult());
+			requiredNode().nodeFinished(requiredContext(), requiredTestDescriptor(),
+				throwableCollector.toTestExecutionResult());
 		}
 		catch (Throwable throwable) {
 			UnrecoverableExceptions.rethrowIfUnrecoverable(throwable);
-			logger.debug(throwable,
-				() -> "Failed to invoke nodeFinished() on Node %s".formatted(testDescriptor.getUniqueId()));
+			logger.debug(throwable, () -> "Failed to invoke nodeFinished() on Node %s".formatted(uniqueId));
 		}
-		taskContext.listener().executionFinished(testDescriptor, throwableCollector.toTestExecutionResult());
+		taskContext.listener().executionFinished(requiredTestDescriptor(), throwableCollector.toTestExecutionResult());
 		this.throwableCollector = null;
+	}
+
+	private TestDescriptor requiredTestDescriptor() {
+		return requireNonNull(testDescriptor);
+	}
+
+	private Node<C> requiredNode() {
+		return requireNonNull(node);
 	}
 
 	private C requiredContext() {
