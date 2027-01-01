@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: commit-check/commit-check-action@2c190c631800653d55e967dda627548b10047962 # v2.28.2
+      - uses: commit-check/commit-check-action@28ec17a92f6f25f8cbfccfb58ddf4ae21ac4dd0a # v2.29.0
         env:
           CCHK_AI_ATTRIBUTION: forbid
         with:
