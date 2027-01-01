@@ -90,6 +90,14 @@ public @interface DisabledOnOs {
 	 * Operating systems on which the annotated class or method should be
 	 * disabled.
 	 *
+	 * <p>If an operating system is not enumerated by {@link OS} the
+	 * {@link EnabledIfSystemProperty @EnabledIfSystemProperty} annotation
+	 * can be used instead to match the {@code os.name} system property.
+	 *
+	 * <p>For example, to match the value {@code "AmogOs"} with a
+	 * case-insensitive regex use:
+	 * {@code @DisabledIfSystemProperty(named = "os.name", matches = "(?i)amogos")}.
+	 *
 	 * @see OS
 	 */
 	OS[] value() default {};
