@@ -30,6 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ClassTemplateInvocationLifecycleMethod;
 import org.junit.platform.commons.support.HierarchyTraversalMode;
 import org.junit.platform.commons.support.ModifierSupport;
+import org.junit.platform.commons.util.KotlinReflectionUtils;
 import org.junit.platform.engine.DiscoveryIssue;
 import org.junit.platform.engine.DiscoveryIssue.Severity;
 import org.junit.platform.engine.support.descriptor.MethodSource;
@@ -153,7 +154,7 @@ final class LifecycleMethodUtils {
 
 	private static Condition<Method> isNotStatic(DiscoveryIssueReporter issueReporter,
 			Function<Method, String> annotationNameProvider) {
-		return issueReporter.createReportingCondition(ModifierSupport::isNotStatic, method -> {
+		return issueReporter.createReportingCondition(member -> ModifierSupport.isNotStatic(member)  || KotlinReflectionUtils.isKotlinType(member), method -> {
 			String message = "@%s method '%s' must not be static.".formatted(annotationNameProvider.apply(method),
 				method.toGenericString());
 			return createIssue(Severity.ERROR, message, method);

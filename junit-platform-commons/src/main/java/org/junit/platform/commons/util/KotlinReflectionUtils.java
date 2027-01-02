@@ -135,6 +135,12 @@ public class KotlinReflectionUtils {
 				&& clazz.getDeclaredAnnotation(kotlinMetadata) != null;
 	}
 
+	@API(status = INTERNAL, since = "6.1")
+	public static boolean isKotlinType(Method method) {
+		return kotlinMetadata != null //
+				&& method.getDeclaringClass().getDeclaredAnnotation(kotlinMetadata) != null;
+	}
+
 	public static Class<?> getKotlinSuspendingFunctionReturnType(Method method) {
 		requireKotlinReflect(method);
 		return KotlinReflectJvmUtils.getReturnType(method);

@@ -20,6 +20,7 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 import org.junit.platform.commons.support.ModifierSupport;
+import org.junit.platform.commons.util.KotlinReflectionUtils;
 import org.junit.platform.engine.DiscoveryIssue;
 import org.junit.platform.engine.DiscoveryIssue.Severity;
 import org.junit.platform.engine.support.descriptor.MethodSource;
@@ -38,7 +39,7 @@ abstract class IsTestableMethod implements Predicate<Method> {
 			BiFunction<Class<? extends Annotation>, DiscoveryIssueReporter, Condition<Method>> returnTypeConditionFactory,
 			DiscoveryIssueReporter issueReporter) {
 		this.annotationType = annotationType;
-		this.condition = isNotStatic(annotationType, issueReporter) //
+		this.condition = isNotStaticOrKotlin(annotationType, issueReporter) //
 				.and(isNotPrivate(annotationType, issueReporter)) //
 				.and(returnTypeConditionFactory.apply(annotationType, issueReporter));
 	}
@@ -51,9 +52,9 @@ abstract class IsTestableMethod implements Predicate<Method> {
 		return false;
 	}
 
-	private static Condition<Method> isNotStatic(Class<? extends Annotation> annotationType,
+	private static Condition<Method> isNotStaticOrKotlin(Class<? extends Annotation> annotationType,
 			DiscoveryIssueReporter issueReporter) {
-		return issueReporter.createReportingCondition(ModifierSupport::isNotStatic,
+		return issueReporter.createReportingCondition(method -> ModifierSupport.isNotStatic(method) || KotlinReflectionUtils.isKotlinType(method),
 			method -> createIssue(annotationType, method, "must not be static"));
 	}
 
