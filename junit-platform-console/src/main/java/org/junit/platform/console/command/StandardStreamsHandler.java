@@ -17,6 +17,7 @@ import java.nio.file.Path;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.platform.commons.JUnitException;
+import org.junit.platform.commons.annotation.Contract;
 
 class StandardStreamsHandler implements AutoCloseable {
 
@@ -93,6 +94,7 @@ class StandardStreamsHandler implements AutoCloseable {
 		}
 	}
 
+	@Contract("null, _ -> false; _, null -> false")
 	private static boolean isSameFile(@Nullable Path path1, @Nullable Path path2) {
 		if (path1 == null || path2 == null) {
 			return false;

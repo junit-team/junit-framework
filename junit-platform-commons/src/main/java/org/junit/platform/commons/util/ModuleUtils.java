@@ -85,7 +85,7 @@ public class ModuleUtils {
 		Preconditions.notNull(type, "Class type must not be null");
 
 		Module module = type.getModule();
-		return module.isNamed() ? module.getDescriptor().rawVersion() : Optional.empty();
+		return module.isNamed() ? requireNonNull(module.getDescriptor()).rawVersion() : Optional.empty();
 	}
 
 	/**
@@ -107,7 +107,7 @@ public class ModuleUtils {
 				.map(ResolvedModule::reference)
 				.collect(toUnmodifiableSet());
 		// @formatter:on
-		return scan(moduleReferences, filter, ModuleUtils.class.getClassLoader());
+		return scan(moduleReferences, filter, requireNonNull(ModuleUtils.class.getClassLoader()));
 	}
 
 	/**
@@ -127,8 +127,8 @@ public class ModuleUtils {
 
 		String name = module.getName();
 		logger.debug(() -> "Looking for classes in module: " + name);
-		var reference = module.getLayer().configuration().findModule(name).orElseThrow().reference();
-		return scan(Set.of(reference), filter, module.getClassLoader());
+		var reference = requireNonNull(module.getLayer()).configuration().findModule(name).orElseThrow().reference();
+		return scan(Set.of(reference), filter, requireNonNull(module.getClassLoader()));
 	}
 
 	/**
@@ -152,7 +152,7 @@ public class ModuleUtils {
 				.map(ResolvedModule::reference)
 				.collect(toUnmodifiableSet());
 		// @formatter:on
-		return scan(moduleReferences, filter, ModuleUtils.class.getClassLoader());
+		return scan(moduleReferences, filter, requireNonNull(ModuleUtils.class.getClassLoader()));
 	}
 
 	/**
@@ -172,8 +172,8 @@ public class ModuleUtils {
 
 		String name = module.getName();
 		logger.debug(() -> "Looking for resources in module: " + name);
-		var reference = module.getLayer().configuration().findModule(name).orElseThrow().reference();
-		return scan(Set.of(reference), filter, module.getClassLoader());
+		var reference = requireNonNull(module.getLayer()).configuration().findModule(name).orElseThrow().reference();
+		return scan(Set.of(reference), filter, requireNonNull(module.getClassLoader()));
 	}
 
 	/**
@@ -185,7 +185,7 @@ public class ModuleUtils {
 		if (layer == null) {
 			logger.config(() -> ModuleUtils.class + " is a member of " + module
 					+ " - using boot layer returned by ModuleLayer.boot() as fall-back.");
-			layer = ModuleLayer.boot();
+			layer = requireNonNull(ModuleLayer.boot());
 		}
 		return streamResolvedModules(moduleNamePredicate, layer);
 	}

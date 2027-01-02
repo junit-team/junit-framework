@@ -537,7 +537,7 @@ public interface ExtensionContext {
 		Preconditions.notNull(namespace, "Namespace must not be null");
 		return namespace instanceof Namespace extensionContextNamespace //
 				? extensionContextNamespace //
-				: Namespace.create(namespace.getParts().toArray());
+				: Namespace.create(namespace.getParts().toArray(Object[]::new));
 	}
 
 	/**

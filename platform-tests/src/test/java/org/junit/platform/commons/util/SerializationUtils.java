@@ -15,9 +15,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
+import org.jspecify.annotations.Nullable;
+
 public class SerializationUtils {
 
-	public static Object deserialize(byte[] bytes) throws Exception {
+	public static @Nullable Object deserialize(byte[] bytes) throws Exception {
 		try (var in = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
 			return in.readObject();
 		}

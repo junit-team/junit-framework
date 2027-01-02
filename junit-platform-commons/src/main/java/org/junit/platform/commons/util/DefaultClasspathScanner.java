@@ -10,6 +10,7 @@
 
 package org.junit.platform.commons.util;
 
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.joining;
 import static org.junit.platform.commons.util.SearchPathUtils.PACKAGE_SEPARATOR_CHAR;
 import static org.junit.platform.commons.util.SearchPathUtils.PACKAGE_SEPARATOR_STRING;
@@ -254,11 +255,11 @@ class DefaultClasspathScanner implements ClasspathScanner {
 	}
 
 	private String determineSimpleResourceName(Path resourceFile) {
-		return resourceFile.getFileName().toString();
+		return requireNonNull(resourceFile.getFileName()).toString();
 	}
 
 	private String determineSubpackageName(Path baseDir, Path file) {
-		Path relativePath = baseDir.relativize(file.getParent());
+		Path relativePath = baseDir.relativize(requireNonNull(file.getParent()));
 		String pathSeparator = baseDir.getFileSystem().getSeparator();
 		return relativePath.toString().replace(pathSeparator, PACKAGE_SEPARATOR_STRING);
 	}

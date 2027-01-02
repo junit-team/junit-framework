@@ -384,7 +384,7 @@ public final class AnnotationUtils {
 			Repeatable repeatable = Arrays.stream(candidate.getMethods())
 					.filter(attribute -> "value".equals(attribute.getName()) && attribute.getReturnType().isArray())
 					.findFirst()
-					.map(attribute -> attribute.getReturnType().getComponentType().getAnnotation(Repeatable.class))
+					.map(attribute -> requireNonNull(attribute.getReturnType().getComponentType()).getAnnotation(Repeatable.class))
 					.orElse(null);
 			// @formatter:on
 

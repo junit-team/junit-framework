@@ -1118,6 +1118,7 @@ record ParallelExecutionIntegrationTests(ParallelExecutorServiceType executorSer
 			}
 		}
 
+		@SuppressWarnings("NullAway")
 		private static void publishReportEntries(ExtensionContext context) {
 			context.publishReportEntry("thread", Thread.currentThread().getName());
 			context.publishReportEntry("loader", Thread.currentThread().getContextClassLoader().getName());

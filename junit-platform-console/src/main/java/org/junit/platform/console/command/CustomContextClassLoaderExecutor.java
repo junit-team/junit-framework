@@ -32,7 +32,7 @@ class CustomContextClassLoaderExecutor {
 		this.closeStrategy = closeStrategy;
 	}
 
-	<T> T invoke(Supplier<T> supplier) {
+	<T extends @Nullable Object> T invoke(Supplier<T> supplier) {
 		if (customClassLoader != null) {
 			// Only get/set context class loader when necessary to prevent problems with
 			// security managers
@@ -41,7 +41,8 @@ class CustomContextClassLoaderExecutor {
 		return supplier.get();
 	}
 
-	private <T> T replaceThreadContextClassLoaderAndInvoke(CustomClassLoader customClassLoader, Supplier<T> supplier) {
+	private <T extends @Nullable Object> T replaceThreadContextClassLoaderAndInvoke(CustomClassLoader customClassLoader,
+			Supplier<T> supplier) {
 		ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
 		try {
 			Thread.currentThread().setContextClassLoader(customClassLoader);

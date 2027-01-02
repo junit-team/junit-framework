@@ -21,6 +21,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Base64;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -63,7 +64,7 @@ class UniqueIdStringifierTests {
 		return Base64.getDecoder().decode(value.getBytes(UniqueIdStringifier.CHARSET));
 	}
 
-	private Object deserialize(byte[] bytes) throws Exception {
+	private @Nullable Object deserialize(byte[] bytes) throws Exception {
 		try (var inputStream = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
 			return inputStream.readObject();
 		}

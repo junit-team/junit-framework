@@ -105,6 +105,7 @@ class ExceptionUtilsTests {
 				.noneMatch(element -> element.toString().contains("org.example.Class.method(file:123)"));
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void pruneStackTraceRetainsStackFramesFromJUnitStart() {
 		// Non-test class frames from org.junit are filtered.

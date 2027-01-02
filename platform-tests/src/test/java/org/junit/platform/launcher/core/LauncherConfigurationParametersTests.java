@@ -211,6 +211,7 @@ class LauncherConfigurationParametersTests {
 		}
 
 		ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+		@SuppressWarnings("NullAway")
 		URL originalResource = originalClassLoader.getResource(CONFIG_FILE_NAME);
 
 		try (var customClassLoader = new URLClassLoader(new URL[] { tempDir.toUri().toURL() }, originalClassLoader)) {

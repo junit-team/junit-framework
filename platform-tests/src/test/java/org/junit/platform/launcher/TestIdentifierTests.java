@@ -67,6 +67,7 @@ class TestIdentifierTests {
 		assertTrue(identifier.isContainer());
 	}
 
+	@SuppressWarnings("NullAway")
 	@ParameterizedTest
 	@ValueSource(ints = { 0, 1, 2 })
 	void currentVersionCanBeSerializedAndDeserialized(int tagCount) throws Exception {
@@ -100,6 +101,7 @@ class TestIdentifierTests {
 		return wrapper;
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void identifierWithNoParentCanBeSerializedAndDeserialized() throws Exception {
 		TestIdentifier originalIdentifier = TestIdentifier.from(

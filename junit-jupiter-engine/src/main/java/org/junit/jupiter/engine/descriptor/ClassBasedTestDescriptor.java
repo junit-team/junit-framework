@@ -416,7 +416,6 @@ public abstract class ClassBasedTestDescriptor extends JupiterTestDescriptor
 		return instance;
 	}
 
-	@SuppressWarnings("NullAway") // Class<?> is treated as Class<? extends @Nullable Object> without JSpecifyJDKModels
 	private Object invokeTestClassConstructor(@Nullable Object outerInstance, ExtensionRegistry registry,
 			ExtensionContextSupplier extensionContext) {
 

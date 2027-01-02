@@ -309,6 +309,7 @@ class UniqueIdTests {
 
 		final UniqueId uniqueId = UniqueId.root("engine", "junit-jupiter");
 
+		@SuppressWarnings("NullAway")
 		@Test
 		void roundTrip() throws IOException, ClassNotFoundException {
 			var bytesOut = new ByteArrayOutputStream();
@@ -323,6 +324,7 @@ class UniqueIdTests {
 			assertEquals(uniqueId.toString(), actual.toString());
 		}
 
+		@SuppressWarnings("NullAway")
 		@Test
 		void deserializeFromJunit60() throws IOException, ClassNotFoundException {
 			/*
@@ -354,6 +356,7 @@ class UniqueIdTests {
 			assertEquals(uniqueId.toString(), actual.toString());
 		}
 
+		@SuppressWarnings("NullAway")
 		@Test
 		void deserializeFromJunit60IgnoresCustomFormat() throws IOException, ClassNotFoundException {
 			/*

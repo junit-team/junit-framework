@@ -51,6 +51,7 @@ import kotlin.reflect.jvm.ReflectJvmMapping;
  */
 class KotlinReflectJvmUtils {
 
+	@SuppressWarnings("NullAway") // The type parameter of KClass is not recognized as being non-null
 	static Class<?> getReturnType(Method method) {
 		var returnType = getJavaClass(getJvmErasure(getKotlinFunction(method).getReturnType()));
 		if (Unit.class.equals(returnType)) {
@@ -68,7 +69,7 @@ class KotlinReflectJvmUtils {
 		if (parameterCount == 1) {
 			return new Parameter[0];
 		}
-		return Arrays.copyOf(method.getParameters(), parameterCount - 1);
+		return Arrays.stream(method.getParameters()).limit(parameterCount - 1).toArray(Parameter[]::new);
 	}
 
 	static Class<?>[] getParameterTypes(Method method) {

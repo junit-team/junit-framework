@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
 import org.opentest4j.AssertionFailedError;
 
 /**
@@ -36,12 +37,12 @@ class AssertIterableEqualsAssertionsTests {
 
 	@Test
 	void assertIterableEqualsEqualToSelf() {
-		List<Object> list = listOf("a", 'b', 1, 2);
+		List<@Nullable Object> list = listOf("a", 'b', 1, 2);
 		assertIterableEquals(list, list);
 		assertIterableEquals(list, list, "message");
 		assertIterableEquals(list, list, () -> "message");
 
-		Set<Object> set = setOf("a", 'b', 1, 2);
+		Set<@Nullable Object> set = setOf("a", 'b', 1, 2);
 		assertIterableEquals(set, set);
 	}
 
@@ -361,7 +362,7 @@ class AssertIterableEqualsAssertionsTests {
 				"iterable contents differ at index [2][1][1][0], expected: <false> but was: <true>");
 		}
 
-		List<Object> differentElement = listOf();
+		List<@Nullable Object> differentElement = listOf();
 		try {
 			assertIterableEquals(listOf(1, 2, 3, listOf(listOf(4, listOf(5)))),
 				listOf(1, 2, 3, listOf(listOf(4, listOf(differentElement)))));

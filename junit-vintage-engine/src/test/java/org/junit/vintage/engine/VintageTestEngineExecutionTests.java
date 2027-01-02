@@ -915,6 +915,7 @@ class VintageTestEngineExecutionTests {
 	void executesUnrolledSpockFeatureMethod() {
 		// Load Groovy class via reflection to avoid compilation errors in Eclipse IDE.
 		String testClassName = "org.junit.vintage.engine.samples.spock.SpockTestCaseWithUnrolledAndRegularFeatureMethods";
+		@SuppressWarnings("NullAway")
 		Class<?> testClass = ReflectionUtils.loadRequiredClass(testClassName, getClass().getClassLoader());
 		var request = LauncherDiscoveryRequestBuilder.request() //
 				.selectors(selectMethod(testClass, "unrolled feature for #input"))//
@@ -938,6 +939,7 @@ class VintageTestEngineExecutionTests {
 	void executesRegularSpockFeatureMethod() {
 		// Load Groovy class via reflection to avoid compilation errors in Eclipse IDE.
 		String testClassName = "org.junit.vintage.engine.samples.spock.SpockTestCaseWithUnrolledAndRegularFeatureMethods";
+		@SuppressWarnings("NullAway")
 		Class<?> testClass = ReflectionUtils.loadRequiredClass(testClassName, getClass().getClassLoader());
 		var request = LauncherDiscoveryRequestBuilder.request() //
 				.selectors(selectMethod(testClass, "regular")) //

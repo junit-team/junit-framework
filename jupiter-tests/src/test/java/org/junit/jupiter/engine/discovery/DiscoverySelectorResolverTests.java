@@ -523,6 +523,7 @@ class DiscoverySelectorResolverTests extends AbstractJupiterTestEngineTests {
 
 	@Test
 	void classpathResolution() throws Exception {
+		@SuppressWarnings("NullAway")
 		Path classpath = Path.of(
 			DiscoverySelectorResolverTests.class.getProtectionDomain().getCodeSource().getLocation().toURI());
 

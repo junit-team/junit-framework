@@ -70,6 +70,7 @@ class ClasspathAlignmentCheckerTests {
 				.rejectPackages("org.junit.platform.reporting.shadow", "org.junit.jupiter.params.shadow") //
 				.filterClasspathElements(e -> {
 					var path = Path.of(e);
+					@SuppressWarnings("NullAway")
 					var fileName = path.getFileName().toString();
 					return allowedFileNames.matcher(fileName).matches();
 				});

@@ -10,6 +10,7 @@
 
 package org.junit.platform.configuration.processor;
 
+import static java.util.Objects.requireNonNull;
 import static javax.tools.Diagnostic.Kind.ERROR;
 
 import java.util.ArrayList;
@@ -178,7 +179,7 @@ final class ConfigurationParameterHandler {
 		// Derive hint from ConfigurationParameter.type value
 		var type = field.type();
 		if (type != null) {
-			var typeElement = (TypeElement) typeUtils.asElement(type);
+			var typeElement = (TypeElement) requireNonNull(typeUtils.asElement(type));
 			var typeElementKind = typeElement.getKind();
 			var typeElementName = typeElement.getQualifiedName().toString();
 			if (typeElementKind == ElementKind.ENUM) {

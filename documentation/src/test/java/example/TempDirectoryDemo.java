@@ -104,6 +104,9 @@ class TempDirectoryDemo {
 	// tag::user_guide_factory_name_prefix[]
 	class TempDirFactoryDemo {
 
+		// end::user_guide_factory_name_prefix[]
+		@SuppressWarnings("NullAway")
+		// tag::user_guide_factory_name_prefix[]
 		@Test
 		void factoryTest(@TempDir(factory = Factory.class) Path tempDir) {
 			assertTrue(tempDir.getFileName().toString().startsWith("factoryTest"));

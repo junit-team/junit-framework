@@ -11,6 +11,7 @@
 package org.junit.platform.reporting.open.xml;
 
 import static java.util.Collections.emptyList;
+import static java.util.Objects.requireNonNull;
 import static org.apiguardian.api.API.Status.INTERNAL;
 
 import java.util.LinkedHashMap;
@@ -67,7 +68,7 @@ public class JUnitContributor implements Contributor {
 	private static Optional<Node> findChild(Node parent, Namespace namespace, String localName) {
 		NodeList children = parent.getChildNodes();
 		for (int i = 0; i < children.getLength(); i++) {
-			Node child = children.item(i);
+			Node child = requireNonNull(children.item(i));
 			if (localName.equals(child.getLocalName()) && namespace.getUri().equals(child.getNamespaceURI())) {
 				return Optional.of(child);
 			}

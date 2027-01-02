@@ -213,6 +213,7 @@ class ResourceSupportTests {
 			() -> ResourceSupport.streamAllResourcesInModule("org.junit.platform.commons", null));
 	}
 
+	@SuppressWarnings("NullAway")
 	private static String createDisplayName(URI root) {
 		var displayName = root.getPath();
 		if (displayName.length() > 42) {

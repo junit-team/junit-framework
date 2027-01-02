@@ -1755,6 +1755,7 @@ class ReflectionUtilsTests {
 			// @formatter:on
 		}
 
+		@SuppressWarnings("NullAway")
 		@Test
 		void findMethodsIgnoresBridgeMethods() throws Exception {
 			assertFalse(Modifier.isPublic(PublicChildClass.class.getSuperclass().getModifiers()));

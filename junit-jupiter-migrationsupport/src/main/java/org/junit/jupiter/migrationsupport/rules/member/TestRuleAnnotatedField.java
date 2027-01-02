@@ -16,6 +16,7 @@ import static org.junit.platform.commons.support.ReflectionSupport.makeAccessibl
 import java.lang.reflect.Field;
 
 import org.apiguardian.api.API;
+import org.jspecify.annotations.Nullable;
 import org.junit.platform.commons.util.ExceptionUtils;
 import org.junit.rules.TestRule;
 
@@ -29,7 +30,7 @@ public final class TestRuleAnnotatedField extends AbstractTestRuleAnnotatedMembe
 		super(retrieveTestRule(testInstance, field));
 	}
 
-	private static TestRule retrieveTestRule(Object testInstance, Field field) {
+	private static @Nullable TestRule retrieveTestRule(Object testInstance, Field field) {
 		try {
 			return (TestRule) makeAccessible(field).get(testInstance);
 		}

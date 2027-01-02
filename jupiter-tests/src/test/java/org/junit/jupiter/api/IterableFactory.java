@@ -20,11 +20,11 @@ import org.jspecify.annotations.Nullable;
 final class IterableFactory {
 
 	@SuppressWarnings("NullableProblems")
-	static List<Object> listOf(@Nullable Object... objects) {
+	static List<@Nullable Object> listOf(@Nullable Object... objects) {
 		return Arrays.asList(objects);
 	}
 
-	static Set<Object> setOf(@Nullable Object... objects) {
+	static Set<@Nullable Object> setOf(@Nullable Object... objects) {
 		return new LinkedHashSet<>(listOf(objects));
 	}
 

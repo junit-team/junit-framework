@@ -10,6 +10,8 @@
 
 package org.junit.platform.commons.util;
 
+import static java.util.Objects.requireNonNull;
+
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -46,7 +48,7 @@ final class CloseablePath implements Closeable {
 		if (JAR_URI_SCHEME.equals(uri.getScheme())) {
 			return createForJarScheme(uri, fileSystemProvider);
 		}
-		if (FILE_URI_SCHEME.equals(uri.getScheme()) && uri.getPath().endsWith(JAR_FILE_EXTENSION)) {
+		if (FILE_URI_SCHEME.equals(uri.getScheme()) && requireNonNull(uri.getPath()).endsWith(JAR_FILE_EXTENSION)) {
 			var fileSystem = fileSystemProvider.newFileSystem(Path.of(uri));
 			var root = fileSystem.getRootDirectories().iterator().next();
 			return new CloseablePath(root, fileSystem);
@@ -68,7 +70,7 @@ final class CloseablePath implements Closeable {
 			var schemeSpecificPart = uri.getRawSchemeSpecificPart();
 			int lastJarUriSeparator = schemeSpecificPart.lastIndexOf(JAR_URI_SEPARATOR);
 			var nestedUri = URI.create(schemeSpecificPart.substring(0, lastJarUriSeparator));
-			var jarEntry = URI.create(schemeSpecificPart.substring(lastJarUriSeparator + 1)).getPath();
+			var jarEntry = requireNonNull(URI.create(schemeSpecificPart.substring(lastJarUriSeparator + 1)).getPath());
 			return new JarUri(nestedUri, jarEntry);
 		}
 	}

@@ -257,6 +257,7 @@ class UniqueIdTrackingListenerIntegrationTests {
 		return DiscoverySelectors.selectClasses(TestCase1.class, TestCase2.class, DisabledTestCase.class);
 	}
 
+	@SuppressWarnings("NullAway")
 	private static Stream<Path> findFiles(Path outputDir, String prefix) throws IOException {
 		if (!Files.exists(outputDir)) {
 			return Stream.empty();

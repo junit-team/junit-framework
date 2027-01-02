@@ -505,6 +505,7 @@ class DynamicNodeGenerationTests extends AbstractJupiterTestEngineTests {
 			// @formatter:on
 		}
 
+		@SuppressWarnings("NullAway")
 		@TestFactory
 		Iterable<DynamicNode> dynamicContainerWithNullChildren() {
 			return Set.of(dynamicContainer("box", singleton(null)));

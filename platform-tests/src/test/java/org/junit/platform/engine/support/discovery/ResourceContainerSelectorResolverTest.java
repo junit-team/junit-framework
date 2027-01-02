@@ -116,6 +116,7 @@ class ResourceContainerSelectorResolverTest {
 	private Set<Path> getTestClasspathResourceRoot() {
 		// Gradle puts classes and resources in different roots.
 		var defaultPackageResource = "/default-package.resource";
+		@SuppressWarnings("NullAway")
 		var resourceUri = getClass().getResource(defaultPackageResource).toString();
 		var uri = URI.create(resourceUri.substring(0, resourceUri.length() - defaultPackageResource.length()));
 		return Set.of(Path.of(uri));

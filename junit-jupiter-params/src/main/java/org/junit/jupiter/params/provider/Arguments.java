@@ -235,7 +235,7 @@ public interface Arguments {
 		return argumentSet(name, toArray(arguments));
 	}
 
-	private static Object[] toArray(Iterable<? extends @Nullable Object> arguments) {
+	private static @Nullable Object[] toArray(Iterable<? extends @Nullable Object> arguments) {
 		if (arguments instanceof Collection<?> collection) {
 			return collection.toArray();
 		}

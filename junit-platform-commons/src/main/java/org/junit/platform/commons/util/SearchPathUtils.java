@@ -10,6 +10,7 @@
 
 package org.junit.platform.commons.util;
 
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.joining;
 
 import java.nio.file.Path;
@@ -40,7 +41,7 @@ class SearchPathUtils {
 	}
 
 	static boolean isClassOrSourceFile(Path file) {
-		var fileName = file.getFileName().toString();
+		var fileName = requireNonNull(file.getFileName()).toString();
 		return isClassOrSourceFile(fileName) && !isModuleInfoOrPackageInfo(fileName);
 	}
 
@@ -63,7 +64,7 @@ class SearchPathUtils {
 	}
 
 	static String determineSimpleClassName(Path file) {
-		return removeExtension(file.getFileName().toString());
+		return removeExtension(requireNonNull(file.getFileName()).toString());
 	}
 
 	private static String removeExtension(String fileName) {
@@ -79,7 +80,7 @@ class SearchPathUtils {
 	}
 
 	private static boolean isClassFile(Path file) {
-		return file.getFileName().toString().endsWith(CLASS_FILE_SUFFIX);
+		return requireNonNull(file.getFileName()).toString().endsWith(CLASS_FILE_SUFFIX);
 	}
 
 	private SearchPathUtils() {

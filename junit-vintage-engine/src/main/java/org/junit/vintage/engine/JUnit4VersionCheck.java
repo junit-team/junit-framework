@@ -10,6 +10,7 @@
 
 package org.junit.vintage.engine;
 
+import static java.util.Objects.requireNonNull;
 import static org.junit.vintage.engine.descriptor.VintageTestDescriptor.ENGINE_ID;
 
 import java.math.BigDecimal;
@@ -55,7 +56,7 @@ class JUnit4VersionCheck {
 		try {
 			Matcher matcher = versionPattern.matcher(versionString);
 			if (matcher.matches()) {
-				return new BigDecimal(matcher.group(1));
+				return new BigDecimal(requireNonNull(matcher.group(1)));
 			}
 		}
 		catch (Exception e) {

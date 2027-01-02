@@ -723,7 +723,6 @@ class TestInstanceFactoryTests extends AbstractJupiterTestEngineTests {
 
 	private static abstract class AbstractTestInstanceFactory implements TestInstanceFactory {
 
-		@SuppressWarnings("NullAway") // Class<?> is treated as Class<? extends @Nullable Object> without JSpecifyJDKModels
 		@Override
 		public Object createTestInstance(TestInstanceFactoryContext factoryContext, ExtensionContext extensionContext) {
 			Class<?> testClass = factoryContext.getTestClass();
@@ -799,7 +798,6 @@ class TestInstanceFactoryTests extends AbstractJupiterTestEngineTests {
 	 */
 	private static class ProxyTestInstanceFactory implements TestInstanceFactory {
 
-		@SuppressWarnings("NullAway") // Class<?> is treated as Class<? extends @Nullable Object> without JSpecifyJDKModels
 		@Override
 		public Object createTestInstance(TestInstanceFactoryContext factoryContext, ExtensionContext extensionContext) {
 			Class<?> testClass = factoryContext.getTestClass();

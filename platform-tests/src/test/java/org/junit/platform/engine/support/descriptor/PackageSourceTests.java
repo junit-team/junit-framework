@@ -54,12 +54,14 @@ class PackageSourceTests extends AbstractTestSourceTests {
 	@ValueSource(classes = PackageSourceTests.class)
 	@ValueSource(strings = "DefaultPackageTestCase")
 	void packageSourceFromPackageName(Class<?> testClass) {
+		@SuppressWarnings("NullAway")
 		var testPackage = testClass.getPackage().getName();
 		var source = PackageSource.from(testPackage);
 
 		assertThat(source.getPackageName()).isEqualTo(testPackage);
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void packageSourceFromPackageReference() {
 		var testPackage = getClass().getPackage();
@@ -68,6 +70,7 @@ class PackageSourceTests extends AbstractTestSourceTests {
 		assertThat(source.getPackageName()).isEqualTo(testPackage.getName());
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void equalsAndHashCodeForPackageSource() {
 		var pkg1 = getClass().getPackage();

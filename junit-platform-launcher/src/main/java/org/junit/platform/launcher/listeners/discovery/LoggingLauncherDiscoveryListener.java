@@ -56,7 +56,7 @@ final class LoggingLauncherDiscoveryListener implements LauncherDiscoveryListene
 		if (result.getStatus() == FAILED) {
 			Optional<Throwable> failure = result.getThrowable();
 			if (failure.isPresent()) {
-				logger.error(failure.get().getCause(), () -> failure.get().getMessage());
+				logger.error(failure.get().getCause(), () -> String.valueOf(failure.get().getMessage()));
 			}
 			else {
 				logger.error(() -> "Engine " + engineId + " failed to discover tests");

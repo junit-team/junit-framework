@@ -17,6 +17,7 @@ import org.junit.platform.commons.support.ReflectionSupport;
 
 public interface RecordArguments extends Arguments {
 
+	@SuppressWarnings("NullAway")
 	@Override
 	default @Nullable Object[] get() {
 		return Arrays.stream(getClass().getRecordComponents()) //

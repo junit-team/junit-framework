@@ -11,6 +11,7 @@
 package org.junit.platform.commons.util;
 
 import static java.util.Collections.synchronizedMap;
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toCollection;
 import static org.apiguardian.api.API.Status.INTERNAL;
 import static org.junit.platform.commons.util.ReflectionUtils.HierarchyTraversalMode.BOTTOM_UP;
@@ -55,6 +56,7 @@ import java.util.stream.Stream;
 import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
 import org.junit.platform.commons.JUnitException;
+import org.junit.platform.commons.annotation.Contract;
 import org.junit.platform.commons.function.Try;
 import org.junit.platform.commons.io.Resource;
 import org.junit.platform.commons.io.ResourceFilter;
@@ -133,7 +135,7 @@ public final class ReflectionUtils {
 	/**
 	 * Internal cache of common class names mapped to their types.
 	 */
-	private static final Map<String, Class<?>> classNameToTypeMap;
+	private static final Map<@Nullable String, Class<?>> classNameToTypeMap;
 
 	/**
 	 * Internal cache of primitive types mapped to their wrapper types.
@@ -204,7 +206,7 @@ public final class ReflectionUtils {
 		);
 		// @formatter:on
 
-		Map<String, Class<?>> classNamesToTypes = new HashMap<>(64);
+		Map<@Nullable String, Class<?>> classNamesToTypes = new HashMap<>(64);
 
 		commonTypes.forEach(type -> {
 			classNamesToTypes.put(type.getName(), type);
@@ -758,8 +760,8 @@ public final class ReflectionUtils {
 			// Arrays such as "java.lang.String[]", "int[]", "int[][][][]", etc.
 			Matcher matcher = SOURCE_CODE_SYNTAX_ARRAY_PATTERN.matcher(strippedName);
 			if (matcher.matches()) {
-				String componentTypeName = matcher.group(1);
-				String bracketPairs = matcher.group(2);
+				String componentTypeName = requireNonNull(matcher.group(1));
+				String bracketPairs = requireNonNull(matcher.group(2));
 				// Calculate dimensions by counting bracket pairs.
 				int dimensions = bracketPairs.length() / 2;
 
@@ -949,7 +951,7 @@ public final class ReflectionUtils {
 
 	public static Set<Path> getAllClasspathRootDirectories() {
 		// This is quite a hack, since sometimes the classpath is quite different
-		String fullClassPath = System.getProperty("java.class.path");
+		String fullClassPath = requireNonNull(System.getProperty("java.class.path"));
 		// @formatter:off
 		return Arrays.stream(fullClassPath.split(File.pathSeparator))
 				.map(Path::of)
@@ -1196,7 +1198,7 @@ public final class ReflectionUtils {
 	 * Visit <em>all</em> nested classes without support for short-circuiting
 	 * in order to ensure all of them are checked for class cycles.
 	 */
-	private static void visitAllNestedClasses(Class<?> clazz, Predicate<Class<?>> predicate,
+	private static void visitAllNestedClasses(@Nullable Class<?> clazz, Predicate<Class<?>> predicate,
 			Consumer<Class<?>> consumer, CycleErrorHandling errorHandling) {
 
 		if (!isSearchable(clazz)) {
@@ -1990,6 +1992,7 @@ public final class ReflectionUtils {
 	 * searched but may be applicable for other use cases as well.
 	 * @since 1.6
 	 */
+	@Contract("null -> false")
 	private static boolean isSearchable(@Nullable Class<?> clazz) {
 		return (clazz != null && clazz != Object.class);
 	}
@@ -2004,7 +2007,7 @@ public final class ReflectionUtils {
 	 * exception}; otherwise, this method returns the supplied {@code Throwable}.
 	 */
 	static Throwable getUnderlyingCause(Throwable t) {
-		if (t instanceof InvocationTargetException ite) {
+		if (t instanceof InvocationTargetException ite && ite.getTargetException() != null) {
 			return getUnderlyingCause(ite.getTargetException());
 		}
 		return t;

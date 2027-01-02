@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.support.ParameterDeclarations;
 import org.junit.platform.commons.util.Preconditions;
@@ -28,13 +30,14 @@ class ValueArgumentsProvider extends AnnotationBasedArgumentsProvider<ValueSourc
 	@Override
 	protected Stream<? extends Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context,
 			ValueSource valueSource) {
+		@Nullable
 		Object[] arguments = getArgumentsFromSource(valueSource);
 		return Arrays.stream(arguments).map(Arguments::of);
 	}
 
-	private Object[] getArgumentsFromSource(ValueSource valueSource) {
+	private @Nullable Object[] getArgumentsFromSource(ValueSource valueSource) {
 		// @formatter:off
-		List<?> arrays =
+		List<? extends @NonNull Object> arrays =
 			Stream.of(
 				valueSource.shorts(),
 				valueSource.bytes(),

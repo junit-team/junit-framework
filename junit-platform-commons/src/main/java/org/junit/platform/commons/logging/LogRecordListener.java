@@ -109,7 +109,7 @@ public class LogRecordListener {
 			throw new JUnitException("Class must not be null");
 		}
 
-		return stream().filter(logRecord -> logRecord.getLoggerName().equals(clazz.getName()));
+		return stream().filter(logRecord -> clazz.getName().equals(logRecord.getLoggerName()));
 	}
 
 	/**

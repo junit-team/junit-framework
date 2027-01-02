@@ -10,6 +10,7 @@
 
 package org.junit.platform.engine;
 
+import static java.util.Objects.requireNonNull;
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
 import static org.apiguardian.api.API.Status.STABLE;
 
@@ -48,8 +49,8 @@ public final class UniqueId implements Cloneable, Serializable {
 
 	@Serial
 	@SuppressWarnings("UnusedVariable")
-	private static final ObjectStreamField[] serialPersistentFields = ObjectStreamClass.lookup(
-		SerializedForm.class).getFields();
+	private static final ObjectStreamField[] serialPersistentFields = requireNonNull(
+		ObjectStreamClass.lookup(SerializedForm.class)).getFields();
 
 	private static final String ENGINE_SEGMENT_TYPE = "engine";
 
@@ -416,7 +417,7 @@ public final class UniqueId implements Cloneable, Serializable {
 
 		@SuppressWarnings("unchecked")
 		private SerializedForm(ObjectInputStream.GetField fields) throws IOException, ClassNotFoundException {
-			this.segments = (List<Segment>) fields.get("segments", null);
+			this.segments = (List<Segment>) requireNonNull(fields.get("segments", null));
 			this.uniqueIdFormat = UniqueIdFormat.getDefault();
 		}
 

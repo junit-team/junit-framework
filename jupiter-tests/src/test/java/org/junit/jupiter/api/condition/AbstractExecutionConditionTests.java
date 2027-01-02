@@ -70,7 +70,6 @@ abstract class AbstractExecutionConditionTests {
 		assertThat(localTestMethods).containsExactlyElementsOf(methodsToTest);
 	}
 
-	@SuppressWarnings("NullAway") // Class<?> is treated as Class<? extends @Nullable Object> without JSpecifyJDKModels
 	@BeforeEach
 	void beforeEach(TestInfo testInfo) {
 		when(this.context.getElement()).thenReturn(method(testInfo));

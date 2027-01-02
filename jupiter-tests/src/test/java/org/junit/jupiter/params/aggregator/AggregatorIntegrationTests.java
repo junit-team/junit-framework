@@ -122,6 +122,7 @@ public class AggregatorIntegrationTests {
 		assertThat(map).containsOnly(entry("cat", 3), entry("bird", 4), entry("mouse", 5));
 	}
 
+	@SuppressWarnings("NullAway")
 	@ParameterizedTest
 	@CsvSource({ "1, 2, 3, 4, 5, 6, 7, 8, 9, 10" })
 	void argumentsAccessor(ArgumentsAccessor arguments) {
@@ -134,6 +135,7 @@ public class AggregatorIntegrationTests {
 		assertArrayEquals(arguments1.toArray(), arguments2.toArray());
 	}
 
+	@SuppressWarnings("NullAway")
 	@ParameterizedTest(name = "ArgumentsAccessor and TestInfo: {arguments}")
 	@CsvSource({ "1, 2, 3, 4, 5, 6, 7, 8, 9, 10" })
 	void argumentsAccessorAndTestInfo(ArgumentsAccessor arguments, TestInfo testInfo) {
@@ -141,6 +143,7 @@ public class AggregatorIntegrationTests {
 		assertThat(testInfo.getDisplayName()).startsWith("ArgumentsAccessor and TestInfo");
 	}
 
+	@SuppressWarnings("NullAway")
 	@ParameterizedTest(name = "Indexed Arguments and ArgumentsAccessor: {arguments}")
 	@CsvSource({ "1, 2, 3, 4, 5, 6, 7, 8, 9, 10" })
 	void indexedArgumentsAndArgumentsAccessor(int num1, int num2, ArgumentsAccessor arguments) {
@@ -149,6 +152,7 @@ public class AggregatorIntegrationTests {
 		assertEquals(55, IntStream.range(0, arguments.size()).map(arguments::getInteger).sum());
 	}
 
+	@SuppressWarnings("NullAway")
 	@ParameterizedTest(name = "Indexed Arguments, ArgumentsAccessor, and TestInfo: {arguments}")
 	@CsvSource({ "1, 2, 3, 4, 5, 6, 7, 8, 9, 10" })
 	void indexedArgumentsArgumentsAccessorAndTestInfo(int num1, int num2, ArgumentsAccessor arguments,
@@ -160,6 +164,7 @@ public class AggregatorIntegrationTests {
 		assertThat(testInfo.getDisplayName()).startsWith("Indexed Arguments, ArgumentsAccessor, and TestInfo");
 	}
 
+	@SuppressWarnings("NullAway")
 	@ParameterizedTest(name = "Indexed Arguments, 2 ArgumentsAccessors, and TestInfo: {arguments}")
 	@CsvSource({ "1, 2, 3, 4, 5, 6, 7, 8, 9, 10" })
 	void indexedArgumentsArgumentsAccessorsAndTestInfo(int num1, int num2, ArgumentsAccessor arguments1,

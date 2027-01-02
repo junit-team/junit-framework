@@ -25,6 +25,7 @@ import static org.mockito.Mockito.mock;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.MethodOrderer;
@@ -42,7 +43,7 @@ class LoggingListenerTests {
 
 	@Test
 	void logsExecutionEvents() {
-		BiConsumer<Throwable, String> logger = mock();
+		BiConsumer<@Nullable Throwable, String> logger = mock();
 
 		executeTestCase(LoggingListener.forBiConsumer((t, m) -> {
 			System.out.println(m.get());

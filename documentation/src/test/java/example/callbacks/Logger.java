@@ -12,6 +12,7 @@ package example.callbacks;
 
 import java.util.function.Supplier;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.Extension;
 
 class Logger {
@@ -46,7 +47,7 @@ class Logger {
 		log(() -> "@AfterAll " + text);
 	}
 
-	private static void log(Supplier<String> supplier) {
+	private static void log(Supplier<@Nullable String> supplier) {
 		// System.err.println(supplier.get());
 		logger.info(supplier);
 	}

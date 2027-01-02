@@ -40,6 +40,7 @@ class OutputDirTests {
 		assertThat(outputDir).exists();
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void getOutputDirUsesCustomOutputDirWithPlaceholder() {
 		var customDir = cwd.resolve("build").resolve("junit-" + LauncherConstants.OUTPUT_DIR_UNIQUE_NUMBER_PLACEHOLDER);
@@ -50,6 +51,7 @@ class OutputDirTests {
 				.matches("junit-\\d+");
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void getOutputDirExpandsEachPlaceholderIndividuallyAndPreservesLiteralText() {
 		var placeholder = LauncherConstants.OUTPUT_DIR_UNIQUE_NUMBER_PLACEHOLDER;

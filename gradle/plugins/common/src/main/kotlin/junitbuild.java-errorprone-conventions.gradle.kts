@@ -60,7 +60,8 @@ tasks.withType<JavaCompile>().configureEach {
 			}
 			onlyNullMarked = true
 			jspecifyMode = true
-			handleWildcardGenerics = true
+			jspecifyExperimental = true
+			warnOnGenericInferenceFailure = false
 			checkContracts = true
 			suppressionNameAliases.add("DataFlowIssue")
 		}

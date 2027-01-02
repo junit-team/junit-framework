@@ -135,6 +135,7 @@ class ParallelExecutionIntegrationTests {
 		assertThat(threadNames).hasSize(9);
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	@Timeout(value = 5, unit = SECONDS)
 	void executesInParallelWhenNoScopeIsDefined(@TrackLogRecords LogRecordListener listener) {
@@ -153,6 +154,7 @@ class ParallelExecutionIntegrationTests {
 		assertThat(threadNames).hasSize(1);
 	}
 
+	@SuppressWarnings("NullAway")
 	@Test
 	void executesInParallelWhenInvalidPoolSizeIsDefined(@TrackLogRecords LogRecordListener listener) {
 		execute(-1, true, true, FirstMethodTestCase.class, SecondMethodTestCase.class, ThirdMethodTestCase.class);

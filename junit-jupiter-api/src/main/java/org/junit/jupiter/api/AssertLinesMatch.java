@@ -132,7 +132,7 @@ class AssertLinesMatch {
 						snippet(expectedLine));
 				}
 
-				String actualLine = actualDeque.peek();
+				String actualLine = actualDeque.element();
 				// trivial case: take the fast path when they match
 				if (matches(expectedLine, actualLine)) {
 					actualDeque.pop();
@@ -168,13 +168,13 @@ class AssertLinesMatch {
 					}
 
 					// peek next expected line
-					expectedLine = expectedDeque.peek();
+					expectedLine = expectedDeque.element();
 					// fast-forward "unlimited": until next match
 					while (true) {
 						if (actualDeque.isEmpty()) {
 							fail("fast-forward(∞) didn't find: `%s`", snippet(expectedLine));
 						}
-						if (matches(expectedLine, actualDeque.peek())) {
+						if (matches(expectedLine, actualDeque.element())) {
 							continue main;
 						}
 						actualDeque.pop();

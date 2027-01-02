@@ -130,7 +130,7 @@ public enum OS {
 		return parse(System.getProperty("os.name"));
 	}
 
-	static @Nullable OS parse(String osName) {
+	static @Nullable OS parse(@Nullable String osName) {
 		if (StringUtils.isBlank(osName)) {
 			logger.debug(
 				() -> "JVM system property 'os.name' is undefined. It is therefore not possible to detect the current OS.");
