@@ -44,6 +44,7 @@ public abstract class AbstractJupiterTestEngineTests {
 
 	private final JupiterTestEngine engine = new JupiterTestEngine();
 
+	@SuppressWarnings("NullAway")
 	protected EngineExecutionResults executeTestsForClass(KClass<?> testClass) {
 		return executeTestsForClass(getJavaClass(testClass));
 	}
