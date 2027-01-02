@@ -93,7 +93,7 @@ class FlightRecordingExecutionListener implements TestExecutionListener {
 			event.initialize(test);
 			event.result = result.getStatus().toString();
 			Optional<Throwable> throwable = result.getThrowable();
-			event.exceptionClass = throwable.map(Throwable::getClass).orElse(null);
+			event.exceptionClass = throwable.<Class<?>> map(Throwable::getClass).orElse(null);
 			event.exceptionMessage = throwable.map(Throwable::getMessage).orElse(null);
 			event.commit();
 		}

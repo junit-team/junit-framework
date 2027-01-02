@@ -10,6 +10,7 @@
 
 package org.junit.platform.testkit.engine;
 
+import static java.util.Objects.requireNonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
@@ -150,7 +151,7 @@ class EngineTestKitTests {
 				.reportingEntryPublished() //
 				.map(event -> event.getPayload(ReportEntry.class).orElseThrow()) //
 				.map(ReportEntry::getKeyValuePairs) //
-				.map(entries -> entries.get(KEY)) //
+				.<String> map(entries -> requireNonNull(entries.get(KEY))) //
 				.findFirst();
 	}
 

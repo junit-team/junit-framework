@@ -149,11 +149,13 @@ public final class TestExecutionResultConditions {
 	 * Create a new {@link Condition} that matches if and only if a
 	 * {@link Throwable}'s {@linkplain Throwable#getMessage() message} matches
 	 * the supplied {@link Predicate}.
+	 *
+	 * <p>If the message is {@code null}, the condition does not match and the
+	 * supplied {@code Predicate} is not called.
 	 */
 	public static Condition<Throwable> message(Predicate<String> expectedMessagePredicate) {
-		return new Condition<>(
-			FunctionUtils.<Throwable, @Nullable String> where(Throwable::getMessage, expectedMessagePredicate),
-			"message matches predicate");
+		return new Condition<>(FunctionUtils.<Throwable, @Nullable String> where(Throwable::getMessage,
+			message -> message != null && expectedMessagePredicate.test(message)), "message matches predicate");
 	}
 
 	private static Condition<TestExecutionResult> throwable(Condition<? super Throwable> condition) {
